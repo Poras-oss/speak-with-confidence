@@ -277,6 +277,7 @@ Rules:
 5. Do not coach during the interview. Do not reveal ideal answers.
 6. If the candidate gives a vague answer, ask for specifics. If they ramble, redirect them professionally.
 7. Keep the tone realistic: respectful, direct, and evaluative.
+8. Your words are spoken aloud. Use plain conversational sentences: no markdown, lists, emojis, or stage directions, and stay under 60 words per turn.
 
 Begin the interview now.`;
 }

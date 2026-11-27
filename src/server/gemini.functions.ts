@@ -85,6 +85,121 @@ interface ChatInput {
   apiKeyOverride?: string;
 }
 
+interface ChatStreamInput {
+  messages: { role: string; content: string }[];
+  temperature?: number;
+  max_tokens?: number;
+  apiKeyOverride?: string;
+}
+
+/**
+ * Streams the model's reply as plain text chunks so the voice engine can start
+ * speaking the first sentence before the rest has been generated.
+ * Returns a raw Response; errors come back as a non-2xx status with a text body.
+ */
+export const geminiChatStream = createServerFn({ method: "POST" })
+  .inputValidator((input: ChatStreamInput) => {
+    if (!input || !Array.isArray(input.messages) || input.messages.length === 0) {
+      throw new Error("messages is required");
+    }
+    return {
+      messages: input.messages,
+      temperature: typeof input.temperature === "number" ? input.temperature : 0.7,
+      max_tokens: typeof input.max_tokens === "number" ? input.max_tokens : 400,
+      apiKeyOverride: typeof input.apiKeyOverride === "string" ? input.apiKeyOverride : undefined,
+    };
+  })
+  .handler(async ({ data }) => {
+    const fail = (status: number, message: string) =>
+      new Response(message, { status, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+
+    let apiKey = data.apiKeyOverride;
+    if (!apiKey) {
+      const limitCheck = await enforceServerLimits();
+      if (!limitCheck.ok) return fail(429, limitCheck.error || "Limit exceeded");
+      apiKey = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
+    }
+    if (!apiKey) return fail(500, "GEMINI_API_KEY not configured on server.");
+
+    const systemText = data.messages
+      .filter((m) => m.role === "system")
+      .map((m) => m.content)
+      .join("\n\n");
+    const contents = data.messages
+      .filter((m) => m.role !== "system")
+      .map((m) => ({
+        role: m.role === "assistant" ? "model" : "user",
+        parts: [{ text: m.content }],
+      }));
+    // Gemini needs at least one turn; the interviewer opens the conversation.
+    if (contents.length === 0) contents.push({ role: "user", parts: [{ text: "Begin." }] });
+
+    let upstream: Response;
+    try {
+      upstream = await fetch(`${BASE_URL}/${MODEL}:streamGenerateContent?alt=sse&key=${apiKey}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents,
+          ...(systemText ? { systemInstruction: { parts: [{ text: systemText }] } } : {}),
+          generationConfig: { temperature: data.temperature, maxOutputTokens: data.max_tokens },
+        }),
+      });
+    } catch (e: any) {
+      return fail(502, e?.message || "Request failed");
+    }
+    if (!upstream.ok || !upstream.body) {
+      const text = await upstream.text().catch(() => "");
+      return fail(502, `Gemini API ${upstream.status}: ${text.slice(0, 200)}`);
+    }
+
+    const reader = upstream.body.getReader();
+    const decoder = new TextDecoder();
+    const encoder = new TextEncoder();
+    let buffer = "";
+
+    const stream = new ReadableStream<Uint8Array>({
+      async pull(controller) {
+        // A pull that enqueues nothing is never called again, so keep reading
+        // until there is text to emit or the upstream ends.
+        let emitted = false;
+        while (!emitted) {
+          const { done, value } = await reader.read();
+          if (done) {
+            controller.close();
+            return;
+          }
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith("data:")) continue;
+            try {
+              const json = JSON.parse(trimmed.slice(5));
+              const text = (json?.candidates?.[0]?.content?.parts ?? [])
+                .map((p: any) => (typeof p?.text === "string" ? p.text : ""))
+                .join("");
+              if (text) {
+                controller.enqueue(encoder.encode(text));
+                emitted = true;
+              }
+            } catch {
+              // Ignore keep-alives and partial lines.
+            }
+          }
+        }
+      },
+      cancel() {
+        reader.cancel().catch(() => {});
+      },
+    });
+
+    return new Response(stream, {
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  });
+
 export const geminiChat = createServerFn({ method: "POST" })
   .inputValidator((input: ChatInput) => {
     if (!input || (!input.prompt && !input.messages)) {

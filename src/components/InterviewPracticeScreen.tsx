@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, AlertCircle, BriefcaseBusiness, ClipboardCheck, Loader2, Play, Target } from "lucide-react";
-import { useTranscriber } from "@/hooks/useTranscriber";
 import { MicLevelMeter } from "./MicLevelMeter";
-import { generateChatResponse, generateText } from "@/hooks/useGroqAI";
+import { generateText, streamChatResponse } from "@/hooks/useGroqAI";
+import { useVoiceSession, type VoiceMessage } from "@/hooks/useVoiceSession";
+import { useApiKey } from "@/hooks/useSessionStore";
 import { interviewScenarioPrompt, interviewSystemPrompt } from "@/config/prompts";
 import { INTERVIEW_TYPES, type Difficulty, type InterviewType } from "@/config/modes";
 
@@ -23,10 +24,18 @@ interface Scenario {
   competencies: string[];
 }
 
-interface Message {
-  role: "system" | "user" | "assistant";
-  content: string;
-}
+const PHASE_LABEL = {
+  idle: "Mic paused",
+  listening: "Listening. Answer naturally, pause when you're done",
+  thinking: "Interviewer is thinking...",
+  speaking: "Interviewer is speaking. Talk to interrupt",
+} as const;
+
+const VOICE_LABEL = {
+  kokoro: "Neural voice (on-device)",
+  browser: "Browser voice",
+  silent: "Text only (no speech output)",
+} as const;
 
 export function InterviewPracticeScreen({ apiKey, difficulty, domain, resumeText, onExit, onFinish }: Props) {
   const [interviewType, setInterviewType] = useState<InterviewType | null>(null);
@@ -34,31 +43,45 @@ export function InterviewPracticeScreen({ apiKey, difficulty, domain, resumeText
   const [loadingScenario, setLoadingScenario] = useState(false);
   const [errorScenario, setErrorScenario] = useState<string | null>(null);
   const [started, setStarted] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [isProcessing, setIsProcessing] = useState(false);
   const [duration, setDuration] = useState(0);
-  const [questionCount, setQuestionCount] = useState(0);
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
-  const sr = useTranscriber();
+  const { apiKey: groqApiKey } = useApiKey();
+
+  const scenarioRef = useRef<Scenario | null>(null);
+  useEffect(() => {
+    scenarioRef.current = scenario;
+  }, [scenario]);
+
+  const streamReply = useCallback(
+    (history: VoiceMessage[], signal: AbortSignal) => streamChatResponse(apiKey, history, signal),
+    [apiKey],
+  );
+  const fallbackReply = useCallback((history: VoiceMessage[]) => {
+    const isOpening = history.every((m) => m.role === "system");
+    return isOpening && scenarioRef.current
+      ? scenarioRef.current.openingQuestion
+      : "I missed part of that. Can you restate your answer with one concrete example?";
+  }, []);
+  const voiceOptions = useMemo(
+    () => ({ streamReply, fallbackReply, sttApiKey: groqApiKey }),
+    [streamReply, fallbackReply, groqApiKey],
+  );
+  const voice = useVoiceSession(voiceOptions);
+  const { messages } = voice;
+  const questionCount = messages.filter((m) => m.role === "assistant").length + (voice.assistantDraft ? 1 : 0);
 
   useEffect(() => {
     if (chatContainerRef.current) {
       chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
     }
-  }, [messages, sr.transcript, sr.interim]);
+  }, [messages, voice.userDraft, voice.assistantDraft, voice.phase]);
 
   useEffect(() => {
-    if (started && !isProcessing) {
-      timerRef.current = setInterval(() => setDuration((prev) => prev + 1), 1000);
-    } else if (timerRef.current) {
-      clearInterval(timerRef.current);
-    }
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
-  }, [started, isProcessing]);
+    if (!started) return;
+    const timer = setInterval(() => setDuration((prev) => prev + 1), 1000);
+    return () => clearInterval(timer);
+  }, [started]);
 
   const selectInterviewType = async (type: InterviewType) => {
     setInterviewType(type);
@@ -80,88 +103,18 @@ export function InterviewPracticeScreen({ apiKey, difficulty, domain, resumeText
 
   const startInterview = async () => {
     if (!scenario || !interviewType) return;
-    setStarted(true);
-    setIsProcessing(true);
-    setQuestionCount(0);
-
     const typeCfg = INTERVIEW_TYPES.find((type) => type.id === interviewType)!;
-    const initialMessages: Message[] = [
-      {
-        role: "system",
-        content: interviewSystemPrompt(typeCfg.name, JSON.stringify(scenario, null, 2)),
-      },
-    ];
-    setMessages(initialMessages);
-
-    try {
-      const response = await generateChatResponse(apiKey, initialMessages);
-      setMessages((prev) => [...prev, { role: "assistant", content: response }]);
-      setQuestionCount(1);
-      sr.start();
-    } catch (err) {
-      console.error(err);
-      setMessages((prev) => [...prev, { role: "assistant", content: scenario.openingQuestion }]);
-      setQuestionCount(1);
-      sr.start();
-    } finally {
-      setIsProcessing(false);
+    const ok = await voice.start(interviewSystemPrompt(typeCfg.name, JSON.stringify(scenario, null, 2)));
+    if (ok) {
+      setDuration(0);
+      setStarted(true);
     }
   };
 
-  const latestTranscriptRef = useRef("");
-  const latestInterimRef = useRef("");
-
-  useEffect(() => {
-    latestTranscriptRef.current = sr.transcript;
-    latestInterimRef.current = sr.interim;
-  }, [sr.transcript, sr.interim]);
-
-  const handleSendReply = useCallback(async () => {
-    if (isProcessing) return;
-
-    let finalTxStr = "";
-    try {
-      finalTxStr = (await sr.stop()) || "";
-    } catch {
-      // ignore
-    }
-    const finalTx = finalTxStr || [latestTranscriptRef.current, latestInterimRef.current].filter(Boolean).join(" ");
-
-    if (!finalTx.trim()) {
-      sr.start();
-      return;
-    }
-
-    const newMessages: Message[] = [...messages, { role: "user", content: finalTx }];
-    setMessages(newMessages);
-    setIsProcessing(true);
-
-    try {
-      const response = await generateChatResponse(apiKey, newMessages);
-      setMessages((prev) => [...prev, { role: "assistant", content: response }]);
-      setQuestionCount((prev) => prev + 1);
-      sr.start();
-    } catch (err) {
-      console.error(err);
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", content: "I missed part of that. Can you restate your answer with one concrete example?" },
-      ]);
-      sr.start();
-    } finally {
-      setIsProcessing(false);
-    }
-  }, [sr, messages, isProcessing, apiKey]);
-
-  const handleEndSession = async () => {
-    try {
-      sr.stop();
-    } catch {
-      // ignore
-    }
+  const handleEndSession = () => {
     const typeCfg = INTERVIEW_TYPES.find((type) => type.id === interviewType)!;
-    const historyText = messages
-      .filter((message) => message.role !== "system")
+    const historyText = voice
+      .stop()
       .map((message) => `${message.role === "user" ? "Candidate" : "Interviewer"}: ${message.content}`)
       .join("\n\n");
 
@@ -172,17 +125,18 @@ Opening question: ${scenario?.openingQuestion}`;
     onFinish(historyText, duration, customQuestion);
   };
 
+  const { finishTurn } = voice;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === "Space" && started && !isProcessing) {
+      if (e.code === "Space" && started) {
         e.preventDefault();
-        handleSendReply();
+        finishTurn();
       }
       if (e.code === "Escape") onExit();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [started, isProcessing, handleSendReply, onExit]);
+  }, [started, finishTurn, onExit]);
 
   const formatTime = (sec: number) => {
     const m = Math.floor(sec / 60);
@@ -319,7 +273,16 @@ Opening question: ${scenario?.openingQuestion}`;
             </div>
           </div>
 
-          <div className="mt-8 flex justify-center">
+          {voice.error && (
+            <p className="mt-6 text-center text-xs text-destructive" role="alert">
+              {voice.error}
+            </p>
+          )}
+          <p className="mt-6 text-center text-xs text-warm-muted">
+            This is a spoken interview. The interviewer talks, you answer out loud, and it replies when you pause.
+            Headphones work best.
+          </p>
+          <div className="mt-4 flex justify-center">
             <button
               onClick={startInterview}
               className="px-8 py-3.5 rounded-xl font-medium text-white shadow-lg shadow-primary/20 hover:shadow-primary/45 transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center gap-2"
@@ -362,42 +325,39 @@ Opening question: ${scenario?.openingQuestion}`;
       <div className="flex-1 flex overflow-hidden">
         <div className="flex-1 flex flex-col justify-between overflow-hidden">
           <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-6" ref={chatContainerRef}>
-            {messages
-              .filter((message) => message.role !== "system")
-              .map((message, i) => (
-                <div key={i} className={`flex ${message.role === "user" ? "justify-end" : "justify-start"} animate-fade-up`}>
-                  <div className="max-w-[85%] md:max-w-[70%]">
-                    <div className="text-[10px] uppercase tracking-wider text-warm-muted/50 mb-1 px-1">
-                      {message.role === "user" ? "Candidate" : "Interviewer"}
-                    </div>
-                    <div
-                      className={`p-4 rounded-2xl text-[14px] leading-relaxed select-text ${
-                        message.role === "user"
-                          ? "bg-primary text-primary-foreground rounded-tr-sm"
-                          : "bg-[#141414] text-[#f5f0e8] border border-white/5 rounded-tl-sm whitespace-pre-wrap"
-                      }`}
-                    >
-                      {message.content}
-                    </div>
+            {messages.map((message, i) => (
+              <div key={i} className={`flex ${message.role === "user" ? "justify-end" : "justify-start"} animate-fade-up`}>
+                <div className="max-w-[85%] md:max-w-[70%]">
+                  <div className="text-[10px] uppercase tracking-wider text-warm-muted/50 mb-1 px-1">
+                    {message.role === "user" ? "Candidate" : "Interviewer"}
+                  </div>
+                  <div
+                    className={`p-4 rounded-2xl text-[14px] leading-relaxed select-text ${
+                      message.role === "user"
+                        ? "bg-primary text-primary-foreground rounded-tr-sm"
+                        : "bg-[#141414] text-[#f5f0e8] border border-white/5 rounded-tl-sm whitespace-pre-wrap"
+                    }`}
+                  >
+                    {message.content}
                   </div>
                 </div>
-              ))}
+              </div>
+            ))}
 
-            {(sr.transcript || sr.interim) && !isProcessing && (
-              <div className="flex justify-end animate-fade-in">
+            {voice.assistantDraft && (
+              <div className="flex justify-start animate-fade-in">
                 <div className="max-w-[85%] md:max-w-[70%]">
-                  <div className="text-[10px] uppercase tracking-wider text-primary/60 mb-1 px-1">Speaking</div>
-                  <div className="p-4 rounded-2xl bg-primary/15 text-primary border border-primary/25 rounded-tr-sm italic text-[14px]">
-                    {sr.transcript} <span className="opacity-60">{sr.interim}</span>
+                  <div className="text-[10px] uppercase tracking-wider text-warm-muted/50 mb-1 px-1">Interviewer</div>
+                  <div className="p-4 rounded-2xl text-[14px] leading-relaxed bg-[#141414] text-[#f5f0e8] border border-white/5 rounded-tl-sm">
+                    {voice.assistantDraft}
                   </div>
                 </div>
               </div>
             )}
 
-            {isProcessing && (
+            {voice.phase === "thinking" && !voice.assistantDraft && (
               <div className="flex justify-start animate-fade-in">
                 <div className="max-w-[85%] md:max-w-[70%] p-4 rounded-2xl bg-[#141414] text-warm-muted border border-white/5 rounded-tl-sm flex items-center gap-2 text-xs">
-                  <span className="animate-pulse">Interviewer is listening for follow-up</span>
                   <span className="flex gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-warm-muted animate-bounce" style={{ animationDelay: "0ms" }} />
                     <span className="w-1.5 h-1.5 rounded-full bg-warm-muted animate-bounce" style={{ animationDelay: "150ms" }} />
@@ -406,25 +366,39 @@ Opening question: ${scenario?.openingQuestion}`;
                 </div>
               </div>
             )}
+
+            {(voice.userDraft || (voice.userSpeaking && voice.phase === "listening")) && (
+              <div className="flex justify-end animate-fade-in">
+                <div className="max-w-[85%] md:max-w-[70%]">
+                  <div className="text-[10px] uppercase tracking-wider text-primary/60 mb-1 px-1">Speaking</div>
+                  <div className="p-4 rounded-2xl bg-primary/15 text-primary border border-primary/25 rounded-tr-sm italic text-[14px]">
+                    {voice.userDraft || "..."}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="px-6 md:px-8 py-5 border-t border-white/5 bg-[#080808] z-10">
             <div className="max-w-3xl mx-auto flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className={sr.isVoiceActive ? "mic-active-pulse" : ""}>
-                  <MicLevelMeter level={sr.level} active={sr.listening} />
+              <div className="flex items-center gap-3 min-w-0">
+                <div className={voice.userSpeaking ? "mic-active-pulse" : ""}>
+                  <MicLevelMeter level={voice.level} active={voice.phase !== "idle"} />
                 </div>
-                <span className="text-xs text-warm-muted select-none">
-                  {isProcessing ? "Interviewer is processing..." : sr.listening ? "Mic active. Answer naturally" : "Mic paused"}
-                </span>
+                <div className="min-w-0">
+                  <p className="text-xs text-warm-muted select-none" aria-live="polite">
+                    {voice.error || PHASE_LABEL[voice.phase]}
+                  </p>
+                  <p className="text-[10px] text-warm-muted/50 select-none">{VOICE_LABEL[voice.voiceEngine]}</p>
+                </div>
               </div>
 
               <button
-                onClick={handleSendReply}
-                disabled={isProcessing || (!sr.transcript && !sr.interim)}
-                className="px-5 py-2.5 rounded-xl text-xs font-semibold bg-white text-black hover:bg-gray-200 transition-all disabled:opacity-40"
+                onClick={voice.finishTurn}
+                disabled={voice.phase !== "listening" || (!voice.userDraft && !voice.userSpeaking)}
+                className="shrink-0 px-5 py-2.5 rounded-xl text-xs font-semibold bg-white text-black hover:bg-gray-200 transition-all disabled:opacity-40"
               >
-                Send Answer (Space)
+                Done answering (Space)
               </button>
             </div>
           </div>

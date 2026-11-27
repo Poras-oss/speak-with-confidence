@@ -6,7 +6,7 @@ import { groqTranscribe } from "@/server/groq.functions";
 import type { WhisperLoadProgress, UseWhisperResult } from "./useWhisperSTT";
 import type { TranscriptChunk } from "./useTranscriber";
 
-function float32ToWavBase64(audio: Float32Array, sampleRate = 16000): string {
+export function float32ToWavBase64(audio: Float32Array, sampleRate = 16000): string {
   const buffer = new ArrayBuffer(44 + audio.length * 2);
   const view = new DataView(buffer);
 

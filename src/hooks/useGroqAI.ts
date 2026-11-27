@@ -1,4 +1,4 @@
-import { geminiChat } from "@/server/gemini.functions";
+import { geminiChat, geminiChatStream } from "@/server/gemini.functions";
 
 export interface FeedbackPayload {
   scores: {
@@ -48,6 +48,34 @@ export async function generateText(apiKey: string, prompt: string) {
 export async function generateChatResponse(apiKey: string, messages: { role: string; content: string }[]) {
   const out = await chat(apiKey, undefined, messages, { temperature: 0.7, max_tokens: 800, reasoning_effort: "low" });
   return out.trim();
+}
+
+/** Yields the reply as text chunks while the model is still generating. */
+export async function* streamChatResponse(
+  apiKey: string,
+  messages: { role: string; content: string }[],
+  signal?: AbortSignal,
+): AsyncGenerator<string> {
+  const res = await geminiChatStream({
+    data: { messages, temperature: 0.7, max_tokens: 400, apiKeyOverride: apiKey || undefined },
+    signal,
+  });
+  if (!res.ok || !res.body) {
+    const text = await res.text().catch(() => "");
+    throw new Error(text || `Chat stream failed (${res.status})`);
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = decoder.decode(value, { stream: true });
+      if (chunk) yield chunk;
+    }
+  } finally {
+    reader.cancel().catch(() => {});
+  }
 }
 
 export async function generateFeedback(apiKey: string, prompt: string): Promise<FeedbackPayload> {
