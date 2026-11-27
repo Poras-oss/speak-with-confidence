@@ -259,10 +259,10 @@ export function ProgressDrawer({ open, sessions, onClose }: Props) {
                       />
                       <Legend iconType="circle" wrapperStyle={{ paddingTop: "20px", fontSize: "12px", color: "var(--color-warm-muted)" }} />
                       <Line type="monotone" dataKey="Overall" stroke="var(--color-primary)" strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 6 }} />
-                      <Line type="monotone" dataKey="Structure" stroke="#8b5cf6" strokeWidth={2} strokeOpacity={0.6} dot={false} />
-                      <Line type="monotone" dataKey="Clarity" stroke="#3b82f6" strokeWidth={2} strokeOpacity={0.6} dot={false} />
-                      <Line type="monotone" dataKey="Completeness" stroke="#10b981" strokeWidth={2} strokeOpacity={0.6} dot={false} />
-                      <Line type="monotone" dataKey="Confidence" stroke="#f59e0b" strokeWidth={2} strokeOpacity={0.6} dot={false} />
+                      <Line type="monotone" dataKey="Structure" stroke="var(--color-you)" strokeWidth={2} strokeOpacity={0.6} dot={false} />
+                      <Line type="monotone" dataKey="Clarity" stroke="var(--color-success)" strokeWidth={2} strokeOpacity={0.6} dot={false} />
+                      <Line type="monotone" dataKey="Completeness" stroke="var(--color-amber-soft)" strokeWidth={2} strokeOpacity={0.6} dot={false} />
+                      <Line type="monotone" dataKey="Confidence" stroke="var(--color-warm-muted)" strokeWidth={2} strokeOpacity={0.6} dot={false} />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>

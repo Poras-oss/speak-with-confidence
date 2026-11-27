@@ -7,6 +7,7 @@ export interface ModeConfig {
   short: string;
   description: string;
   difficulty: "Easy" | "Core" | "Challenging";
+  /** Key into ModeIcon. */
   icon: string;
   comingSoon?: boolean;
   defaultDuration: number; // seconds
@@ -21,6 +22,7 @@ export interface DevSimSubModeConfig {
   name: string;
   description: string;
   aiRole: string;
+  /** Key into ModeIcon. */
   icon: string;
 }
 
@@ -29,6 +31,7 @@ export interface PitchTypeConfig {
   name: string;
   description: string;
   aiRole: string;
+  /** Key into ModeIcon. */
   icon: string;
 }
 
@@ -37,6 +40,7 @@ export interface InterviewTypeConfig {
   name: string;
   description: string;
   aiRole: string;
+  /** Key into ModeIcon. */
   icon: string;
 }
 
@@ -46,28 +50,28 @@ export const DEV_SIM_SUBMODES: DevSimSubModeConfig[] = [
     name: "Code Review",
     description: "Review a PR verbally, explain architectural issues, and suggest refactoring.",
     aiRole: "Author of the PR (Senior Software Engineer)",
-    icon: "🔍",
+    icon: "git-pull-request",
   },
   {
     id: "hld",
     name: "High-Level Design",
     description: "Propose and explain a system architecture, databases, cache layers, and scaling strategies.",
     aiRole: "System Design Interviewer / Principal Engineer",
-    icon: "🏗️",
+    icon: "network",
   },
   {
     id: "lld",
     name: "Low-Level Design",
     description: "Detail class diagrams, API endpoints, design patterns, and database schemas.",
     aiRole: "Tech Lead requesting details for implementation",
-    icon: "📐",
+    icon: "boxes",
   },
   {
     id: "debugging",
     name: "Debugging Session",
     description: "Talk through a production issue report, explain your mental model, and pinpoint solutions.",
     aiRole: "Junior Developer asking for debugging guidance",
-    icon: "🪲",
+    icon: "bug",
   },
 ];
 
@@ -77,21 +81,21 @@ export const PITCH_TYPES: PitchTypeConfig[] = [
     name: "Sales Pitch",
     description: "Pitch a product, address pricing and competition concerns, and close the deal.",
     aiRole: "Skeptical enterprise decision-maker / VP of Tech",
-    icon: "💼",
+    icon: "briefcase",
   },
   {
     id: "startup",
     name: "Startup Pitch",
     description: "Pitch your startup idea, market sizing, moat, and business plan.",
     aiRole: "Skeptical Venture Capitalist (VC) Investor",
-    icon: "🚀",
+    icon: "rocket",
   },
   {
     id: "idea",
     name: "Idea Pitch",
     description: "Pitch a technical migration, process improvement, or new feature to the team.",
     aiRole: "Skeptical Engineering Manager / Peer Developers",
-    icon: "💡",
+    icon: "lightbulb",
   },
 ];
 
@@ -101,21 +105,21 @@ export const INTERVIEW_TYPES: InterviewTypeConfig[] = [
     name: "Behavioral Round",
     description: "Practice STAR answers, conflict stories, ownership, failure, leadership, and follow-up probing.",
     aiRole: "Hiring Manager",
-    icon: "BR",
+    icon: "users",
   },
   {
     id: "technical-depth",
     name: "Technical Round",
     description: "Answer practical engineering questions with trade-offs, constraints, edge cases, and follow-up pressure.",
     aiRole: "Senior Technical Interviewer",
-    icon: "TR",
+    icon: "cpu",
   },
   {
     id: "resume-deep-dive",
     name: "Resume Deep Dive",
     description: "Defend resume claims, explain project decisions, metrics, impact, and what you personally owned.",
     aiRole: "Staff Engineer Interviewer",
-    icon: "RD",
+    icon: "file-text",
   },
 ];
 
@@ -126,7 +130,7 @@ export const MODES: ModeConfig[] = [
     short: "Free Speaking",
     description: "Random topic. Speak freely. Build the muscle of starting.",
     difficulty: "Easy",
-    icon: "✦",
+    icon: "mic",
     defaultDuration: 60,
   },
   {
@@ -135,7 +139,7 @@ export const MODES: ModeConfig[] = [
     short: "Core Mode",
     description: "Interview-style technical question. Explain it out loud.",
     difficulty: "Core",
-    icon: "◆",
+    icon: "code",
     defaultDuration: 120,
   },
   {
@@ -144,7 +148,7 @@ export const MODES: ModeConfig[] = [
     short: "Spoken, hands-free",
     description: "A full interview round out loud. Questions come from your resume and the job description, with follow-ups and an answer-by-answer report.",
     difficulty: "Challenging",
-    icon: "AI",
+    icon: "users",
     defaultDuration: 300,
   },
   {
@@ -153,7 +157,7 @@ export const MODES: ModeConfig[] = [
     short: "Spoken fluency",
     description: "A relaxed spoken chat to build fluency. You get a report on grammar, word choice and pace afterwards.",
     difficulty: "Easy",
-    icon: "💬",
+    icon: "message-circle",
     defaultDuration: 300,
   },
   {
@@ -162,7 +166,7 @@ export const MODES: ModeConfig[] = [
     short: "Coding Collaboration",
     description: "Verbal code review, LLD/HLD, and debugging sessions. Simulate real dev jobs.",
     difficulty: "Challenging",
-    icon: "🖥️",
+    icon: "monitor",
     defaultDuration: 300,
   },
   {
@@ -171,7 +175,7 @@ export const MODES: ModeConfig[] = [
     short: "Persuasion Arena",
     description: "Practice sales, startup, or product pitches. Handle tough objections from the AI.",
     difficulty: "Core",
-    icon: "🎯",
+    icon: "presentation",
     defaultDuration: 300,
   },
   {
@@ -180,7 +184,7 @@ export const MODES: ModeConfig[] = [
     short: "Creative Delivery",
     description: "Narrate a story based on AI prompts. Master narrative pacing and emotional hook.",
     difficulty: "Easy",
-    icon: "📖",
+    icon: "book-open",
     defaultDuration: 90,
   },
   {
@@ -189,11 +193,11 @@ export const MODES: ModeConfig[] = [
     short: "Coming Soon",
     description: "Take a position on a statement. Argue with structure.",
     difficulty: "Challenging",
-    icon: "❖",
+    icon: "users",
     comingSoon: true,
     defaultDuration: 90,
   },
-  { id: "debate", name: "Debate", short: "Coming Soon", description: "Defend a side under pressure.", difficulty: "Challenging", icon: "✧", comingSoon: true, defaultDuration: 90 },
+  { id: "debate", name: "Debate", short: "Coming Soon", description: "Defend a side under pressure.", difficulty: "Challenging", icon: "users", comingSoon: true, defaultDuration: 90 },
 ];
 
 /** A short targeted exercise generated from a report. Not shown on the home screen. */
@@ -203,7 +207,7 @@ export const DRILL_MODE: ModeConfig = {
   short: "Targeted practice",
   description: "A short exercise aimed at one weak spot from your last report.",
   difficulty: "Core",
-  icon: "◎",
+  icon: "target",
   defaultDuration: 90,
 };
 

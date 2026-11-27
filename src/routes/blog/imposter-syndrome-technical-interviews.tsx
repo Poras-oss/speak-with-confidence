@@ -15,21 +15,21 @@ export const Route = createFileRoute("/blog/imposter-syndrome-technical-intervie
 
 function ImposterSyndromeBlog() {
   return (
-    <div className="min-h-screen bg-[#080808] text-[#F5F0E8] font-display">
+    <div className="min-h-screen bg-[#0A0F1C] text-[#F5F0E8] font-display">
       <header className="border-b border-white/5 py-6">
         <div className="max-w-3xl mx-auto px-6 md:px-10 flex justify-between items-center">
           <Link to="/" className="flex items-center gap-2">
-            <span className="text-[#7C3AED] text-xl">◈</span>
+            <span className="text-[#8FA8FF] text-xl">◈</span>
             <span className="font-semibold text-lg">{APP_NAME}</span>
           </Link>
-          <Link to="/app" className="text-sm px-4 py-2 bg-[#7C3AED] rounded-lg font-medium hover:bg-[#6d28d9] transition">
+          <Link to="/app" className="text-sm px-4 py-2 bg-[#8FA8FF] rounded-lg font-medium hover:bg-[#7691f5] transition">
             Start Free Training
           </Link>
         </div>
       </header>
 
       <main className="max-w-3xl mx-auto px-6 md:px-10 py-20">
-        <Link to="/blog" className="text-[#7C3AED] hover:text-[#a78bfa] transition text-sm mb-8 inline-flex items-center gap-1">
+        <Link to="/blog" className="text-[#8FA8FF] hover:text-[#8FA8FF] transition text-sm mb-8 inline-flex items-center gap-1">
           ← Back to Blog
         </Link>
         
@@ -43,7 +43,7 @@ function ImposterSyndromeBlog() {
           <span>5 min read</span>
         </div>
 
-        <article className="prose prose-invert prose-lg max-w-none prose-a:text-[#7C3AED] prose-headings:text-[#F5F0E8] prose-p:text-[#a0a0a0] prose-li:text-[#a0a0a0]">
+        <article className="prose prose-invert prose-lg max-w-none prose-a:text-[#8FA8FF] prose-headings:text-[#F5F0E8] prose-p:text-[#a0a0a0] prose-li:text-[#a0a0a0]">
           <p>
             You’ve solved hundreds of LeetCode problems. You’ve built complex microservices. You know how a hash map works under the hood. But the moment the interviewer says, <em>"Walk me through your system design,"</em> your brain empties out like a deleted hard drive.
           </p>
@@ -118,7 +118,7 @@ function ImposterSyndromeBlog() {
           <p className="text-[#a0a0a0] mb-8">
             Stop practicing in silence. Use {APP_NAME} to practice explaining DSA and System Design out loud, with follow-up questions and feedback on your answers.
           </p>
-          <Link to="/app" className="inline-flex items-center justify-center px-8 py-4 bg-[#7C3AED] text-white rounded-xl font-bold hover:bg-[#6d28d9] hover:scale-105 transition-all">
+          <Link to="/app" className="inline-flex items-center justify-center px-8 py-4 bg-[#8FA8FF] text-white rounded-xl font-bold hover:bg-[#7691f5] hover:scale-105 transition-all">
             Start Technical Practice
           </Link>
         </div>

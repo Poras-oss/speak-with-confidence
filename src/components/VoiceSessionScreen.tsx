@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, AlertCircle, Loader2, Play } from "lucide-react";
 import { MicLevelMeter } from "./MicLevelMeter";
+import { ModeIcon } from "./ModeIcon";
 import { streamChatResponse } from "@/hooks/useGroqAI";
 import { useVoiceSession, type VoiceMessage } from "@/hooks/useVoiceSession";
 import { useApiKey } from "@/hooks/useSessionStore";
@@ -256,7 +257,7 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
                 className="text-left bg-card hover:bg-card/80 border border-border hover:border-warm/30 rounded-2xl p-6 transition-all duration-300 group hover:-translate-y-0.5"
               >
                 <div className="w-12 h-12 rounded-xl bg-secondary/50 flex items-center justify-center text-sm font-semibold text-warm-muted group-hover:text-warm transition-colors mb-4">
-                  {o.icon}
+                  <ModeIcon name={o.icon} />
                 </div>
                 <h3 className="text-lg font-medium text-warm group-hover:text-primary transition-colors mb-2">
                   {o.name}
@@ -328,7 +329,7 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
               </p>
             </div>
             {brief.code && (
-              <pre className="text-xs text-warm/90 bg-[#0b0b0b] border border-border/40 rounded-xl p-4 overflow-x-auto">
+              <pre className="stage text-xs text-warm/90 border border-border/40 rounded-xl p-4 overflow-x-auto">
                 <code>{brief.code}</code>
               </pre>
             )}
@@ -369,8 +370,7 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
           <div className="mt-4 flex justify-center">
             <button
               onClick={begin}
-              className="px-8 py-3.5 rounded-xl font-medium text-white shadow-lg shadow-primary/20 hover:shadow-primary/45 transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center gap-2"
-              style={{ background: "linear-gradient(135deg, var(--color-primary), #9333ea)" }}
+              className="px-8 py-3.5 rounded-xl font-medium bg-primary text-primary-foreground hover:opacity-90 transition-all flex items-center gap-2"
             >
               <Play className="w-4 h-4 fill-white" /> {props.startLabel}
             </button>
@@ -401,9 +401,9 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
           className={`p-4 rounded-2xl text-[14px] leading-relaxed select-text ${
             role === "user"
               ? live
-                ? "bg-primary/15 text-primary border border-primary/25 rounded-tr-sm italic"
-                : "bg-primary text-primary-foreground rounded-tr-sm"
-              : "bg-[#141414] text-[#f5f0e8] border border-white/5 rounded-tl-sm"
+                ? "bg-you/10 text-you border border-you/30 rounded-tr-sm italic"
+                : "bg-you/15 text-warm border border-you/30 rounded-tr-sm"
+              : "bg-card text-warm border border-border rounded-tl-sm"
           }`}
         >
           {content}
@@ -413,22 +413,22 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#080808]">
-      <div className="pt-6 pb-4 px-6 md:px-10 border-b border-white/5 flex justify-between items-center gap-4">
+    <div className="stage min-h-screen flex flex-col">
+      <div className="pt-6 pb-4 px-6 md:px-10 border-b border-border flex justify-between items-center gap-4">
         <div className="min-w-0">
-          <h2 className="text-lg font-medium text-[#f5f0e8] truncate">{brief.title}</h2>
+          <h2 className="text-lg font-medium text-warm truncate">{brief.title}</h2>
           <p className="text-[11px] text-warm-muted mt-0.5 truncate">
             {option?.aiRole ?? props.title}
           </p>
         </div>
         <div className="flex items-center gap-3 shrink-0">
-          <span className="text-xs font-mono tabular-nums text-warm-muted bg-white/5 px-2.5 py-1 rounded-md border border-white/5">
+          <span className="text-xs font-mono tabular-nums text-warm-muted bg-secondary px-2.5 py-1 rounded-md border border-border">
             Turn {turnCount} · {formatTime(duration)}
           </span>
           <button
             onClick={() => setShowTranscript((v) => !v)}
             aria-pressed={showTranscript}
-            className="hidden sm:block text-xs text-warm-muted hover:text-warm transition px-3 py-2 rounded-lg hover:bg-white/5"
+            className="hidden sm:block text-xs text-warm-muted hover:text-warm transition px-3 py-2 rounded-lg hover:bg-secondary"
           >
             {showTranscript ? "Hide transcript" : "Show transcript"}
           </button>
@@ -455,16 +455,16 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
               <div
                 className={`w-40 h-40 rounded-full flex items-center justify-center transition-all duration-300 ${
                   voice.phase === "speaking"
-                    ? "bg-primary/25 scale-105 shadow-[0_0_60px_rgba(147,51,234,0.35)]"
+                    ? "bg-interviewer/25 scale-105 ring-2 ring-interviewer/50"
                     : voice.phase === "thinking"
-                      ? "bg-white/10 animate-pulse"
+                      ? "bg-secondary animate-pulse"
                       : voice.userSpeaking
-                        ? "bg-white/15 scale-95"
-                        : "bg-white/5"
+                        ? "bg-you/20 scale-95 ring-2 ring-you/40"
+                        : "bg-secondary"
                 }`}
                 aria-hidden="true"
               >
-                <div className="w-24 h-24 rounded-full bg-[#141414] border border-white/10 flex items-center justify-center text-xs uppercase tracking-widest text-warm-muted">
+                <div className="w-24 h-24 rounded-full bg-card border border-border flex items-center justify-center text-xs uppercase tracking-widest text-warm-muted">
                   {voice.phase === "speaking"
                     ? labels.other
                     : voice.phase === "thinking"
@@ -479,7 +479,7 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
             </div>
           )}
 
-          <div className="px-6 md:px-8 py-5 border-t border-white/5 bg-[#080808]">
+          <div className="px-6 md:px-8 py-5 border-t border-border bg-canvas">
             <div className="max-w-3xl mx-auto flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
                 <div className={voice.userSpeaking ? "mic-active-pulse" : ""}>
@@ -497,7 +497,7 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
               <button
                 onClick={finishTurn}
                 disabled={voice.phase !== "listening" || (!voice.userDraft && !voice.userSpeaking)}
-                className="shrink-0 px-5 py-2.5 rounded-xl text-xs font-semibold bg-white text-black hover:bg-gray-200 transition-all disabled:opacity-40"
+                className="shrink-0 px-5 py-2.5 rounded-xl text-xs font-semibold bg-primary text-primary-foreground hover:opacity-90 transition-all disabled:opacity-40"
               >
                 Done answering (Space)
               </button>
@@ -505,22 +505,22 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
           </div>
         </div>
 
-        <aside className="hidden lg:flex w-80 border-l border-white/5 flex-col bg-[#0b0b0b] overflow-y-auto p-5 space-y-5">
+        <aside className="hidden lg:flex w-80 border-l border-border flex-col bg-background overflow-y-auto p-5 space-y-5">
           <div>
             <h3 className="text-xs uppercase tracking-wider text-warm-muted mb-2 font-medium">
               Context
             </h3>
-            <p className="text-[12px] text-warm-muted/95 leading-relaxed bg-white/5 p-3 rounded-lg border border-white/5 select-text">
+            <p className="text-[12px] text-warm-muted/95 leading-relaxed bg-secondary p-3 rounded-lg border border-border select-text">
               {brief.context}
             </p>
           </div>
           {brief.code && (
-            <pre className="text-[11px] text-warm/90 bg-black border border-white/5 rounded-lg p-3 overflow-x-auto">
+            <pre className="text-[11px] text-warm/90 bg-background border border-border rounded-lg p-3 overflow-x-auto">
               <code>{brief.code}</code>
             </pre>
           )}
           {brief.highlight && (
-            <div className="border-t border-white/5 pt-4">
+            <div className="border-t border-border pt-4">
               <h3 className="text-xs uppercase tracking-wider text-warm-muted mb-2 font-medium">
                 {brief.highlightLabel}
               </h3>
@@ -528,7 +528,7 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
             </div>
           )}
           {!!brief.chips?.length && (
-            <div className="border-t border-white/5 pt-4">
+            <div className="border-t border-border pt-4">
               <h3 className="text-xs uppercase tracking-wider text-warm-muted mb-2 font-medium">
                 {brief.chipsLabel}
               </h3>
@@ -536,7 +536,7 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
                 {brief.chips.map((chip) => (
                   <span
                     key={chip}
-                    className="text-[11px] px-2.5 py-1 rounded-full bg-white/5 text-warm-muted border border-white/5"
+                    className="text-[11px] px-2.5 py-1 rounded-full bg-secondary text-warm-muted border border-border"
                   >
                     {chip}
                   </span>

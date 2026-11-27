@@ -7,6 +7,7 @@ import type { WhisperLoadProgress } from "@/hooks/useWhisperSTT";
 import type { SessionDraft } from "@/utils/sessionDraft";
 import { ResumePanel } from "./ResumePanel";
 import { AuthButton } from "./AuthButton";
+import { ModeIcon } from "./ModeIcon";
 
 interface Props {
   onPick: (mode: ModeId) => void;
@@ -106,7 +107,7 @@ export function HomeScreen({
           )}
 
           {/* Primary: the mock interview */}
-          <section className="bg-card border border-border rounded-3xl p-7 md:p-10 animate-fade-up">
+          <section className="bg-card border border-border rounded-2xl p-7 md:p-10 animate-fade-up">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
               <div className="max-w-2xl">
                 <div className="text-[10px] uppercase tracking-[0.25em] text-warm-muted/70 mb-3">
@@ -126,8 +127,7 @@ export function HomeScreen({
               <button
                 onClick={() => onPick("interview")}
                 disabled={!modelReady}
-                className="shrink-0 px-7 py-3.5 rounded-xl font-medium text-white shadow-lg shadow-primary/20 hover:shadow-primary/45 transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
-                style={{ background: "linear-gradient(135deg, var(--color-primary), #9333ea)" }}
+                className="shrink-0 px-7 py-3.5 rounded-xl font-medium bg-primary text-primary-foreground hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Start a mock interview
               </button>
@@ -250,8 +250,8 @@ function ModeCard({
       style={{ animationDelay: `${delay}ms`, animationFillMode: "backwards" }}
     >
       <div className="flex items-start justify-between mb-4">
-        <span className="text-2xl text-warm-muted group-hover:text-warm transition">
-          {mode.icon}
+        <span className="text-warm-muted group-hover:text-primary transition">
+          <ModeIcon name={mode.icon} className="w-6 h-6" />
         </span>
         <span className="text-[10px] uppercase tracking-wider px-2 py-1 rounded-md bg-secondary text-warm-muted">
           {mode.difficulty}

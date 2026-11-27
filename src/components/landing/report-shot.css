@@ -1,0 +1,213 @@
+/* Scoped to the report product shot. */
+.rs-shot {
+  margin: 0;
+
+  & .ss-stage {
+    --gutter: 28px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--ss-well);
+  }
+
+  /* Pinned top-right of the gutter, running off the right and the bottom. */
+  .rs-window {
+    position: absolute;
+    top: var(--gutter);
+    left: 120px;
+    width: 900px;
+    height: 480px;
+    background: var(--ss-surface);
+    box-shadow: var(--ss-shadow-hero);
+  }
+  & [data-layout="compact"] .rs-window {
+    left: 20px;
+    width: 520px;
+    height: 430px;
+  }
+
+  .rs-window .ss-window__body {
+    display: flex;
+  }
+
+  .rs-list {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    gap: 2px;
+    width: 230px;
+    padding: 16px 12px;
+    border-right: 1px solid var(--ss-line);
+    background: var(--ss-canvas);
+  }
+  & [data-layout="compact"] .rs-list {
+    display: none;
+  }
+  .rs-list__label {
+    padding: 0 8px 8px;
+    font-size: 11px;
+    color: var(--ss-text-faint);
+  }
+  .rs-row {
+    align-content: center;
+    min-height: 34px;
+    border-radius: 8px;
+  }
+  .rs-row[data-selected] {
+    background: var(--ss-accent-soft);
+  }
+  .rs-row__name {
+    font-size: 12.5px;
+    line-height: 1.3;
+    color: var(--ss-text);
+  }
+  .rs-row__on {
+    font-size: 12.5px;
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--ss-text-strong);
+  }
+  .rs-row__score {
+    font-size: 11.5px;
+    color: var(--ss-text-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rs-main {
+    flex: 1;
+    min-width: 0;
+    padding: 22px 28px;
+  }
+  & [data-layout="compact"] .rs-main {
+    padding: 18px 18px;
+    max-width: 330px;
+  }
+  .rs-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .rs-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ss-text-strong);
+  }
+
+  .rs-block {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-width: 430px;
+    margin-bottom: 16px;
+  }
+  .rs-block--stronger {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--ss-canvas);
+  }
+  .rs-label {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ss-text-faint);
+  }
+  .rs-label--missing {
+    color: #a05a06;
+  }
+  .rs-label--stronger {
+    color: #1f7a4d;
+  }
+  .rs-quote {
+    font-size: 14px;
+    line-height: 1.45;
+    font-style: italic;
+    color: var(--ss-text-strong);
+  }
+  .rs-body {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ss-text-strong);
+  }
+  .rs-quote,
+  .rs-body {
+    display: block;
+    white-space: normal;
+  }
+  .rs-filler {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 6px;
+  }
+
+  /* The satellite sits a level above the window. */
+  .rs-pace {
+    position: absolute;
+    left: var(--gutter);
+    bottom: var(--gutter);
+    width: 196px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: var(--ss-surface);
+    box-shadow: var(--ss-shadow-satellite);
+  }
+  & [data-layout="compact"] .rs-pace {
+    left: auto;
+    right: 16px;
+    bottom: 16px;
+    width: 176px;
+  }
+  .rs-pace__label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ss-text-faint);
+  }
+  .rs-pace__value {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 6px 0 12px;
+  }
+  .rs-pace__number {
+    font-size: 34px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--ss-text-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  .rs-pace__unit {
+    font-size: 11.5px;
+    color: var(--ss-text);
+  }
+  .rs-pace__track {
+    position: relative;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--ss-well);
+  }
+  /* 120 to 160 on an 80 to 220 scale. */
+  .rs-pace__zone {
+    position: absolute;
+    inset-block: 0;
+    left: 28.5%;
+    width: 28.5%;
+    border-radius: 999px;
+    background: #bfe3cf;
+  }
+  .rs-pace__pointer {
+    position: absolute;
+    top: -4px;
+    left: 51.4%;
+    width: 2px;
+    height: 14px;
+    border-radius: 2px;
+    background: var(--ss-text-strong);
+  }
+
+  .rs-caption {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--color-warm-muted);
+  }
+}

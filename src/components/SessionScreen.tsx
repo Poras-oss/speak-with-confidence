@@ -123,7 +123,7 @@ export function SessionScreen({
   const secs = remaining % 60;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--color-canvas)]" style={{ background: "#080808" }}>
+    <div className="stage min-h-screen flex flex-col">
       {/* Top — Question */}
       <div className="pt-10 pb-4 px-6 md:px-10 min-h-[26vh] flex flex-col items-center justify-center">
         <div className="flex items-center gap-2 mb-5 animate-fade-in">
@@ -152,7 +152,6 @@ export function SessionScreen({
         ) : (
           <h2
             className="text-center text-[26px] md:text-[32px] leading-snug font-light max-w-3xl animate-fade-up tracking-tight"
-            style={{ color: "#f5f0e8" }}
           >
             {question}
           </h2>
@@ -193,24 +192,20 @@ export function SessionScreen({
             </button>
             {!started ? (
               <div className="flex flex-col items-center gap-3 animate-fade-in">
-                <span className="text-sm font-medium text-primary bg-primary/10 px-3 py-1 rounded-full animate-pulse">Click below to start your timer</span>
+                <span className="text-sm text-warm-muted">Click below to start your timer</span>
                 <button
                   onClick={startRecording}
                   disabled={questionLoading || !question}
-                  className="px-10 py-4 rounded-xl font-bold text-lg transition-all shadow-[0_0_30px_rgba(124,58,237,0.3)] hover:shadow-[0_0_50px_rgba(124,58,237,0.6)] hover:-translate-y-1 hover:scale-105 disabled:opacity-50 disabled:hover:scale-100 disabled:hover:translate-y-0 disabled:hover:shadow-none"
-                  style={{
-                    background: "linear-gradient(135deg, var(--color-primary), #9333ea)",
-                    color: "white",
-                  }}
+                  className="bg-primary text-primary-foreground px-10 py-4 rounded-xl font-semibold text-lg transition-opacity hover:opacity-90 disabled:opacity-50 disabled:hover:shadow-none"
                 >
-                  BEGIN SPEAKING
+                  Begin speaking
                 </button>
               </div>
             ) : (
               <button
                 onClick={handleFinish}
                 disabled={!started || finishing}
-                className="px-8 py-3.5 rounded-xl font-medium text-base transition-all hover:scale-[1.02] disabled:opacity-50"
+                className="px-8 py-3.5 rounded-xl font-medium text-base transition-all disabled:opacity-50"
                 style={{
                   background: "color-mix(in oklab, var(--color-destructive) 85%, black)",
                   color: "var(--color-destructive-foreground)",

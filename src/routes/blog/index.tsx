@@ -64,14 +64,14 @@ function BlogIndex() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#080808] text-[#F5F0E8] font-display">
+    <div className="min-h-screen bg-[#0A0F1C] text-[#F5F0E8] font-display">
       <header className="border-b border-white/5 py-6">
         <div className="max-w-4xl mx-auto px-6 md:px-10 flex justify-between items-center">
           <Link to="/" className="flex items-center gap-2">
-            <span className="text-[#7C3AED] text-xl">◈</span>
+            <span className="text-[#8FA8FF] text-xl">◈</span>
             <span className="font-semibold text-lg">{APP_NAME}</span>
           </Link>
-          <Link to="/app" className="text-sm px-4 py-2 bg-[#7C3AED] rounded-lg font-medium hover:bg-[#6d28d9] transition">
+          <Link to="/app" className="text-sm px-4 py-2 bg-[#8FA8FF] rounded-lg font-medium hover:bg-[#7691f5] transition">
             Practice Now
           </Link>
         </div>
@@ -89,10 +89,10 @@ function BlogIndex() {
               key={post.slug} 
               to="/blog/$slug"
               params={{ slug: post.slug }}
-              className="group block bg-[#111111] border border-white/5 p-8 rounded-2xl hover:border-[#7C3AED]/30 transition"
+              className="group block bg-[#121A2D] border border-white/5 p-8 rounded-2xl hover:border-[#8FA8FF]/30 transition"
             >
-              <div className="text-sm text-[#7C3AED] mb-3">{post.date}</div>
-              <h2 className="text-2xl font-bold mb-3 group-hover:text-[#7C3AED] transition">{post.title}</h2>
+              <div className="text-sm text-[#8FA8FF] mb-3">{post.date}</div>
+              <h2 className="text-2xl font-bold mb-3 group-hover:text-[#8FA8FF] transition">{post.title}</h2>
               <p className="text-[#a0a0a0] leading-relaxed">{post.excerpt}</p>
             </Link>
           ))}

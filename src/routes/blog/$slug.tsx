@@ -62,14 +62,14 @@ function DynamicArticle() {
   const title = `${actionMatch} in ${situationMatch} for ${roleMatch}`;
 
   return (
-    <div className="min-h-screen bg-[#080808] text-[#F5F0E8] font-display selection:bg-[#7C3AED]/40">
-      <header className="border-b border-white/5 py-6 sticky top-0 bg-[#080808]/80 backdrop-blur-xl z-50">
+    <div className="min-h-screen bg-[#0A0F1C] text-[#F5F0E8] font-display selection:bg-[#8FA8FF]/40">
+      <header className="border-b border-white/5 py-6 sticky top-0 bg-[#0A0F1C]/80 backdrop-blur-xl z-50">
         <div className="max-w-4xl mx-auto px-6 md:px-10 flex justify-between items-center">
           <Link to="/" className="flex items-center gap-2">
-            <span className="text-[#7C3AED] text-xl">◈</span>
+            <span className="text-[#8FA8FF] text-xl">◈</span>
             <span className="font-semibold text-lg">{APP_NAME}</span>
           </Link>
-          <Link to="/app" className="text-sm px-4 py-2 bg-[#7C3AED] rounded-lg font-medium hover:bg-[#6d28d9] transition">
+          <Link to="/app" className="text-sm px-4 py-2 bg-[#8FA8FF] rounded-lg font-medium hover:bg-[#7691f5] transition">
             Start Practicing
           </Link>
         </div>
@@ -80,7 +80,7 @@ function DynamicArticle() {
           ← Back to Blog
         </Link>
         
-        <div className="mb-4 text-[#7C3AED] text-sm font-semibold tracking-wider uppercase">
+        <div className="mb-4 text-[#8FA8FF] text-sm font-semibold tracking-wider uppercase">
           {roleMatch} • {situationMatch}
         </div>
         
@@ -88,7 +88,7 @@ function DynamicArticle() {
           {title}
         </h1>
 
-        <div className="prose prose-invert prose-lg max-w-none prose-headings:text-[#F5F0E8] prose-a:text-[#7C3AED]">
+        <div className="prose prose-invert prose-lg max-w-none prose-headings:text-[#F5F0E8] prose-a:text-[#8FA8FF]">
           <p className="text-xl text-[#a0a0a0] leading-relaxed mb-10">
             If you are a {roleMatch.slice(0, -1)} who struggles with {actionMatch.toLowerCase().replace("how to ", "")} during {situationMatch.toLowerCase()}, you are not alone. Presentation anxiety (glossophobia) is extremely common, but it is highly treatable through structured practice and exposure.
           </p>
@@ -99,7 +99,7 @@ function DynamicArticle() {
           </p>
 
           <div className="bg-[#141414] border border-white/5 p-8 rounded-2xl my-10 relative overflow-hidden">
-             <div className="absolute top-0 left-0 w-1 h-full bg-[#7C3AED]" />
+             <div className="absolute top-0 left-0 w-1 h-full bg-[#8FA8FF]" />
              <h3 className="text-xl font-bold mb-3">The Anxiety Spiral</h3>
              <p className="text-[#a0a0a0] m-0">
                You start speaking → You feel a slight tremor or blank out → You notice it → You panic more → The blankness gets worse. The key to breaking this is Cognitive Restructuring.
@@ -123,12 +123,12 @@ function DynamicArticle() {
             You can't learn to swim by reading a book. Similarly, you cannot learn {actionMatch.toLowerCase().replace("how to ", "")} without speaking out loud. Practice in a low-stakes environment first.
           </p>
 
-          <div className="mt-16 p-10 bg-gradient-to-br from-[#7C3AED]/20 to-[#080808] border border-[#7C3AED]/30 rounded-3xl text-center">
+          <div className="mt-16 p-10 bg-gradient-to-br from-[#8FA8FF]/20 to-[#0A0F1C] border border-[#8FA8FF]/30 rounded-3xl text-center">
             <h2 className="text-3xl font-bold mb-4 mt-0">Ready to train your voice?</h2>
             <p className="text-[#F5F0E8]/80 mb-8 max-w-lg mx-auto">
               {APP_NAME} is a voice-first AI mock interviewer that also works for everyday conversation practice. Use it to practice speaking for {situationMatch.toLowerCase()} out loud and get feedback that quotes what you said.
             </p>
-            <Link to="/app" className="inline-flex items-center justify-center px-8 py-4 bg-[#7C3AED] hover:bg-[#6d28d9] text-white rounded-xl font-semibold transition-all hover:scale-105 active:scale-95 shadow-[0_0_30px_-10px_rgba(124,58,237,0.5)]">
+            <Link to="/app" className="inline-flex items-center justify-center px-8 py-4 bg-[#8FA8FF] hover:bg-[#7691f5] text-white rounded-xl font-semibold transition-all hover:scale-105 active:scale-95 shadow-[0_0_30px_-10px_rgba(124,58,237,0.5)]">
               Start Your Free Session
             </Link>
           </div>

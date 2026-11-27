@@ -36,6 +36,9 @@
   --color-amber-soft: var(--amber-soft);
   --color-success: var(--success);
   --color-listening: var(--listening);
+  --color-interviewer: var(--interviewer);
+  --color-you: var(--you);
+  --color-tint: var(--tint);
 
   --font-display: "Inter", system-ui, sans-serif;
 
@@ -67,74 +70,146 @@
   to { stroke-dashoffset: var(--target-offset); }
 }
 
-/* VoxMind: dark-first, calm, cinematic */
+/* Theme: "paper and ink".
+   The app reads like a well-set document: warm résumé paper, navy ink, and two
+   voices. Cobalt is the interviewer, pink is the candidate.
+   The live interview and the top of the landing page happen on a dark "stage"
+   (.stage below), which redefines the same tokens so components need no changes. */
 :root {
-  --radius: 0.875rem;
+  --radius: 0.625rem;
 
-  /* Cinematic dark canvas */
-  --background: oklch(0.16 0.005 260);
-  --canvas: oklch(0.13 0.005 260);
-  --foreground: oklch(0.95 0.012 80);
+  --background: #fdfcf9;
+  --canvas: #f7f4ee;
+  --foreground: #131b2e;
 
-  --card: oklch(0.20 0.006 260);
-  --card-foreground: oklch(0.95 0.012 80);
-  --popover: oklch(0.18 0.006 260);
-  --popover-foreground: oklch(0.95 0.012 80);
+  --card: #fdfcf9;
+  --card-foreground: #131b2e;
+  --popover: #ffffff;
+  --popover-foreground: #131b2e;
 
-  /* Warm off-white as primary accent — "spoken word" feel */
-  --primary: oklch(0.93 0.025 75);
-  --primary-foreground: oklch(0.18 0.005 260);
+  /* Cobalt: actions and the interviewer's voice */
+  --primary: #2447d8;
+  --primary-foreground: #ffffff;
 
-  --secondary: oklch(0.26 0.008 260);
-  --secondary-foreground: oklch(0.95 0.012 80);
+  --secondary: #efebe2;
+  --secondary-foreground: #131b2e;
 
-  --muted: oklch(0.24 0.006 260);
-  --muted-foreground: oklch(0.68 0.015 80);
+  --muted: #efebe2;
+  --muted-foreground: #55607a;
 
-  --accent: oklch(0.30 0.012 260);
-  --accent-foreground: oklch(0.95 0.012 80);
+  --accent: #e9e4d8;
+  --accent-foreground: #131b2e;
 
-  --destructive: oklch(0.62 0.20 25);
-  --destructive-foreground: oklch(0.98 0.005 80);
+  --destructive: #b93527;
+  --destructive-foreground: #ffffff;
 
-  --border: oklch(0.30 0.008 260);
-  --input: oklch(0.26 0.008 260);
-  --ring: oklch(0.65 0.05 75);
+  --border: #e0dacd;
+  --input: #ece7dc;
+  --ring: #2447d8;
 
-  /* Semantic — VoxMind specific */
-  --warm: oklch(0.96 0.025 80);
-  --warm-muted: oklch(0.72 0.02 80);
-  --amber-soft: oklch(0.78 0.13 70);
-  --success: oklch(0.74 0.13 155);
-  --listening: oklch(0.72 0.15 145);
+  /* Text */
+  --warm: #131b2e;
+  --warm-muted: #55607a;
+
+  /* Meaning */
+  --amber-soft: #a05a06; /* things to fix */
+  --success: #1f7a4d;
+  --listening: #1f7a4d;
+  --interviewer: #2447d8;
+  --you: #c2386a; /* the candidate's voice: deep rose ink */
+  --tint: #f7c7d3; /* the second ink: flat shapes and offsets */
 }
 
-.dark {
-  --background: oklch(0.16 0.005 260);
-  --canvas: oklch(0.13 0.005 260);
-  --foreground: oklch(0.95 0.012 80);
-  --card: oklch(0.20 0.006 260);
-  --card-foreground: oklch(0.95 0.012 80);
-  --popover: oklch(0.18 0.006 260);
-  --popover-foreground: oklch(0.95 0.012 80);
-  --primary: oklch(0.93 0.025 75);
-  --primary-foreground: oklch(0.18 0.005 260);
-  --secondary: oklch(0.26 0.008 260);
-  --secondary-foreground: oklch(0.95 0.012 80);
-  --muted: oklch(0.24 0.006 260);
-  --muted-foreground: oklch(0.68 0.015 80);
-  --accent: oklch(0.30 0.012 260);
-  --accent-foreground: oklch(0.95 0.012 80);
-  --destructive: oklch(0.62 0.20 25);
-  --destructive-foreground: oklch(0.98 0.005 80);
-  --border: oklch(0.30 0.008 260);
-  --input: oklch(0.26 0.008 260);
-  --ring: oklch(0.65 0.05 75);
-  --warm: oklch(0.96 0.025 80);
-  --warm-muted: oklch(0.72 0.02 80);
-  --amber-soft: oklch(0.78 0.13 70);
-  --success: oklch(0.74 0.13 155);
-  --listening: oklch(0.72 0.15 145);
+/* Palette "citrus": forest green and orange on the same cream paper.
+   Switch with data-palette on <html> (see src/routes/__root.tsx). Remove the
+   attribute to go back to cobalt and baby pink. */
+:root[data-palette="citrus"] {
+  --primary: #14694a;
+  --ring: #14694a;
+  --interviewer: #14694a;
+  --you: #d4520f;
+  --tint: #ff9d52;
+}
+:root[data-palette="citrus"] .stage {
+  --ring: #8fd6b4;
+  --interviewer: #8fd6b4;
+  --you: #ffb07a;
+  --tint: #ff9d52;
+}
+
+/* Dark stage: the live interview room and the landing page's opening scenes. */
+.stage {
+  --background: #0e1424;
+  --canvas: #0a0f1c;
+  --foreground: #f3efe6;
+
+  --card: #121a2d;
+  --card-foreground: #f3efe6;
+  --popover: #121a2d;
+  --popover-foreground: #f3efe6;
+
+  --primary: #f3efe6;
+  --primary-foreground: #0a0f1c;
+
+  --secondary: #1a2338;
+  --secondary-foreground: #f3efe6;
+
+  --muted: #1a2338;
+  --muted-foreground: #9aa5bd;
+
+  --accent: #202b44;
+  --accent-foreground: #f3efe6;
+
+  --destructive: #ef6b5b;
+  --destructive-foreground: #0a0f1c;
+
+  --border: #232e47;
+  --input: #1a2338;
+  --ring: #8fa8ff;
+
+  --warm: #f3efe6;
+  --warm-muted: #9aa5bd;
+
+  --amber-soft: #f0b25a;
+  --success: #5fcf97;
+  --listening: #5fcf97;
+  --interviewer: #8fa8ff;
+  --you: #f7afc2;
+  --tint: #f7c7d3;
+
+  /* Re-point the colour aliases so they resolve against the stage values. */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-canvas: var(--canvas);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-warm: var(--warm);
+  --color-warm-muted: var(--warm-muted);
+  --color-amber-soft: var(--amber-soft);
+  --color-success: var(--success);
+  --color-listening: var(--listening);
+  --color-interviewer: var(--interviewer);
+  --color-you: var(--you);
+  --color-tint: var(--tint);
+
+  background-color: var(--canvas);
+  color: var(--foreground);
+  color-scheme: dark;
 }
 
 @layer base {
@@ -143,7 +218,7 @@
   }
   html {
     background-color: var(--color-canvas);
-    color-scheme: dark;
+    color-scheme: light;
   }
   body {
     background-color: var(--color-canvas);
@@ -193,4 +268,243 @@
   0% { transform: scale(1); }
   50% { transform: scale(1.08); }
   100% { transform: scale(1); }
+}
+
+/* ---- Landing page ------------------------------------------------------ */
+.font-serif-display {
+  font-family: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  letter-spacing: -0.01em;
+}
+/* ---- Landing hero: a two-ink print ------------------------------------- */
+.hero-print {
+  --p: 0;
+  background: var(--canvas);
+}
+.hero-print__title {
+  font-size: clamp(3rem, 7.6vw, 6.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  font-weight: 700;
+  color: var(--primary);
+  /* Misregistered second ink, as on a risograph print. */
+  text-shadow: 0.04em 0.04em 0 var(--tint);
+}
+.hero-print__title em {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--you);
+  text-shadow: none;
+}
+
+/* Flat shapes */
+.hero-print__sun {
+  position: absolute;
+  right: -8vw;
+  top: -10vw;
+  width: min(58vw, 760px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tint);
+  transform: translateY(calc(var(--p) * 90px)) scale(calc(1 + var(--p) * 0.08));
+}
+.hero-print__dots {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 38%;
+  height: 120px;
+  opacity: 0.35;
+  background-image: radial-gradient(var(--primary) 1.4px, transparent 1.6px);
+  background-size: 14px 14px;
+  mask-image: linear-gradient(to right, black, transparent);
+}
+
+/* The card stack */
+.hero-print__stack {
+  position: relative;
+  min-height: 540px;
+}
+.hero-print__question {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 80%;
+  padding: 22px 24px 64px;
+  border-radius: 6px;
+  background: var(--primary);
+  color: #fdfcf9;
+  transform: translate(calc(var(--p) * -36px), calc(var(--p) * -50px)) rotate(calc(-4deg - var(--p) * 5deg));
+}
+.hero-print__answer {
+  position: absolute;
+  top: 148px;
+  right: 0;
+  width: 90%;
+  padding: 22px 26px 26px;
+  border-radius: 6px;
+  background: #fffdfa;
+  border: 2px solid var(--warm);
+  box-shadow: 9px 9px 0 0 var(--you);
+  transform: translate(calc(var(--p) * 24px), calc(var(--p) * 30px)) rotate(calc(2.5deg + var(--p) * 3deg));
+}
+
+/* Pen marks. Each one draws itself once, in order. */
+.hero-ink {
+  position: relative;
+  white-space: nowrap;
+}
+.hero-ink--strike {
+  background: linear-gradient(var(--you), var(--you)) no-repeat 0 58% / 0% 3px;
+  animation: hero-strike 0.45s ease-out forwards;
+}
+.hero-ink--d1 { animation-delay: 0.7s; }
+.hero-ink--d2 { animation-delay: 1.15s; }
+@keyframes hero-strike {
+  to { background-size: 100% 3px; }
+}
+.hero-ink--ring svg {
+  position: absolute;
+  inset: -0.28em -0.5em;
+  width: calc(100% + 1em);
+  height: calc(100% + 0.56em);
+  overflow: visible;
+  pointer-events: none;
+}
+.hero-ink--ring path,
+.hero-print__note path {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 400;
+  stroke-dashoffset: 400;
+  animation: hero-draw 0.9s ease-out 1.7s forwards;
+}
+.hero-print__note path {
+  animation-delay: 2.5s;
+  animation-duration: 0.5s;
+}
+@keyframes hero-draw {
+  to { stroke-dashoffset: 0; }
+}
+.hero-print__note {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  margin: 14px 0 0 34%;
+  color: var(--primary);
+}
+.hero-print__note svg {
+  flex: none;
+  width: 46px;
+  height: 34px;
+  overflow: visible;
+}
+.hero-print__note span {
+  font-family: "Caveat", "Segoe Print", cursive;
+  font-size: 1.55rem;
+  line-height: 1.05;
+  opacity: 0;
+  animation: hero-note 0.5s ease-out 2.9s forwards;
+}
+@keyframes hero-note {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Rubber stamp */
+.hero-print__stamp {
+  position: absolute;
+  left: -4%;
+  bottom: -6%;
+  width: 132px;
+  transform: rotate(calc(-14deg + var(--p) * 40deg));
+}
+.hero-print__stamp svg {
+  display: block;
+  animation: hero-spin 40s linear infinite;
+}
+.hero-print__stamp circle {
+  fill: none;
+  stroke: var(--you);
+  stroke-width: 1.6;
+}
+.hero-print__stamp text {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 9.4px;
+  letter-spacing: 0.14em;
+  fill: var(--you);
+}
+@keyframes hero-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Primary button in the hero: flat cobalt with a hard pink offset. */
+.hero-cta {
+  box-shadow: 5px 5px 0 0 var(--you);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.hero-cta:hover {
+  opacity: 1;
+  transform: translate(2px, 2px);
+  box-shadow: 3px 3px 0 0 var(--you);
+}
+
+@media (max-width: 1023px) {
+  .hero-print__sun {
+    width: 120vw;
+    right: -50vw;
+    top: auto;
+    bottom: -30vw;
+  }
+  .hero-print__stack {
+    min-height: 0;
+    padding-bottom: 84px;
+  }
+  .hero-print__question,
+  .hero-print__answer {
+    position: relative;
+    top: auto;
+    width: auto;
+  }
+  .hero-print__question {
+    margin-right: 14%;
+  }
+  .hero-print__answer {
+    margin: -34px 0 0 6%;
+  }
+  .hero-print__note {
+    margin-left: 12%;
+  }
+  .hero-print__stamp {
+    width: 96px;
+    left: 4%;
+    right: auto;
+    bottom: -34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-ink--strike { animation: none; background-size: 100% 3px; }
+  .hero-ink--ring path,
+  .hero-print__note path { animation: none; stroke-dashoffset: 0; }
+  .hero-print__note span { animation: none; opacity: 1; }
+  .hero-print__stamp svg { animation: none; }
+}
+
+/* Closing button: cream on the ink band, with the same hard offset as the hero. */
+.final-cta {
+  background: var(--canvas);
+  color: var(--primary);
+  box-shadow: 5px 5px 0 0 var(--tint);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.final-cta:hover {
+  opacity: 1;
+  transform: translate(2px, 2px);
+  box-shadow: 3px 3px 0 0 var(--tint);
 }

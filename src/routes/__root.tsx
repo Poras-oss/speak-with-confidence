@@ -68,8 +68,10 @@ export const Route = createRootRoute({
 });
 
 function RootShell({ children }: { children: React.ReactNode }) {
+  // Cobalt and pink by default. Add data-palette="citrus" to <html> for the green
+  // and orange pair; both are defined in src/styles.css.
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <head>
         <HeadContent />
         {/* Google Analytics */}
@@ -103,7 +105,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
           }}
         />
       </head>
-      <body className="dark">
+      <body>
         {children}
         <Scripts />
       </body>

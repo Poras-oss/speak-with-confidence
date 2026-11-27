@@ -48,7 +48,7 @@ export function PremiumModal({ open, onClose, userId, onSuccess }: Props) {
           }, 2500);
         },
         theme: {
-          color: "#E2E8F0", // matches warm/dark theme
+          color: "#2447D8",
         },
       };
 
@@ -87,7 +87,7 @@ export function PremiumModal({ open, onClose, userId, onSuccess }: Props) {
         style={{ animation: "fade-up 0.3s cubic-bezier(0.16,1,0.3,1)" }}
       >
         {/* Top Gradient Banner */}
-        <div className="h-24 bg-gradient-to-r from-primary via-purple-500 to-pink-500 flex items-center justify-center p-6 relative">
+        <div className="h-20 bg-primary flex items-center justify-center p-6 relative">
           <div className="absolute top-4 right-4">
             <button
               onClick={onClose}
@@ -96,7 +96,7 @@ export function PremiumModal({ open, onClose, userId, onSuccess }: Props) {
               ×
             </button>
           </div>
-          <h2 className="text-white text-2xl font-bold tracking-tight shadow-sm">
+          <h2 className="text-primary-foreground text-2xl font-semibold tracking-tight">
             Premium
           </h2>
         </div>
@@ -136,7 +136,7 @@ export function PremiumModal({ open, onClose, userId, onSuccess }: Props) {
             <button
               onClick={handlePayment}
               disabled={loading}
-              className="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-primary to-purple-600 text-white font-semibold text-lg shadow-lg hover:opacity-95 transition flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full py-4 px-6 rounded-xl bg-primary text-primary-foreground font-semibold text-lg hover:opacity-95 transition flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {loading ? (
                 <span>Securely Initializing...</span>
@@ -145,7 +145,7 @@ export function PremiumModal({ open, onClose, userId, onSuccess }: Props) {
               )}
             </button>
             <div className="text-center mt-3 text-xs text-warm-muted flex items-center justify-center gap-1">
-              <span>🔒 Secured by Razorpay & Supabase</span>
+              <span>Payments are processed by Razorpay</span>
             </div>
           </div>
         </div>
