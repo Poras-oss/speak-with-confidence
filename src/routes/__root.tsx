@@ -2,6 +2,7 @@ import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/r
 import { ClerkProvider } from "@clerk/clerk-react";
 
 import appCss from "../styles.css?url";
+import { APP_NAME, APP_DESCRIPTION, SITE_URL } from "@/config/brand";
 
 const CLERK_PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
 
@@ -32,19 +33,18 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "VoxMind — Public Speaking Trainer" },
+      { title: `${APP_NAME}: voice-first AI mock interviews` },
       {
         name: "description",
-        content:
-          "Rebuild your voice. A research-backed trainer for people recovering from presentation anxiety.",
+        content: APP_DESCRIPTION,
       },
-      { name: "keywords", content: "spoken english practice, daily english speaking practice, public speaking, interview prep, speaking anxiety" },
-      { name: "author", content: "VoxMind" },
+      { name: "keywords", content: "ai mock interview, mock interview practice, voice interview practice, technical interview prep, behavioral interview practice, resume based interview questions, conversation practice, spoken english practice" },
+      { name: "author", content: APP_NAME },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://voxmind.space" },
-      { property: "og:image", content: "https://voxmind.space/og-image.png" },
+      { property: "og:url", content: SITE_URL },
+      { property: "og:image", content: `${SITE_URL}/og-image.png` },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "https://voxmind.space/og-image.png" },
+      { name: "twitter:image", content: `${SITE_URL}/og-image.png` },
     ],
     links: [
       {
@@ -54,7 +54,7 @@ export const Route = createRootRoute({
       },
       {
         rel: "canonical",
-        href: "https://voxmind.space",
+        href: SITE_URL,
       },
       {
         rel: "stylesheet",
@@ -90,7 +90,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "SoftwareApplication",
-              name: "VoxMind",
+              name: APP_NAME,
               operatingSystem: "Web",
               applicationCategory: "EducationalApplication",
               offers: {
@@ -98,7 +98,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
                 price: "0",
                 priceCurrency: "USD",
               },
-              description: "A research-backed public speaking trainer for people recovering from presentation anxiety.",
+              description: APP_DESCRIPTION,
             }),
           }}
         />

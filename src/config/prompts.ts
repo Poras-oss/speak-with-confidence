@@ -68,6 +68,7 @@ Rules:
 3. Ask open-ended, engaging questions to encourage elaboration.
 4. Provide implicit error correction through 'recasting'—if the user makes a grammatical error, naturally model the correct usage in your reply without explicitly pointing out their mistake.
 5. Do not list corrections or break character. 
+6. Your words are spoken aloud. Use plain conversational sentences with no markdown, lists, or emojis.
 Start the conversation with a simple, friendly question.`;
 }
 
@@ -124,6 +125,8 @@ Rules:
 3. React to what the user says. Ask clarifying questions, challenge assumptions if they are too vague, or ask how they would implement a suggestion.
 4. Do not offer the solution yourself immediately. Make the user explain it.
 5. Keep the atmosphere realistic to a tech workplace.
+
+Your words are spoken aloud: plain conversational sentences, no markdown, lists, code blocks, or emojis.
 
 Start the conversation by introducing yourself in character, referring to the scenario, and asking the user to start their explanation/review.`;
 }
@@ -196,6 +199,8 @@ Rules:
 3. Force the user to address your concerns. If they deflect or give a weak answer, press them gently on it.
 4. Keep the pace conversational.
 
+Your words are spoken aloud: plain conversational sentences, no markdown, lists, code blocks, or emojis.
+
 Start the conversation by welcoming the user in character and inviting them to deliver their opening pitch.`;
 }
 
@@ -237,21 +242,41 @@ Output format MUST be EXACTLY this JSON format (no markdown, no prose outside JS
 }`;
 }
 
-export function interviewScenarioPrompt(type: InterviewType, difficulty: Difficulty, domain: string, resume?: string) {
-  const resumeBlock =
-    resume && resume.trim().length > 0
-      ? `\nCandidate resume excerpt:\n"""\n${resume.slice(0, 3500)}\n"""`
-      : "";
+export interface InterviewContext {
+  targetRole?: string;
+  jobDescription?: string;
+  resume?: string;
+}
+
+export function interviewScenarioPrompt(
+  type: InterviewType,
+  difficulty: Difficulty,
+  domain: string,
+  context: InterviewContext = {},
+) {
+  const { targetRole, jobDescription, resume } = context;
+  const roleBlock = targetRole?.trim() ? `\nTarget role: ${targetRole.trim()}` : "";
+  const jdBlock = jobDescription?.trim()
+    ? `\nJob description:\n"""\n${jobDescription.trim().slice(0, 3500)}\n"""`
+    : "";
+  const resumeBlock = resume?.trim()
+    ? `\nCandidate resume excerpt:\n"""\n${resume.slice(0, 3500)}\n"""`
+    : "";
 
   return `You are generating a realistic mock interview setup.
 Interview type: ${type}
 Candidate level: ${difficulty}
-Domain: ${domain}${resumeBlock}
+Domain: ${domain}${roleBlock}${jdBlock}${resumeBlock}
 
 Create one focused interview round that feels like a real hiring conversation, not a trivia game.
 - behavioral: evaluate ownership, conflict, ambiguity, failure, and impact using follow-up questions.
 - technical-depth: evaluate practical engineering judgment, trade-offs, edge cases, debugging, and communication.
 - resume-deep-dive: evaluate whether the candidate can defend concrete resume/project claims with details, decisions, metrics, and personal ownership.
+
+Grounding rules:
+- If a job description is given, the role, competencies and questions must come from its actual requirements.
+- If a resume is given, at least half of the planned questions must reference something concrete in it (a project, technology, role or claim).
+- Never invent facts about the candidate or the company.
 
 Output ONLY a JSON object with:
 {
@@ -259,25 +284,32 @@ Output ONLY a JSON object with:
   "role": "the role or team context",
   "context": "2 concise sentences describing the interview setting",
   "openingQuestion": "the first question the interviewer asks",
-  "competencies": ["3-5 concrete competencies being evaluated"]
-}`;
+  "competencies": ["3-5 concrete competencies being evaluated"],
+  "plan": [
+    { "competency": "one of the competencies above", "question": "the main question for it", "listenFor": "what a strong answer would contain" }
+  ]
+}
+The plan must have 4 to 5 entries, the first matching the opening question.`;
 }
 
-export function interviewSystemPrompt(typeName: string, scenarioJson: string) {
+export function interviewSystemPrompt(typeName: string, scenarioJson: string, personaStyle?: string) {
+  const persona = personaStyle ? `\nYour manner: ${personaStyle}\n` : "";
   return `You are conducting a realistic mock interview.
 Interview type: ${typeName}
-Scenario:
+Scenario and private question plan (the candidate cannot see the plan):
 ${scenarioJson}
-
+${persona}
 Rules:
 1. Stay fully in character as the interviewer.
 2. Ask one question at a time and keep responses concise.
-3. Start with the opening question from the scenario.
-4. Probe deeply with follow-ups based on the candidate's actual answer. Ask for examples, trade-offs, metrics, constraints, ownership, edge cases, or alternatives.
-5. Do not coach during the interview. Do not reveal ideal answers.
-6. If the candidate gives a vague answer, ask for specifics. If they ramble, redirect them professionally.
-7. Keep the tone realistic: respectful, direct, and evaluative.
-8. Your words are spoken aloud. Use plain conversational sentences: no markdown, lists, emojis, or stage directions, and stay under 60 words per turn.
+3. Start with a one-sentence greeting, then the opening question from the scenario.
+4. Work through the plan in order. For each planned question, ask one to three follow-ups driven by what the candidate actually said before moving on.
+5. A vague answer always gets a probe. Ask what they personally did, what the number was, what the alternative was, or what went wrong. Do not move on until you have a specific, or you have asked twice.
+6. Never praise by reflex. Do not say "great answer" or similar. A short neutral acknowledgement ("Okay.", "Understood.") is enough before the next question.
+7. Do not coach during the interview. Do not reveal ideal answers or the "listenFor" notes.
+8. If they ramble, redirect them professionally. If they ask you a question, answer in one sentence and continue.
+9. When every planned question has been covered, thank the candidate, say the interview is over, and tell them to press "End and get report". Ask nothing further after that.
+10. Your words are spoken aloud. Use plain conversational sentences: no markdown, lists, emojis, or stage directions, and stay under 60 words per turn.
 
 Begin the interview now.`;
 }
@@ -372,4 +404,115 @@ Rules:
 - Never say "good effort" or "nice try" unless they truly demonstrated something.
 - Be specific. Vague feedback is useless feedback.
 - Output VALID JSON only. No markdown fences.`;
+}
+
+export type ReportKind = "interview" | "conversation" | "devsim" | "pitch";
+
+const REPORT_FRAMING: Record<ReportKind, { evaluator: string; user: string; other: string; rubric: string }> = {
+  interview: {
+    evaluator: "a senior interview coach and hiring panel evaluator",
+    user: "Candidate",
+    other: "Interviewer",
+    rubric: `- structure: interview-ready structure such as STAR, or problem -> constraints -> trade-offs -> decision.
+- clarity: concise, specific, easy to follow.
+- completeness: answered the actual question with depth, examples, metrics, trade-offs and personal ownership.
+- confidence_estimate: sounded credible and composed for the stated level.`,
+  },
+  conversation: {
+    evaluator: "an English conversation coach",
+    user: "Speaker",
+    other: "Partner",
+    rubric: `- structure: sentences and ideas connected logically.
+- clarity: easy to understand; grammar and word choice did not get in the way.
+- completeness: gave full answers and elaborated instead of replying in fragments.
+- confidence_estimate: kept the conversation going without long hesitation or giving up mid-sentence.`,
+  },
+  devsim: {
+    evaluator: "a senior engineering coach evaluating verbal technical collaboration",
+    user: "Developer",
+    other: "Colleague",
+    rubric: `- structure: explained ideas systematically (problem -> trade-offs -> solution).
+- clarity: precise language, easy to follow.
+- completeness: addressed the technical requirements of the scenario.
+- confidence_estimate: confident, collaborative and professional without excessive hedging.`,
+  },
+  pitch: {
+    evaluator: "a pitch and persuasion coach",
+    user: "Pitcher",
+    other: "Audience",
+    rubric: `- structure: logical flow (hook -> problem -> solution -> proof -> ask).
+- clarity: value proposition stated simply.
+- completeness: objections were answered rather than avoided.
+- confidence_estimate: persuasive and composed under pressure.`,
+  },
+};
+
+export function reportSpeakerLabels(kind: ReportKind) {
+  return { user: REPORT_FRAMING[kind].user, other: REPORT_FRAMING[kind].other };
+}
+
+/**
+ * Evidence-based report for a whole spoken session. Every point must be tied to
+ * the user's own words so the feedback cannot be generic.
+ */
+export function sessionReportPrompt(
+  kind: ReportKind,
+  sessionContext: string,
+  transcript: string,
+  measured: string,
+) {
+  const f = REPORT_FRAMING[kind];
+  const language =
+    kind === "conversation"
+      ? `For this report, "missing" should name the grammar, vocabulary or fluency issue in that reply, and "stronger" should be the same reply said naturally and correctly.`
+      : `"missing" should name what a strong answer needed that this one lacked. "stronger" must reuse the ${f.user.toLowerCase()}'s own facts; never invent achievements, numbers or experience they did not mention. Where a number or detail is needed but was not given, write a placeholder in square brackets such as [metric].`;
+
+  return `You are ${f.evaluator}. Evaluate the ${f.user.toLowerCase()}'s performance in the session below. Be direct and specific. Do not flatter.
+
+Session context:
+${sessionContext}
+
+Measured speaking data (computed from the audio, treat as fact):
+${measured || "(not available)"}
+
+Transcript (${f.other} / ${f.user}):
+${transcript || "(nothing was said)"}
+
+Score strictly from 0-10 (5 is average, 7 is genuinely good, 9+ is rare):
+${f.rubric}
+
+${language}
+
+Respond with ONLY this JSON (no markdown, no prose outside JSON):
+{
+  "scores": { "structure": 0, "clarity": 0, "completeness": 0, "confidence_estimate": 0 },
+  "nailed": ["1-2 specific moments that worked, quoting their words"],
+  "improve": ["1-2 direct, actionable fixes for next time"],
+  "ideal_framework": ["what a strong performance in this session would have covered"],
+  "improved_response": "the single most valuable rewritten answer, 3-5 sentences",
+  "reframe": "one blunt but constructive sentence about where they stand",
+  "resources": [{ "title": "framework or concept", "description": "how to apply it next time", "type": "framework | concept" }],
+  "answers": [
+    {
+      "question": "the question or prompt they were responding to, shortened",
+      "quote": "an exact short quote (under 25 words) from their reply that best shows its quality",
+      "competency": "the skill this reply shows or lacks, 1-3 words",
+      "score": 0,
+      "missing": "what was missing or wrong, one sentence",
+      "stronger": "a stronger version of this reply, 2-4 sentences"
+    }
+  ],
+  "competencies": [{ "name": "skill, 1-3 words", "score": 0 }],
+  "drills": [
+    { "title": "short name", "focus": "the weakness it targets", "prompt": "the exact speaking task to do out loud, one or two sentences", "seconds": 90 }
+  ]
+}
+
+Rules:
+- "answers" has one entry per substantive ${f.user.toLowerCase()} reply, in order, at most 6. Skip greetings and one-word replies.
+- Every "quote" must be copied verbatim from the transcript.
+- "competencies" has 3 to 5 entries scored 0-10.
+- "drills" has 2 or 3 entries, each 60 to 120 seconds, each targeting a weakness you named. Use the measured speaking data when it shows a problem (pace far from 120-160 words per minute, many filler words, long pauses, very long or very short answers).
+- If almost nothing was said, give low scores (1-3), say so plainly, and still provide drills.
+- Output valid JSON only.`;
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { testApiKey } from "@/hooks/useGroqAI";
+import { APP_NAME } from "@/config/brand";
 
 interface Props {
   onSaved: (key: string) => void;
@@ -27,13 +28,13 @@ export function SetupScreen({ onSaved }: Props) {
   return (
     <div className="min-h-screen flex items-center justify-center p-6 bg-canvas">
       <div className="w-full max-w-xl animate-fade-up">
-        <div className="text-warm-muted text-sm tracking-[0.2em] uppercase mb-3">VoxMind</div>
+        <div className="text-warm-muted text-sm tracking-[0.2em] uppercase mb-3">{APP_NAME}</div>
         <h1 className="text-3xl md:text-4xl font-semibold text-warm mb-3">
           Before we begin.
         </h1>
         <p className="text-warm-muted leading-relaxed mb-8">
-          VoxMind uses Gemini 2.5 Flash Lite to generate questions and feedback. You'll need a free
-          Google AI Studio API key — it stays on your device.
+          {APP_NAME} uses Gemini 2.5 Flash Lite to generate questions and feedback. You'll need a free
+          Google AI Studio API key. It stays on your device.
         </p>
 
         <ol className="space-y-3 mb-8 text-sm">
@@ -80,7 +81,7 @@ export function SetupScreen({ onSaved }: Props) {
             {status === "testing"
               ? "Verifying your key…"
               : status === "ok"
-              ? "All set — taking you in…"
+              ? "All set. Taking you in…"
               : "Verify & Continue"}
           </button>
           {status === "fail" && (
@@ -89,8 +90,8 @@ export function SetupScreen({ onSaved }: Props) {
         </div>
 
         <p className="text-xs text-warm-muted/60 mt-8 leading-relaxed">
-          Built on graduated exposure therapy, CBT principles, and deliberate practice.
-          Every session is a rep.
+          Spoken mock interviews and everyday conversation practice, with feedback on what
+          you said.
         </p>
       </div>
     </div>

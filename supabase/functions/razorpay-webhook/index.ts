@@ -13,11 +13,26 @@ serve(async (req) => {
 
   try {
     const signature = req.headers.get("x-razorpay-signature");
-    const webhookSecret = Deno.env.get("RAZORPAY_WEBHOOK_SECRET") || "rzp_test_webhook_secret";
+    const webhookSecret = Deno.env.get("RAZORPAY_WEBHOOK_SECRET");
+    if (!webhookSecret) {
+      return new Response(JSON.stringify({ error: "Webhook secret is not configured" }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const bodyText = await req.text();
 
-    if (signature) {
+    // A webhook without a signature could be sent by anyone to grant themselves
+    // premium, so unsigned requests are rejected outright.
+    if (!signature) {
+      return new Response(JSON.stringify({ error: "Missing signature" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    {
       // Verify signature
       const encoder = new TextEncoder();
       const key = await crypto.subtle.importKey(

@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { APP_NAME } from "@/config/brand";
 
 export const Route = createFileRoute("/blog/")({
   component: BlogIndex,
   head: () => ({
     meta: [
-      { title: "VoxMind Blog — Public Speaking & Presentation Anxiety Research" },
-      { name: "description", content: "Research-backed articles on overcoming glossophobia, cognitive behavioral therapy, and public speaking anxiety." }
+      { title: `${APP_NAME} blog: interview practice and speaking research` },
+      { name: "description", content: "Articles on interview practice, clear speaking, filler words, and handling speaking anxiety." }
     ]
   })
 });
@@ -68,7 +69,7 @@ function BlogIndex() {
         <div className="max-w-4xl mx-auto px-6 md:px-10 flex justify-between items-center">
           <Link to="/" className="flex items-center gap-2">
             <span className="text-[#7C3AED] text-xl">◈</span>
-            <span className="font-semibold text-lg">VoxMind</span>
+            <span className="font-semibold text-lg">{APP_NAME}</span>
           </Link>
           <Link to="/app" className="text-sm px-4 py-2 bg-[#7C3AED] rounded-lg font-medium hover:bg-[#6d28d9] transition">
             Practice Now
@@ -79,14 +80,15 @@ function BlogIndex() {
       <main className="max-w-4xl mx-auto px-6 md:px-10 py-20">
         <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">Research & Insights</h1>
         <p className="text-[#a0a0a0] text-lg mb-16 max-w-2xl">
-          Clinical strategies, psychological breakdowns, and practical guides to overcoming presentation anxiety using CBT and exposure therapy.
+          Practical guides to interview practice and clear speaking, plus research on speaking anxiety and how to manage it.
         </p>
 
         <div className="grid gap-10">
           {posts.map((post) => (
             <Link 
               key={post.slug} 
-              to={`/blog/${post.slug}`} 
+              to="/blog/$slug"
+              params={{ slug: post.slug }}
               className="group block bg-[#111111] border border-white/5 p-8 rounded-2xl hover:border-[#7C3AED]/30 transition"
             >
               <div className="text-sm text-[#7C3AED] mb-3">{post.date}</div>

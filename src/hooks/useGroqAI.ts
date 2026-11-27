@@ -1,4 +1,33 @@
 import { geminiChat, geminiChatStream } from "@/server/gemini.functions";
+import type { SessionMetrics, TurnRecord } from "@/utils/speechMetrics";
+
+/** Feedback on one answer, tied to the user's own words. */
+export interface AnswerFeedback {
+  question: string;
+  quote: string;
+  competency: string;
+  score: number;
+  missing: string;
+  stronger: string;
+}
+
+export interface Drill {
+  title: string;
+  focus: string;
+  prompt: string;
+  seconds: number;
+}
+
+/** Thrown when the server refuses a request because a usage limit was reached. */
+export class LimitError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "LimitError";
+  }
+}
+
+const isLimitMessage = (message: string | null | undefined) =>
+  !!message && /limit reached|limit exceeded/i.test(message);
 
 export interface FeedbackPayload {
   scores: {
@@ -13,6 +42,13 @@ export interface FeedbackPayload {
   improved_response: string;
   reframe: string;
   resources: { title: string; description: string; type: string }[];
+  // Present on reports for spoken, two-way sessions.
+  answers?: AnswerFeedback[];
+  competencies?: { name: string; score: number }[];
+  drills?: Drill[];
+  /** Computed in code from turn timing, not by the model. */
+  metrics?: SessionMetrics;
+  turns?: TurnRecord[];
 }
 
 async function chat(
@@ -31,6 +67,7 @@ async function chat(
     },
   });
   if (!result.ok) {
+    if (isLimitMessage(result.error)) throw new LimitError(result.error!);
     throw new Error(result.error || "Gemini request failed");
   }
   if (!result.content?.trim()) {
@@ -43,6 +80,12 @@ export async function generateText(apiKey: string, prompt: string) {
   // gpt-oss-120b counts reasoning toward max_tokens; 200 was often all reasoning and no question.
   const out = await chat(apiKey, prompt, undefined, { temperature: 0.85, max_tokens: 1024, reasoning_effort: "low" });
   return out.replace(/^["']|["']$/g, "").trim();
+}
+
+/** Generates text and parses the JSON object in it. Throws if none is found. */
+export async function generateJson<T>(apiKey: string, prompt: string): Promise<T> {
+  const out = await chat(apiKey, prompt, undefined, { temperature: 0.8, max_tokens: 1536 });
+  return extractJson(out) as T;
 }
 
 export async function generateChatResponse(apiKey: string, messages: { role: string; content: string }[]) {
@@ -62,6 +105,7 @@ export async function* streamChatResponse(
   });
   if (!res.ok || !res.body) {
     const text = await res.text().catch(() => "");
+    if (res.status === 429 || isLimitMessage(text)) throw new LimitError(text || "Usage limit reached.");
     throw new Error(text || `Chat stream failed (${res.status})`);
   }
   const reader = res.body.getReader();
@@ -84,9 +128,20 @@ export async function generateFeedback(apiKey: string, prompt: string): Promise<
     const json = extractJson(out);
     return normalizeFeedback(json);
   } catch (e) {
+    if (e instanceof LimitError) throw e;
     // Fallback only when the main call fails
     return fallbackFeedback();
   }
+}
+
+/**
+ * Full report for a spoken session. Unlike generateFeedback this throws on
+ * failure: a made-up fallback report would be worse than an honest retry, and
+ * the conversation itself is already saved.
+ */
+export async function generateReport(apiKey: string, prompt: string): Promise<FeedbackPayload> {
+  const out = await chat(apiKey, prompt, undefined, { temperature: 0.3, max_tokens: 4096 });
+  return normalizeFeedback(extractJson(out));
 }
 
 export async function testApiKey(apiKey: string): Promise<{ ok: boolean; error?: string }> {
@@ -158,6 +213,36 @@ function normalizeFeedback(obj: any): FeedbackPayload {
           type: typeof r?.type === "string" ? r.type : "article",
         }))
       : [],
+    answers: Array.isArray(obj?.answers)
+      ? obj.answers
+          .slice(0, 6)
+          .map((a: any) => ({
+            question: String(a?.question ?? ""),
+            quote: String(a?.quote ?? ""),
+            competency: String(a?.competency ?? ""),
+            score: clamp(a?.score),
+            missing: String(a?.missing ?? ""),
+            stronger: String(a?.stronger ?? ""),
+          }))
+          .filter((a: AnswerFeedback) => a.quote || a.stronger)
+      : undefined,
+    competencies: Array.isArray(obj?.competencies)
+      ? obj.competencies
+          .slice(0, 5)
+          .map((c: any) => ({ name: String(c?.name ?? "").trim(), score: clamp(c?.score) }))
+          .filter((c: { name: string }) => c.name)
+      : undefined,
+    drills: Array.isArray(obj?.drills)
+      ? obj.drills
+          .slice(0, 3)
+          .map((d: any) => ({
+            title: String(d?.title ?? "Drill"),
+            focus: String(d?.focus ?? ""),
+            prompt: String(d?.prompt ?? "").trim(),
+            seconds: Math.max(30, Math.min(180, Math.round(Number(d?.seconds) || 90))),
+          }))
+          .filter((d: Drill) => d.prompt)
+      : undefined,
   };
 }
 

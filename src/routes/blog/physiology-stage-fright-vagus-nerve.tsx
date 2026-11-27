@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { APP_NAME } from "@/config/brand";
 
 export const Route = createFileRoute("/blog/physiology-stage-fright-vagus-nerve")({
   component: PhysiologyBlog,
   head: () => ({
     meta: [
-      { title: "The Physiology of Stage Fright & The Vagus Nerve | VoxMind" },
+      { title: `The Physiology of Stage Fright & The Vagus Nerve | ${APP_NAME}` },
       { name: "description", content: "Learn the biology behind stage fright and how to use vagus nerve breathing techniques to instantly calm your nervous system before public speaking." },
       { property: "og:title", content: "The Physiology of Stage Fright & The Vagus Nerve Cheat Code" },
       { property: "og:type", content: "article" }
@@ -19,7 +20,7 @@ function PhysiologyBlog() {
         <div className="max-w-3xl mx-auto px-6 md:px-10 flex justify-between items-center">
           <Link to="/" className="flex items-center gap-2">
             <span className="text-[#7C3AED] text-xl">◈</span>
-            <span className="font-semibold text-lg">VoxMind</span>
+            <span className="font-semibold text-lg">{APP_NAME}</span>
           </Link>
           <Link to="/app" className="text-sm px-4 py-2 bg-[#7C3AED] rounded-lg font-medium hover:bg-[#6d28d9] transition">
             Start Free Training
@@ -106,7 +107,7 @@ function PhysiologyBlog() {
             Breathing techniques are incredible for acute, in-the-moment panic. However, to truly beat stage fright long-term, you must combine physiological calming with <strong>exposure therapy</strong>.
           </p>
           <p>
-            By practicing speaking in low-stakes environments (like the VoxMind simulator), practicing your breathing, and getting objective feedback, you teach your amygdala over time that speaking does not equal death. You slowly train the alarm system not to ring in the first place.
+            By practicing speaking in low-stakes environments (like a mock interview in {APP_NAME}), practicing your breathing, and getting objective feedback, you teach your amygdala over time that speaking does not equal death. You slowly train the alarm system not to ring in the first place.
           </p>
         </article>
 

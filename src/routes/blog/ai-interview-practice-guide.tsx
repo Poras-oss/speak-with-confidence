@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { APP_NAME } from "@/config/brand";
 
 export const Route = createFileRoute("/blog/ai-interview-practice-guide")({
   component: AIInterviewPracticeGuide,
   head: () => ({
     meta: [
-      { title: "AI Interview Practice: The Ultimate Guide to Speaking with Confidence | VoxMind" },
+      { title: `AI Interview Practice: The Ultimate Guide to Speaking with Confidence | ${APP_NAME}` },
       { name: "description", content: "Master your next job interview by treating your answers as mini-speeches. Learn how AI interview practice helps you speak with confidence and authority." },
       { property: "og:title", content: "AI Interview Practice: The Ultimate Guide to Speaking with Confidence" },
       { property: "og:type", content: "article" }
@@ -19,7 +20,7 @@ function AIInterviewPracticeGuide() {
         <div className="max-w-3xl mx-auto px-6 md:px-10 flex justify-between items-center">
           <Link to="/" className="flex items-center gap-2">
             <span className="text-[#7C3AED] text-xl">◈</span>
-            <span className="font-semibold text-lg">VoxMind</span>
+            <span className="font-semibold text-lg">{APP_NAME}</span>
           </Link>
           <Link to="/app" className="text-sm px-4 py-2 bg-[#7C3AED] rounded-lg font-medium hover:bg-[#6d28d9] transition">
             Start Free Training
@@ -52,7 +53,7 @@ function AIInterviewPracticeGuide() {
             Traditional advice says you should practice answering questions in front of a mirror or with a friend. The problem? A mirror cannot give you objective feedback, and a friend will either be too nice or too judgmental. 
           </p>
           <p>
-            An AI-driven environment changes everything. By using an AI tool like VoxMind for interview preparation, you create a zero-stakes space where you can:
+            An AI-driven environment changes everything. By using an AI tool like {APP_NAME} for interview preparation, you create a zero-stakes space where you can:
           </p>
           <ul>
             <li><strong>Speak out loud safely:</strong> Expose yourself to the physiological anxiety of speaking without fear of ruining a real opportunity.</li>
@@ -68,15 +69,15 @@ function AIInterviewPracticeGuide() {
             Because the physiological response is the same, the cure is the same: <em>Graduated Exposure Therapy</em>. You must expose your brain to the stressor (speaking extemporaneously) in small, manageable doses until your amygdala stops treating it like a life-or-death situation.
           </p>
 
-          <h2>How to Use VoxMind for Your Next Interview</h2>
+          <h2>How to Use {APP_NAME} for Your Next Interview</h2>
           <p>
-            VoxMind is engineered specifically to help people who freeze or lose their train of thought while speaking. Here is how to use it for AI interview practice:
+            {APP_NAME} is a voice-first AI mock interviewer that asks follow-up questions and gives feedback on what you said. Here is how to use it for AI interview practice:
           </p>
           <ol>
-            <li><strong>Open a Private Session:</strong> Start VoxMind. There is no audience, no human judgment.</li>
+            <li><strong>Open a Private Session:</strong> Start {APP_NAME}. There is no audience, no human judgment.</li>
             <li><strong>Simulate the Pressure:</strong> Set the tool to ask you an impromptu technical or behavioral question.</li>
             <li><strong>Answer Out Loud:</strong> Do not just think about the answer. Speak it. Force your brain to form the words verbally.</li>
-            <li><strong>Review the Transcript:</strong> Let VoxMind’s AI analyze your structure. Did you ramble? Did you hit the core points clearly? Read the objective feedback.</li>
+            <li><strong>Review the Transcript:</strong> Let {APP_NAME}'s AI analyze your structure. Did you ramble? Did you hit the core points clearly? Read the objective feedback.</li>
             <li><strong>Repeat:</strong> Do it again. Repetition is what builds the neurological pathways of confidence.</li>
           </ol>
 

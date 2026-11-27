@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { APP_NAME } from "@/config/brand";
 
 export const Route = createFileRoute("/blog/overcoming-glossophobia-cbt")({
   component: GlossophobiaBlog,
   head: () => ({
     meta: [
-      { title: "Overcoming Glossophobia: How CBT Rewires Presentation Anxiety | VoxMind" },
+      { title: `Overcoming Glossophobia: How CBT Rewires Presentation Anxiety | ${APP_NAME}` },
       { name: "description", content: "Learn how Cognitive Behavioral Therapy (CBT) and cognitive restructuring can help you overcome glossophobia (the fear of public speaking) for good." },
       { property: "og:title", content: "Overcoming Glossophobia with CBT" },
       { property: "og:type", content: "article" }
@@ -19,7 +20,7 @@ function GlossophobiaBlog() {
         <div className="max-w-3xl mx-auto px-6 md:px-10 flex justify-between items-center">
           <Link to="/" className="flex items-center gap-2">
             <span className="text-[#7C3AED] text-xl">◈</span>
-            <span className="font-semibold text-lg">VoxMind</span>
+            <span className="font-semibold text-lg">{APP_NAME}</span>
           </Link>
           <Link to="/app" className="text-sm px-4 py-2 bg-[#7C3AED] rounded-lg font-medium hover:bg-[#6d28d9] transition">
             Start Free Training
@@ -79,7 +80,7 @@ function GlossophobiaBlog() {
             The hardest part of CBT for glossophobia is actually getting the practice. You can't just summon an audience to practice in front of, and real-world stakes (like a job interview) are too high for experimentation.
           </p>
           <p>
-            This is exactly why we built <strong>VoxMind</strong>. VoxMind provides a private, zero-stakes environment to practice speaking. Using advanced AI, it transcribes your words in real time and provides objective, structured feedback on your clarity and completeness. It forces you to look at data—not your anxiety—allowing you to actively restructure your catastrophic thoughts.
+            This is exactly why we built <strong>{APP_NAME}</strong>. {APP_NAME} is a voice-first AI mock interviewer that also works for everyday conversation practice. It gives you a private, zero-stakes place to speak out loud, then reports your pace, filler words and pauses and gives feedback that quotes what you said. It forces you to look at data—not your anxiety—allowing you to actively restructure your catastrophic thoughts.
           </p>
           <p>
             You don't need to be naturally extroverted to be a great speaker. You just need reps. Start training your voice today.
@@ -89,7 +90,7 @@ function GlossophobiaBlog() {
         <div className="mt-16 pt-10 border-t border-white/5 text-center">
           <h3 className="text-2xl font-bold mb-4">Ready to break the spiral?</h3>
           <p className="text-[#a0a0a0] mb-8">
-            Start your first free session with VoxMind's AI speech coach. Private, immediate, and completely local to your browser.
+            Start a practice session with {APP_NAME}. It is private and runs in your browser.
           </p>
           <Link to="/app" className="inline-flex items-center justify-center px-8 py-4 bg-[#7C3AED] text-white rounded-xl font-bold hover:bg-[#6d28d9] hover:scale-105 transition-all">
             Start Free Practice

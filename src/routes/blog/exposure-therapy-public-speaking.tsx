@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { APP_NAME } from "@/config/brand";
 
 export const Route = createFileRoute("/blog/exposure-therapy-public-speaking")({
   component: ExposureTherapyBlog,
   head: () => ({
     meta: [
-      { title: "The Science of Exposure Therapy for Public Speaking Fear | VoxMind" },
+      { title: `The Science of Exposure Therapy for Public Speaking Fear | ${APP_NAME}` },
       { name: "description", content: "Learn how Graduated Exposure Therapy helps you overcome presentation anxiety by building confidence through high-volume, low-stakes practice." },
       { property: "og:title", content: "The Science of Exposure Therapy for Public Speaking Fear" },
       { property: "og:type", content: "article" }
@@ -19,7 +20,7 @@ function ExposureTherapyBlog() {
         <div className="max-w-3xl mx-auto px-6 md:px-10 flex justify-between items-center">
           <Link to="/" className="flex items-center gap-2">
             <span className="text-[#7C3AED] text-xl">◈</span>
-            <span className="font-semibold text-lg">VoxMind</span>
+            <span className="font-semibold text-lg">{APP_NAME}</span>
           </Link>
           <Link to="/app" className="text-sm px-4 py-2 bg-[#7C3AED] rounded-lg font-medium hover:bg-[#6d28d9] transition">
             Start Free Training
@@ -81,12 +82,12 @@ function ExposureTherapyBlog() {
             By repeatedly exposing yourself to the stressor (speaking) and surviving it unharmed, your brain's alarm system slowly recalibrates. You learn that losing your train of thought isn't fatal. You learn that you can recover from a stutter. This process is called <em>habituation</em>.
           </p>
 
-          <h2>Digital Exposure Therapy with VoxMind</h2>
+          <h2>Digital Exposure Therapy with {APP_NAME}</h2>
           <p>
-            Finding safe spaces to practice public speaking is difficult. That is why we built VoxMind. 
+            Finding safe spaces to practice public speaking is difficult. That is why we built {APP_NAME}. 
           </p>
           <p>
-            VoxMind acts as Step 2 and Step 3 in your graduated exposure journey. It provides a private, browser-based environment where you can speak extemporaneously, answer technical interview questions, or practice group discussions. Our AI listens, transcribes your words in real time, and gives you objective, structured feedback. 
+            {APP_NAME} acts as Step 2 and Step 3 in your graduated exposure journey. It is a voice-first AI mock interviewer that also works for everyday conversation practice, and it runs privately in your browser. The AI listens, asks follow-up questions, and gives feedback that quotes what you said.
           </p>
           <p>
             There is no human judgment. There is no audience. It's just you, getting the reps you need to rewire your brain and beat presentation anxiety once and for all.

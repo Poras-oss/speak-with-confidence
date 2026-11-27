@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { APP_NAME } from "@/config/brand";
 
 // For a real production app, you would use a server function or SSR to fetch this data.
 // Since we have a predictable slug format: [action]-in-[situation]-for-[role]
@@ -42,8 +43,8 @@ export const Route = createFileRoute("/blog/$slug")({
     let title = slug.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
     return {
       meta: [
-        { title: `${title} | VoxMind` },
-        { name: "description", content: `Learn ${title.toLowerCase()} with actionable tips and AI-powered practice using VoxMind.` }
+        { title: `${title} | ${APP_NAME}` },
+        { name: "description", content: `Learn ${title.toLowerCase()} with actionable tips and spoken practice using ${APP_NAME}.` }
       ]
     };
   },
@@ -66,7 +67,7 @@ function DynamicArticle() {
         <div className="max-w-4xl mx-auto px-6 md:px-10 flex justify-between items-center">
           <Link to="/" className="flex items-center gap-2">
             <span className="text-[#7C3AED] text-xl">◈</span>
-            <span className="font-semibold text-lg">VoxMind</span>
+            <span className="font-semibold text-lg">{APP_NAME}</span>
           </Link>
           <Link to="/app" className="text-sm px-4 py-2 bg-[#7C3AED] rounded-lg font-medium hover:bg-[#6d28d9] transition">
             Start Practicing
@@ -125,7 +126,7 @@ function DynamicArticle() {
           <div className="mt-16 p-10 bg-gradient-to-br from-[#7C3AED]/20 to-[#080808] border border-[#7C3AED]/30 rounded-3xl text-center">
             <h2 className="text-3xl font-bold mb-4 mt-0">Ready to train your voice?</h2>
             <p className="text-[#F5F0E8]/80 mb-8 max-w-lg mx-auto">
-              VoxMind is an AI coach that lets you practice {situationMatch.toLowerCase()} privately. Get real-time transcription and brutal, objective feedback.
+              {APP_NAME} is a voice-first AI mock interviewer that also works for everyday conversation practice. Use it to practice speaking for {situationMatch.toLowerCase()} out loud and get feedback that quotes what you said.
             </p>
             <Link to="/app" className="inline-flex items-center justify-center px-8 py-4 bg-[#7C3AED] hover:bg-[#6d28d9] text-white rounded-xl font-semibold transition-all hover:scale-105 active:scale-95 shadow-[0_0_30px_-10px_rgba(124,58,237,0.5)]">
               Start Your Free Session

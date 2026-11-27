@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { APP_NAME } from "@/config/brand";
 
 export const Route = createFileRoute("/blog/imposter-syndrome-technical-interviews")({
   component: ImposterSyndromeBlog,
   head: () => ({
     meta: [
-      { title: "Surviving the Blank: Imposter Syndrome in Technical Interviews | VoxMind" },
+      { title: `Surviving the Blank: Imposter Syndrome in Technical Interviews | ${APP_NAME}` },
       { name: "description", content: "You know the code, but you freeze when explaining it. Learn how to structure your technical communication and overcome imposter syndrome in system design interviews." },
       { property: "og:title", content: "Surviving the Blank: Imposter Syndrome in Technical Interviews" },
       { property: "og:type", content: "article" }
@@ -19,7 +20,7 @@ function ImposterSyndromeBlog() {
         <div className="max-w-3xl mx-auto px-6 md:px-10 flex justify-between items-center">
           <Link to="/" className="flex items-center gap-2">
             <span className="text-[#7C3AED] text-xl">◈</span>
-            <span className="font-semibold text-lg">VoxMind</span>
+            <span className="font-semibold text-lg">{APP_NAME}</span>
           </Link>
           <Link to="/app" className="text-sm px-4 py-2 bg-[#7C3AED] rounded-lg font-medium hover:bg-[#6d28d9] transition">
             Start Free Training
@@ -105,7 +106,7 @@ function ImposterSyndromeBlog() {
             If you only practice coding in silence, you will fail the interview. You must practice the verbalization of your technical thoughts. 
           </p>
           <p>
-            This is where VoxMind's "Technical Explainer" mode comes in. It provides a zero-stakes environment where you are asked a technical question by an AI, and you are forced to answer out loud. The AI transcribes your answer and grades you on structure, clarity, and completeness.
+            This is where a mock interview in {APP_NAME} comes in. It provides a zero-stakes environment where an AI interviewer asks you a technical question and you answer out loud. It follows up when your answer is vague, then gives feedback that quotes what you said.
           </p>
           <p>
             By taking the reps in a safe environment, you train your brain to stop associating "technical explanation" with "threat," allowing your true expertise to shine through when it matters most.
@@ -115,7 +116,7 @@ function ImposterSyndromeBlog() {
         <div className="mt-16 pt-10 border-t border-white/5 text-center">
           <h3 className="text-2xl font-bold mb-4">Crush your next technical interview</h3>
           <p className="text-[#a0a0a0] mb-8">
-            Stop practicing in silence. Use VoxMind's Technical Mode to practice explaining DSA and System Design out loud, with real-time AI feedback.
+            Stop practicing in silence. Use {APP_NAME} to practice explaining DSA and System Design out loud, with follow-up questions and feedback on your answers.
           </p>
           <Link to="/app" className="inline-flex items-center justify-center px-8 py-4 bg-[#7C3AED] text-white rounded-xl font-bold hover:bg-[#6d28d9] hover:scale-105 transition-all">
             Start Technical Practice

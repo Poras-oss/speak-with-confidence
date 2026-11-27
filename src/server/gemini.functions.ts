@@ -1,81 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
-import { auth } from "@clerk/tanstack-react-start/server";
-import { createClient } from "@supabase/supabase-js";
+import { enforceUsageLimit } from "./limits";
 
 const BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models";
 const MODEL = "gemini-3.5-flash-lite";
-
-// Helper to check and enforce limits on the server
-async function enforceServerLimits(): Promise<{ ok: boolean; error?: string }> {
-  // Everything is free for now. Daily limit enforcement is bypassed.
-  return { ok: true };
-
-  /* Original limit enforcement — commented out so all usage is free.
-  let userId: string | null = null;
-  try {
-    const session = await auth();
-    userId = session?.userId ?? null;
-  } catch {
-    console.debug("[Gemini Server] Clerk auth() not available server-side. Skipping limit check.");
-    return { ok: true };
-  }
-
-  if (!userId) {
-    return { ok: true };
-  }
-
-  const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY;
-
-  if (!supabaseUrl || !supabaseKey) {
-    return { ok: true };
-  }
-
-  try {
-    const supabase = createClient(supabaseUrl, supabaseKey);
-    const today = new Date().toISOString().split("T")[0];
-
-    const { data: profile, error } = await supabase
-      .from("user_profiles")
-      .select("*")
-      .eq("user_id", userId)
-      .single();
-
-    if (error || !profile) {
-      await supabase.from("user_profiles").insert([{
-        user_id: userId,
-        plan: "free",
-        extempore_count: 1,
-        last_extempore_date: today,
-      }]);
-      return { ok: true };
-    }
-
-    if (profile.plan === "premium") {
-      return { ok: true };
-    }
-
-    let currentCount = profile.extempore_count;
-    if (profile.last_extempore_date !== today) {
-      currentCount = 0;
-    }
-
-    if (currentCount >= 5) {
-      return { ok: false, error: "Daily free limit reached. Upgrade to Premium or use your own API key." };
-    }
-
-    await supabase
-      .from("user_profiles")
-      .update({ extempore_count: currentCount + 1, last_extempore_date: today })
-      .eq("user_id", userId);
-
-    return { ok: true };
-  } catch (err: any) {
-    console.error("[Gemini Server] Supabase limit check error:", err);
-    return { ok: true };
-  }
-  */
-}
 
 interface ChatInput {
   prompt?: string;
@@ -115,7 +42,7 @@ export const geminiChatStream = createServerFn({ method: "POST" })
 
     let apiKey = data.apiKeyOverride;
     if (!apiKey) {
-      const limitCheck = await enforceServerLimits();
+      const limitCheck = await enforceUsageLimit("chat");
       if (!limitCheck.ok) return fail(429, limitCheck.error || "Limit exceeded");
       apiKey = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
     }
@@ -217,7 +144,7 @@ export const geminiChat = createServerFn({ method: "POST" })
     let apiKey = data.apiKeyOverride;
     
     if (!apiKey) {
-      const limitCheck = await enforceServerLimits();
+      const limitCheck = await enforceUsageLimit("chat");
       if (!limitCheck.ok) {
         return { ok: false as const, error: limitCheck.error || "Limit exceeded", content: "" };
       }

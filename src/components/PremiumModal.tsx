@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createRazorpayOrderEdge } from "@/utils/supabase";
 import { useRazorpay } from "react-razorpay";
+import { APP_NAME } from "@/config/brand";
 
 interface Props {
   open: boolean;
@@ -35,7 +36,7 @@ export function PremiumModal({ open, onClose, userId, onSuccess }: Props) {
         key: import.meta.env.VITE_RAZORPAY_KEY_ID || "rzp_test_mock_key",
         amount: order.amount,
         currency: order.currency as any,
-        name: "VoxMind Premium",
+        name: `${APP_NAME} Premium`,
         description: "30 Days Unlimited Access",
         order_id: order.orderId,
         handler: async (response: any) => {
@@ -45,10 +46,6 @@ export function PremiumModal({ open, onClose, userId, onSuccess }: Props) {
             onSuccess?.();
             onClose();
           }, 2500);
-        },
-        prefill: {
-          name: "VoxMind Speaker",
-          email: "speaker@voxmind.app",
         },
         theme: {
           color: "#E2E8F0", // matches warm/dark theme
@@ -100,7 +97,7 @@ export function PremiumModal({ open, onClose, userId, onSuccess }: Props) {
             </button>
           </div>
           <h2 className="text-white text-2xl font-bold tracking-tight shadow-sm">
-            VoxMind Premium
+            Premium
           </h2>
         </div>
 
@@ -116,16 +113,16 @@ export function PremiumModal({ open, onClose, userId, onSuccess }: Props) {
 
           <div className="space-y-4 border-t border-b border-border py-6">
             <FeatureItem
-              title="Unlimited Extempore Practice"
-              description="Practice as much as you want. Bypass the 5 daily free limit."
+              title="No daily limit"
+              description="The free plan covers about three full mock interviews a day. Premium removes the daily cap."
             />
             <FeatureItem
-              title="Unlock Resume Questions"
-              description="Upload your resume. AI generates personalized technical interview questions probing your real experience."
+              title="Every practice mode"
+              description="Mock interviews, everyday conversation, technical walkthroughs, pitches and drills."
             />
             <FeatureItem
-              title="No API Key Required"
-              description="Use our enterprise cloud AI infrastructure powered by Groq Whisper and Llama 3."
+              title="No API key needed"
+              description="Or stay on the free plan without limits by adding your own API key in Settings."
             />
           </div>
 

@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { APP_NAME } from "@/config/brand";
 
 export const Route = createFileRoute("/blog/best-ai-mock-interview-strategies")({
   component: BestAIMockInterviewStrategies,
   head: () => ({
     meta: [
-      { title: "Best Strategies for AI Interview Practice in 2026 | VoxMind" },
+      { title: `Best Strategies for AI Interview Practice in 2026 | ${APP_NAME}` },
       { name: "description", content: "Discover the best strategies for AI mock interview practice. Learn how to use deliberate practice and structured feedback to ace your technical and behavioral interviews." },
       { property: "og:title", content: "Best Strategies for AI Interview Practice in 2026" },
       { property: "og:type", content: "article" }
@@ -19,7 +20,7 @@ function BestAIMockInterviewStrategies() {
         <div className="max-w-3xl mx-auto px-6 md:px-10 flex justify-between items-center">
           <Link to="/" className="flex items-center gap-2">
             <span className="text-[#7C3AED] text-xl">◈</span>
-            <span className="font-semibold text-lg">VoxMind</span>
+            <span className="font-semibold text-lg">{APP_NAME}</span>
           </Link>
           <Link to="/app" className="text-sm px-4 py-2 bg-[#7C3AED] rounded-lg font-medium hover:bg-[#6d28d9] transition">
             Start Free Training
@@ -59,7 +60,7 @@ function BestAIMockInterviewStrategies() {
           
           <h3>1. Deliberate Practice over Passive Reading</h3>
           <p>
-            Reading about interview questions will not improve your delivery. Deliberate practice requires active engagement. Use an AI tool like VoxMind to simulate a real interview scenario. When the AI asks you a question, answer it out loud as if it were a real human. 
+            Reading about interview questions will not improve your delivery. Deliberate practice requires active engagement. Use an AI tool like {APP_NAME} to simulate a real interview scenario. When the AI asks you a question, answer it out loud as if it were a real human. 
           </p>
 
           <h3>2. Embrace the "Zero-Stakes" Environment</h3>
@@ -82,9 +83,9 @@ function BestAIMockInterviewStrategies() {
             Interview anxiety often stems from catastrophic thinking ("If I mess up this question, I won't get the job"). Use AI practice to reframe these thoughts. Treat every mock interview as a data-gathering exercise. If you stumble, it's not a failure; it's a data point showing you where you need to improve.
           </p>
 
-          <h2>Why VoxMind is the Ultimate AI Interview Practice Tool</h2>
+          <h2>Why {APP_NAME} is the Ultimate AI Interview Practice Tool</h2>
           <p>
-            VoxMind was built on the principles of graduated exposure therapy and CBT to help people overcome presentation anxiety. These exact same principles make it incredibly effective for interview prep. It provides the private, objective, high-repetition environment needed to turn nervous rambling into confident, structured communication.
+            {APP_NAME} is a voice-first AI mock interviewer for tech job-seekers. It builds questions from your resume and the job description, asks follow-up questions when an answer is vague, and gives feedback that quotes what you said. That gives you the private, repeatable practice needed to turn nervous rambling into structured answers.
           </p>
           <p>
             Stop practicing in silence. Start using AI to speak with confidence.
@@ -94,7 +95,7 @@ function BestAIMockInterviewStrategies() {
         <div className="mt-16 pt-10 border-t border-white/5 text-center">
           <h3 className="text-2xl font-bold mb-4">Master Your Next Interview</h3>
           <p className="text-[#a0a0a0] mb-8">
-            Get the reps you need with VoxMind’s AI interview practice environment.
+            Get the reps you need with {APP_NAME}'s AI interview practice environment.
           </p>
           <Link to="/app" className="inline-flex items-center justify-center px-8 py-4 bg-[#7C3AED] text-white rounded-xl font-bold hover:bg-[#6d28d9] hover:scale-105 transition-all">
             Start Your Mock Interview

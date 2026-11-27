@@ -56,9 +56,9 @@ export async function loadWhisper(
     let device: any = "wasm";
     let dtype: any = "q8";
 
-    if (navigator.gpu) {
+    if ((navigator as any).gpu) {
       try {
-        const adapter = await navigator.gpu.requestAdapter();
+        const adapter = await (navigator as any).gpu.requestAdapter();
         if (adapter) {
           device = "webgpu";
           // q4f16 is specifically exported for WebGPU in Xenova repos (Transformers.js v3)
@@ -329,7 +329,12 @@ export function useWhisperSTT(modelId: WhisperModelId): UseWhisperResult {
     transcriptRef.current = "";
   }, []);
 
-  useEffect(() => () => stop(), [stop]);
+  useEffect(
+    () => () => {
+      void stop();
+    },
+    [stop],
+  );
 
   return {
     supported,

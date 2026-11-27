@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { APP_NAME } from "@/config/brand";
 
 export const Route = createFileRoute("/blog/stop-saying-um-filler-words")({
   component: FillerWordsBlog,
   head: () => ({
     meta: [
-      { title: "How to Stop Saying 'Um': The Psychology of Filler Words | VoxMind" },
+      { title: `How to Stop Saying 'Um': The Psychology of Filler Words | ${APP_NAME}` },
       { name: "description", content: "Learn the psychology behind why you use filler words like 'um' and 'uh', and the actionable techniques you can use to replace them with powerful, deliberate pauses." },
       { property: "og:title", content: "How to Stop Saying 'Um': The Psychology of Filler Words" },
       { property: "og:type", content: "article" }
@@ -19,7 +20,7 @@ function FillerWordsBlog() {
         <div className="max-w-3xl mx-auto px-6 md:px-10 flex justify-between items-center">
           <Link to="/" className="flex items-center gap-2">
             <span className="text-[#7C3AED] text-xl">◈</span>
-            <span className="font-semibold text-lg">VoxMind</span>
+            <span className="font-semibold text-lg">{APP_NAME}</span>
           </Link>
           <Link to="/app" className="text-sm px-4 py-2 bg-[#7C3AED] rounded-lg font-medium hover:bg-[#6d28d9] transition">
             Start Free Training
@@ -94,17 +95,17 @@ function FillerWordsBlog() {
 
           <h2>How AI Can Help</h2>
           <p>
-            Counting your own filler words is painful and tedious. That is why we integrated WebLLM into <strong>VoxMind</strong>. 
+            Counting your own filler words is painful and tedious. That is why <strong>{APP_NAME}</strong> counts them for you.
           </p>
           <p>
-            When you practice a speech or an interview in VoxMind, our local AI engine transcribes your speech and automatically identifies structural weaknesses, giving you objective feedback on your clarity. By getting daily reps in a private environment, you can train yourself to slow down, embrace the pause, and eliminate the "um" from your vocabulary entirely.
+            When you practice an interview or a conversation in {APP_NAME}, it transcribes your speech, reports your pace, filler words and pauses, and gives feedback that quotes what you said. By getting daily reps in a private environment, you can train yourself to slow down, embrace the pause, and eliminate the "um" from your vocabulary entirely.
           </p>
         </article>
 
         <div className="mt-16 pt-10 border-t border-white/5 text-center">
           <h3 className="text-2xl font-bold mb-4">Start speaking with clarity</h3>
           <p className="text-[#a0a0a0] mb-8">
-            The best way to stop saying "um" is deliberate practice. Use VoxMind's AI to get reps in and receive objective feedback on your delivery.
+            The best way to stop saying "um" is deliberate practice. Use {APP_NAME}'s AI to get reps in and receive objective feedback on your delivery.
           </p>
           <Link to="/app" className="inline-flex items-center justify-center px-8 py-4 bg-[#7C3AED] text-white rounded-xl font-bold hover:bg-[#6d28d9] hover:scale-105 transition-all">
             Start Free Practice

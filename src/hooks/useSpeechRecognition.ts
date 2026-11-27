@@ -171,7 +171,12 @@ export function useSpeechRecognition(): UseSpeechRecognitionResult {
     interimRef.current = "";
   }, []);
 
-  useEffect(() => () => stop(), [stop]);
+  useEffect(
+    () => () => {
+      void stop();
+    },
+    [stop],
+  );
 
   return { supported, listening, transcript, interim, error, level, start, stop, reset };
 }

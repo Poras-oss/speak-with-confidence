@@ -3,6 +3,7 @@ import { DOMAINS, DURATIONS, type Domain, type Difficulty } from "@/config/modes
 import { useApiKey, useGeminiApiKey, useSessions, type WhisperModelId } from "@/hooks/useSessionStore";
 import { testApiKey } from "@/hooks/useGroqAI";
 import { loadWhisper, type WhisperLoadProgress } from "@/hooks/useWhisperSTT";
+import { APP_NAME } from "@/config/brand";
 
 const PRESET_INTERESTS = [
   "Philosophy", "Technology", "Current Affairs", "Science", "Sports",
@@ -55,7 +56,7 @@ export function SettingsDrawer({ open, onClose, settings, setSettings }: Props) 
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `voxmind-sessions-${Date.now()}.json`;
+    a.download = `mock-interview-sessions-${Date.now()}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -224,9 +225,9 @@ export function SettingsDrawer({ open, onClose, settings, setSettings }: Props) 
           <div className="border-t border-border pt-6">
             <div className="text-xs uppercase tracking-widest text-warm-muted mb-2">About</div>
             <p className="text-sm text-warm-muted leading-relaxed">
-              VoxMind is built on graduated exposure therapy, CBT principles, and deliberate
-              practice research. Every session is a rep. Reps build the neural pathways. Keep
-              going.
+              {APP_NAME} is a voice-first mock interviewer for tech job-seekers that also works
+              for everyday conversation practice. You speak your answers, the AI asks follow-up
+              questions, and the feedback quotes what you said.
             </p>
           </div>
         </div>

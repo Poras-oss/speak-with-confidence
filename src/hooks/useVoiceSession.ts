@@ -12,11 +12,27 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { MicVAD } from "@ricky0123/vad-web";
 import { groqTranscribe } from "@/server/groq.functions";
 import { float32ToWavBase64 } from "./useGroqSTT";
+import { float32ToWavBlob } from "@/voice/wav";
 import { createSpeaker, type Speaker, type SpeakerEngine } from "@/voice/speaker";
+
+/** Timing for one spoken turn, used for speaking metrics and replay. */
+export interface TurnMeta {
+  startedAt: number;
+  endedAt: number;
+  /** Time actually spent talking, excluding pauses. */
+  speechMs: number;
+  /** Longest silence inside the turn. */
+  longestPauseMs: number;
+  /** Recordings of the user's speech for this turn (in-memory object URLs). */
+  audioUrls?: string[];
+  /** Assistant turns: gap between the user finishing and the reply being heard. */
+  responseDelayMs?: number;
+}
 
 export interface VoiceMessage {
   role: "system" | "user" | "assistant";
   content: string;
+  meta?: TurnMeta;
 }
 
 export type VoicePhase = "idle" | "listening" | "thinking" | "speaking";
@@ -32,6 +48,10 @@ export interface VoiceSessionOptions {
   endSilenceMs?: number;
   /** Let the user cut the assistant off by talking over it. */
   bargeIn?: boolean;
+  /** Keep a recording of each user turn for replay. Defaults to true. */
+  recordAudio?: boolean;
+  /** Called after every completed turn, so callers can save progress as it happens. */
+  onTurn?: (messages: VoiceMessage[]) => void;
 }
 
 export interface VoiceSession {
@@ -73,6 +93,27 @@ function appendUserTurn(history: VoiceMessage[], text: string): VoiceMessage[] {
   return [...history, { role: "user", content: text }];
 }
 const SENTENCE_END = /([.!?]+["')\]]?)(\s+|$)/;
+// Each VAD segment starts with this much audio from before the speech began.
+const VAD_PRE_PAD_MS = 800;
+
+interface Segment {
+  start: number;
+  end: number;
+  audio: Float32Array;
+}
+
+function mergeMeta(a: TurnMeta | undefined, b: TurnMeta | undefined): TurnMeta | undefined {
+  if (!a) return b;
+  if (!b) return a;
+  return {
+    startedAt: a.startedAt,
+    endedAt: b.endedAt,
+    speechMs: a.speechMs + b.speechMs,
+    longestPauseMs: Math.max(a.longestPauseMs, b.longestPauseMs, b.startedAt - a.endedAt),
+    audioUrls: [...(a.audioUrls ?? []), ...(b.audioUrls ?? [])],
+    responseDelayMs: a.responseDelayMs ?? b.responseDelayMs,
+  };
+}
 
 function micErrorMessage(err: any): string {
   if (err?.name === "NotAllowedError" || err?.name === "PermissionDeniedError") {
@@ -114,6 +155,10 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
   const forceCommitRef = useRef(false);
   // The user text a reply is currently being prepared for, if any.
   const speculativeTextRef = useRef<string | null>(null);
+  // Timing and audio for the segments of the current user turn.
+  const turnSegmentsRef = useRef<Segment[]>([]);
+  const audioUrlsRef = useRef<string[]>([]);
+  const replyDelayRef = useRef<number | undefined>(undefined);
 
   // Current assistant reply.
   const abortRef = useRef<AbortController | null>(null);
@@ -136,11 +181,40 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
   }, []);
 
   const publishHistory = useCallback(() => {
-    setMessages(historyRef.current.filter((m) => m.role !== "system"));
+    const visible = historyRef.current.filter((m) => m.role !== "system");
+    setMessages(visible);
+    optionsRef.current.onTurn?.(visible);
+  }, []);
+
+  /** Collects timing and a recording for the user turn that just ended. */
+  const takeTurnMeta = useCallback((): TurnMeta | undefined => {
+    const segments = turnSegmentsRef.current;
+    turnSegmentsRef.current = [];
+    if (segments.length === 0) return undefined;
+    let longestPauseMs = 0;
+    for (let i = 1; i < segments.length; i++) {
+      longestPauseMs = Math.max(longestPauseMs, segments[i].start - segments[i - 1].end);
+    }
+    const meta: TurnMeta = {
+      startedAt: segments[0].start,
+      endedAt: segments[segments.length - 1].end,
+      speechMs: segments.reduce((sum, seg) => sum + (seg.end - seg.start), 0),
+      longestPauseMs,
+    };
+    if (optionsRef.current.recordAudio ?? true) {
+      try {
+        const url = URL.createObjectURL(float32ToWavBlob(segments.map((seg) => seg.audio)));
+        audioUrlsRef.current.push(url);
+        meta.audioUrls = [url];
+      } catch (e) {
+        console.warn("[voice] Could not keep a recording of this turn:", e);
+      }
+    }
+    return meta;
   }, []);
 
   const pushMessage = useCallback(
-    (role: "user" | "assistant", content: string) => {
+    (role: "user" | "assistant", content: string, meta?: TurnMeta) => {
       const text = content.trim();
       if (!text) return;
       const history = historyRef.current;
@@ -150,10 +224,10 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
       if (last && last.role === role) {
         historyRef.current = [
           ...history.slice(0, -1),
-          { role, content: `${last.content} ${text}` },
+          { role, content: `${last.content} ${text}`, meta: mergeMeta(last.meta, meta) },
         ];
       } else {
-        historyRef.current = [...history, { role, content: text }];
+        historyRef.current = [...history, { role, content: text, meta }];
       }
       publishHistory();
     },
@@ -165,11 +239,19 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
     endTimerRef.current = null;
   };
 
+  const assistantMeta = (): TurnMeta | undefined => {
+    const delay = replyDelayRef.current;
+    replyDelayRef.current = undefined;
+    if (delay === undefined) return undefined;
+    const now = Date.now();
+    return { startedAt: now, endedAt: now, speechMs: 0, longestPauseMs: 0, responseDelayMs: delay };
+  };
+
   /** Called when the reply has been fully generated and fully spoken. */
   const finishReplyIfDone = useCallback(() => {
     if (phaseRef.current !== "thinking" && phaseRef.current !== "speaking") return;
     if (!streamDoneRef.current || !speakerIdleRef.current) return;
-    pushMessage("assistant", spokenRef.current);
+    pushMessage("assistant", spokenRef.current, assistantMeta());
     spokenRef.current = "";
     setAssistantDraft("");
     setPhase("listening");
@@ -235,7 +317,10 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
       } catch (e: any) {
         if (replyId !== replyIdRef.current || controller.signal.aborted) return;
         console.error("[voice] Reply failed:", e?.message || e);
-        if (!spokeAny) {
+        if (e?.name === "LimitError") {
+          setError(e.message);
+          if (!spokeAny) speak("You have reached today's free limit, so I have to stop here.");
+        } else if (!spokeAny) {
           speak(
             optionsRef.current.fallbackReply?.(history) ||
               "Sorry, I missed that. Could you say it again?",
@@ -272,7 +357,7 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
     speakerRef.current?.release();
     streamDoneRef.current = true;
     speakerIdleRef.current = true;
-    if (spokenRef.current.trim()) pushMessage("assistant", spokenRef.current);
+    if (spokenRef.current.trim()) pushMessage("assistant", spokenRef.current, assistantMeta());
     spokenRef.current = "";
     setAssistantDraft("");
     setPhase("listening");
@@ -286,7 +371,7 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
     if (!text) return;
     segmentsRef.current = [];
     setUserDraft("");
-    pushMessage("user", text);
+    pushMessage("user", text, takeTurnMeta());
 
     if (speculativeTextRef.current === text) {
       // The reply to exactly this answer is already being prepared: play it.
@@ -327,7 +412,7 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
   }, [cancelSpeculation, commitTurn, runAssistant]);
 
   const transcribeSegment = useCallback(
-    async (audio: Float32Array) => {
+    async (audio: Float32Array, endedAt: number) => {
       if (audio.length < MIN_SEGMENT_SAMPLES) return;
       pendingSttRef.current++;
       try {
@@ -340,7 +425,11 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
         if (phaseRef.current === "idle") return;
         if (!out.ok) {
           console.error("[voice] Transcription failed:", out.error);
-          setError("Couldn't transcribe that. Please say it again.");
+          setError(
+            /limit reached/i.test(out.error || "")
+              ? out.error
+              : "Couldn't transcribe that. Please say it again.",
+          );
           return;
         }
         const text = (out.text || "").trim();
@@ -348,6 +437,8 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
           setError(null);
           segmentsRef.current.push(text);
           setUserDraft(segmentsRef.current.join(" "));
+          const speechMs = Math.max(300, (audio.length / 16000) * 1000 - VAD_PRE_PAD_MS);
+          turnSegmentsRef.current.push({ start: endedAt - speechMs, end: endedAt, audio });
         }
       } catch (e: any) {
         console.error("[voice] Transcription error:", e?.message || e);
@@ -409,6 +500,11 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
       segmentsRef.current = [];
       forceCommitRef.current = false;
       speculativeTextRef.current = null;
+      turnSegmentsRef.current = [];
+      replyDelayRef.current = undefined;
+      // Recordings from the previous session are no longer needed.
+      audioUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+      audioUrlsRef.current = [];
       setMessages([]);
       setUserDraft("");
       setAssistantDraft("");
@@ -417,6 +513,10 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
       const speaker = createSpeaker({
         onSentenceStart: (text) => {
           if (phaseRef.current !== "thinking" && phaseRef.current !== "speaking") return;
+          if (!spokenRef.current && lastSpeechEndRef.current) {
+            // How long the user waited, measured from when they actually stopped talking.
+            replyDelayRef.current = Date.now() - lastSpeechEndRef.current + VAD_REDEMPTION_MS;
+          }
           spokenRef.current = spokenRef.current ? `${spokenRef.current} ${text}` : text;
           setAssistantDraft(spokenRef.current);
           setPhase("speaking");
@@ -491,7 +591,7 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
             lastSpeechEndRef.current = Date.now();
             // Ignore the assistant's own voice leaking into the mic when interruption is off.
             if (phaseRef.current !== "listening") return;
-            void transcribeSegment(audio);
+            void transcribeSegment(audio, Date.now() - VAD_REDEMPTION_MS);
           },
         });
         vad.start();
@@ -527,9 +627,9 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
 
   const stop = useCallback(() => {
     // Keep whatever was said in the turn that was in progress.
-    if (spokenRef.current.trim()) pushMessage("assistant", spokenRef.current);
+    if (spokenRef.current.trim()) pushMessage("assistant", spokenRef.current, assistantMeta());
     const draft = segmentsRef.current.join(" ").trim();
-    if (draft) pushMessage("user", draft);
+    if (draft) pushMessage("user", draft, takeTurnMeta());
     spokenRef.current = "";
     segmentsRef.current = [];
     teardown();

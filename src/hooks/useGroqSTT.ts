@@ -357,7 +357,12 @@ export function useGroqSTT(): UseWhisperResult {
     chunksRef.current = [];
   }, []);
 
-  useEffect(() => () => stop(), [stop]);
+  useEffect(
+    () => () => {
+      void stop();
+    },
+    [stop],
+  );
 
   return {
     supported,

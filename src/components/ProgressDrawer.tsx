@@ -9,8 +9,6 @@ interface Props {
 }
 
 export function ProgressDrawer({ open, sessions, onClose }: Props) {
-  if (!open) return null;
-
   // We need to reverse sessions so they are chronological (oldest first)
   const chronologicalSessions = useMemo(() => [...sessions].reverse(), [sessions]);
 
@@ -70,8 +68,49 @@ export function ProgressDrawer({ open, sessions, onClose }: Props) {
     { key: "confidence_estimate" as const, label: "Confidence" },
   ];
 
+  // Competency scores come from spoken-session reports. Names are free text from
+  // the model, so they are grouped case-insensitively.
+  const competencyTrends = useMemo(() => {
+    const byName = new Map<string, { name: string; scores: number[] }>();
+    for (const s of chronologicalSessions) {
+      for (const c of s.feedback.competencies ?? []) {
+        const key = c.name.trim().toLowerCase();
+        if (!key) continue;
+        const entry = byName.get(key) ?? { name: c.name.trim(), scores: [] };
+        entry.scores.push(c.score);
+        byName.set(key, entry);
+      }
+    }
+    return [...byName.values()]
+      .map((e) => ({
+        name: e.name,
+        count: e.scores.length,
+        first: e.scores[0],
+        latest: e.scores[e.scores.length - 1],
+        avg: e.scores.reduce((a, b) => a + b, 0) / e.scores.length,
+      }))
+      .sort((a, b) => b.count - a.count || a.avg - b.avg)
+      .slice(0, 8);
+  }, [chronologicalSessions]);
+
+  const speakingTrend = useMemo(
+    () =>
+      chronologicalSessions
+        .filter((s) => s.feedback.metrics && s.feedback.metrics.avgWpm !== null)
+        .slice(-5)
+        .map((s) => ({
+          date: new Date(s.date).toLocaleDateString(),
+          wpm: s.feedback.metrics!.avgWpm,
+          fillers: s.feedback.metrics!.fillersPerMin,
+        })),
+    [chronologicalSessions],
+  );
+
   const overallBaseline = calcOverall(baselineSessions);
   const overallRecent = calcOverall(recentSessions);
+
+  // Hooks above must run on every render, so the closed state is handled here.
+  if (!open) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
@@ -147,6 +186,57 @@ export function ProgressDrawer({ open, sessions, onClose }: Props) {
                   })}
                 </div>
               </div>
+
+              {competencyTrends.length > 0 && (
+                <div className="mb-10">
+                  <h3 className="text-sm uppercase tracking-widest text-warm-muted mb-4">Competencies</h3>
+                  <div className="bg-card border border-border rounded-xl p-5 space-y-3">
+                    {competencyTrends.map((c) => (
+                      <div key={c.name} className="flex items-center gap-3">
+                        <span className="w-44 shrink-0 text-sm text-warm truncate">{c.name}</span>
+                        <div className="flex-1 h-1.5 bg-input rounded-full overflow-hidden">
+                          <div className="h-full bg-primary rounded-full" style={{ width: `${c.latest * 10}%` }} />
+                        </div>
+                        <span className="text-xs text-warm tabular-nums w-10 text-right">{c.latest}/10</span>
+                        <span
+                          className="text-xs tabular-nums w-24 text-right"
+                          style={{ color: c.count > 1 ? getDeltaColor(c.first, c.latest) : "var(--color-warm-muted)" }}
+                        >
+                          {c.count > 1
+                            ? `${c.latest - c.first >= 0 ? "+" : ""}${c.latest - c.first} over ${c.count}`
+                            : "1 session"}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {speakingTrend.length > 0 && (
+                <div className="mb-10">
+                  <h3 className="text-sm uppercase tracking-widest text-warm-muted mb-4">Speaking, last sessions</h3>
+                  <div className="bg-card border border-border rounded-xl p-5">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="text-left text-xs text-warm-muted uppercase tracking-wider">
+                          <th className="font-normal pb-2">Date</th>
+                          <th className="font-normal pb-2 text-right">Pace (words/min)</th>
+                          <th className="font-normal pb-2 text-right">Fillers per minute</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {speakingTrend.map((row, i) => (
+                          <tr key={i} className="border-t border-border/40 text-warm">
+                            <td className="py-2">{row.date}</td>
+                            <td className="py-2 text-right tabular-nums">{row.wpm}</td>
+                            <td className="py-2 text-right tabular-nums">{row.fillers ?? "n/a"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
 
               {/* Chart */}
               <div>

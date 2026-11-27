@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { APP_NAME } from "@/config/brand";
 
 export const Route = createFileRoute("/blog/introverts-public-speaking-advantage")({
   component: IntrovertsBlog,
   head: () => ({
     meta: [
-      { title: "Why Introverts Actually Make the Best Public Speakers | VoxMind" },
+      { title: `Why Introverts Actually Make the Best Public Speakers | ${APP_NAME}` },
       { name: "description", content: "Society tells us that loud extroverts own the stage. Learn why the deep preparation and empathy of an introvert is a far deadlier public speaking weapon." },
       { property: "og:title", content: "Why Introverts Make the Best Public Speakers" },
       { property: "og:type", content: "article" }
@@ -19,7 +20,7 @@ function IntrovertsBlog() {
         <div className="max-w-3xl mx-auto px-6 md:px-10 flex justify-between items-center">
           <Link to="/" className="flex items-center gap-2">
             <span className="text-[#7C3AED] text-xl">◈</span>
-            <span className="font-semibold text-lg">VoxMind</span>
+            <span className="font-semibold text-lg">{APP_NAME}</span>
           </Link>
           <Link to="/app" className="text-sm px-4 py-2 bg-[#7C3AED] rounded-lg font-medium hover:bg-[#6d28d9] transition">
             Start Free Training
@@ -87,7 +88,7 @@ function IntrovertsBlog() {
           <ul>
             <li><strong>Embrace the script, then throw it away:</strong> Write out exactly what you want to say to organize your thoughts, but then transition to bullet points so you don't sound robotic.</li>
             <li><strong>Use your quiet energy:</strong> You don't need to shout to be heard. A calm, measured, and deliberate speaking pace projects immense authority. Often, the quieter you speak, the closer the audience leans in to listen.</li>
-            <li><strong>Get the right reps:</strong> Introverts thrive on private preparation. Use tools like VoxMind to practice in a zero-judgment environment, refining your structure and clarity before you ever face a human audience.</li>
+            <li><strong>Get the right reps:</strong> Introverts thrive on private preparation. Use tools like {APP_NAME} to practice in a zero-judgment environment, refining your structure and clarity before you ever face a human audience.</li>
           </ul>
 
           <p>
@@ -98,7 +99,7 @@ function IntrovertsBlog() {
         <div className="mt-16 pt-10 border-t border-white/5 text-center">
           <h3 className="text-2xl font-bold mb-4">Practice in Peace</h3>
           <p className="text-[#a0a0a0] mb-8">
-            Introverts thrive with private preparation. Practice your presentations with VoxMind's AI, get objective feedback, and own the stage.
+            Introverts thrive with private preparation. Practice speaking out loud with {APP_NAME}, get feedback on what you said, and own the stage.
           </p>
           <Link to="/app" className="inline-flex items-center justify-center px-8 py-4 bg-[#7C3AED] text-white rounded-xl font-bold hover:bg-[#6d28d9] hover:scale-105 transition-all">
             Start Free Practice

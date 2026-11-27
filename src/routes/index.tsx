@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/clerk-react";
 import { OutclassBanner } from "@/components/OutclassBanner";
+import { APP_NAME, APP_TAGLINE, APP_DESCRIPTION } from "@/config/brand";
 
 const CLERK_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
 const clerkEnabled = !!CLERK_KEY && !CLERK_KEY.includes("REPLACE_ME");
@@ -9,17 +10,16 @@ const clerkEnabled = !!CLERK_KEY && !CLERK_KEY.includes("REPLACE_ME");
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "VoxMind — Free AI Speech Practice App | Speak Confidently & Effectively" },
+      { title: `${APP_NAME}: spoken mock interviews for tech job-seekers` },
       {
         name: "description",
         content:
-          "The ultimate AI speech practice tool. Master impromptu speaking, nail presentations, and prepare for exams like ACT English Practice with structured feedback.",
+          "Practice tech interviews out loud with an AI interviewer. Questions come from your resume and the job description, the AI asks follow-up questions, and feedback quotes your own answers.",
       },
-      { property: "og:title", content: "VoxMind — AI Speech Practice App" },
+      { property: "og:title", content: `${APP_NAME}: spoken mock interviews with an AI interviewer` },
       {
         property: "og:description",
-        content:
-          "An AI speech practice app that listens, transcribes, and gives honest feedback. Rebuild speaking confidence and master impromptu speaking one rep at a time.",
+        content: APP_DESCRIPTION,
       },
     ],
   }),
@@ -69,12 +69,12 @@ function Landing() {
     <div className="min-h-screen bg-[#080808] text-[#F5F0E8] font-display antialiased selection:bg-[#7C3AED]/40">
       <Nav />
       <Hero />
-      <FounderStory />
-      <Problem />
+      <WhyOutLoud />
+      <Interviewer />
       <HowItWorks />
       <Modes />
-      <Science />
-      <Testimonials />
+      <Feedback />
+      <Faq />
       <FinalCTA />
       <OutclassBanner />
       <Footer />
@@ -103,12 +103,12 @@ function Nav() {
       <div className="max-w-7xl mx-auto px-6 md:px-10 h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2 group">
           <span className="text-[#7C3AED] text-xl">◈</span>
-          <span className="text-[#F5F0E8] font-semibold tracking-tight text-lg">VoxMind</span>
+          <span className="text-[#F5F0E8] font-semibold tracking-tight text-lg">{APP_NAME}</span>
         </Link>
         <nav className="hidden md:flex items-center gap-8 text-sm text-[#a0a0a0]">
           <a href="#how" className="hover:text-[#F5F0E8] transition">How it works</a>
-          <a href="#modes" className="hover:text-[#F5F0E8] transition">Modes</a>
-          <a href="#science" className="hover:text-[#F5F0E8] transition">Science</a>
+          <a href="#modes" className="hover:text-[#F5F0E8] transition">Practice types</a>
+          <a href="#science" className="hover:text-[#F5F0E8] transition">Feedback</a>
         </nav>
         <div className="flex items-center gap-2">
           {clerkEnabled && (
@@ -116,7 +116,7 @@ function Nav() {
               <UserButton appearance={{ elements: { avatarBox: "h-8 w-8" } }} />
             </SignedIn>
           )}
-          <StartCTA>Start Free</StartCTA>
+          <StartCTA>Start free</StartCTA>
         </div>
       </div>
     </header>
@@ -125,7 +125,7 @@ function Nav() {
 
 /* ---------- Hero ---------- */
 function Hero() {
-  const headline = "Your mind went blank. Train it not to.";
+  const headline = APP_TAGLINE;
   const words = headline.split(" ");
   return (
     <section className="relative overflow-hidden">
@@ -142,10 +142,10 @@ function Hero() {
       <Waveform />
 
       <div className="relative max-w-5xl mx-auto px-6 md:px-10 pt-24 pb-32 md:pt-36 md:pb-44 text-center">
-        <h1 className="sr-only">VoxMind - Free AI Speech Practice App for Impromptu Speaking, Presentations, and ACT English Practice</h1>
+        <h1 className="sr-only">{APP_NAME}: voice-first AI mock interviews for tech job-seekers, plus everyday conversation practice</h1>
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/10 bg-white/[0.02] text-xs text-[#a0a0a0] mb-8 animate-fade-in">
           <span className="w-1.5 h-1.5 rounded-full bg-[#7C3AED] animate-pulse-soft" />
-          The #1 Free AI Speech Practice App
+          Voice-first mock interviews for tech roles
         </div>
 
         <h1 className="text-[44px] sm:text-6xl md:text-7xl font-bold leading-[1.05] tracking-[-0.02em] text-[#F5F0E8]">
@@ -164,19 +164,19 @@ function Hero() {
           className="mt-8 text-[17px] md:text-lg text-[#a0a0a0] leading-relaxed max-w-xl mx-auto animate-fade-up"
           style={{ animationDelay: "700ms", animationFillMode: "backwards" }}
         >
-          VoxMind is an AI speech practice tool that listens to you speak, transcribes your words, and gives you honest, structured feedback. Whether you are aiming for speaking confidently and effectively in meetings, mastering impromptu speaking, or even doing ACT English practice, VoxMind prepares you.
+          {APP_NAME} runs a spoken mock interview in your browser. The AI interviewer builds its questions from your resume and the job description, listens to your answer, and asks follow-up questions until you give specifics. Afterwards you get feedback that quotes what you said and shows a stronger version.
         </p>
 
         <div
           className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 animate-fade-up"
           style={{ animationDelay: "850ms", animationFillMode: "backwards" }}
         >
-          <StartCTA size="lg">Start Practicing Free →</StartCTA>
+          <StartCTA size="lg">Start a mock interview →</StartCTA>
           <a
             href="#how"
             className="inline-flex items-center justify-center px-8 py-4 rounded-xl border border-white/15 hover:border-white/30 hover:bg-white/[0.03] text-[#F5F0E8] text-base font-medium transition"
           >
-            See How It Works
+            See how it works
           </a>
         </div>
 
@@ -184,7 +184,7 @@ function Hero() {
           className="mt-8 text-xs text-[#7a7a7a] animate-fade-in"
           style={{ animationDelay: "1100ms", animationFillMode: "backwards" }}
         >
-          Built for students, professionals, and anyone who's ever frozen mid-sentence.
+          Built for tech job-seekers. Also useful for everyday conversation practice.
         </p>
       </div>
     </section>
@@ -214,63 +214,64 @@ function Waveform() {
   );
 }
 
-/* ---------- Founder Story ---------- */
-function FounderStory() {
+/* ---------- Why practice out loud ---------- */
+function WhyOutLoud() {
   return (
     <section className="bg-[#111111] border-y border-white/5">
       <div className="max-w-7xl mx-auto px-6 md:px-10 py-24 md:py-32 grid md:grid-cols-2 gap-12 md:gap-20 items-center">
         <div className="border-l-2 border-[#7C3AED] pl-6 md:pl-10">
           <p className="text-3xl md:text-5xl font-bold italic text-[#7C3AED] leading-[1.15] tracking-tight">
-            "My eyes went dark. I started to faint. The room was watching."
+            Knowing the answer and saying it well are two different skills.
           </p>
         </div>
         <div className="space-y-5 text-[17px] leading-[1.9] text-[#F5F0E8]/90">
           <p>
-            I was mid-presentation when my body just… shut down. Vision went dark, knees buckled,
-            mind completely blank. I'd always been able to explain my ideas — not perfectly, but
-            confidently. After that day, I couldn't.
+            Most interview prep is silent. You read question lists, write notes, and rehearse in
+            your head. Then a real interviewer asks you to explain one of your projects, and the
+            answer comes out long, vague, or out of order.
           </p>
           <p>
-            Every time I tried to speak up, my mind would spiral. Awkward silence → more awkward →
-            total shutdown. I looked for tools to practice but nothing felt right.
+            {APP_NAME} gives you the spoken part of the practice. You answer out loud, the AI
+            interviewer responds to what you said, and it keeps asking until the answer has
+            specifics in it.
           </p>
           <p>
-            So I built VoxMind. For me. And for everyone who knows exactly what that spiral feels like.
+            After the interview you see your own words next to a stronger version, so you know
+            what to change before the next attempt.
           </p>
-          <p className="text-sm text-[#a0a0a0] pt-2">— Developer of VoxMind</p>
         </div>
       </div>
     </section>
   );
 }
 
-/* ---------- Problem ---------- */
-function Problem() {
+/* ---------- Interviewer features ---------- */
+function Interviewer() {
   const cards = [
     {
       icon: "↻",
-      title: "The Anxiety Spiral (Glossophobia)",
+      title: "Follow-up questions",
       body:
-        "You go blank → feel awkward → go more blank. Glossophobia feeds itself through avoidance. You avoid speaking, which only makes the fear stronger.",
+        "The interviewer does not move on after a vague answer. It asks follow-up questions and pushes for specifics, such as what you built, why you chose it, and what happened.",
     },
     {
       icon: "🎙",
-      title: "No Safe Space to Practice",
+      title: "Hands-free voice conversation",
       body:
-        "Practicing in real meetings or interviews is high-stakes. You need a low-pressure, private space to make mistakes, run exposure exercises, and learn from them.",
+        "You talk and the interviewer talks back. It detects when you start and stop speaking, so you do not click a button for every answer.",
     },
     {
       icon: "💬",
-      title: "Objective Feedback is Everything",
+      title: "Grounded in your resume and the job",
       body:
-        "Toastmasters is great — but it's once a week. You need deliberate practice. Daily, private reps with AI-driven, objective feedback on your clarity and structure.",
+        "Add your resume and the job description. The questions are based on the projects and skills you listed and on what the role asks for.",
     },
   ];
   return (
     <section className="py-24 md:py-32">
       <div className="max-w-6xl mx-auto px-6 md:px-10">
         <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-center max-w-3xl mx-auto leading-tight">
-          You're not bad at speaking. You're suffering from <span className="text-[#7C3AED]">Glossophobia</span>.
+          An interviewer that listens and asks the <span className="text-[#7C3AED]">next question</span>.
         </h2>
         <div className="mt-16 grid md:grid-cols-3 gap-5">
           {cards.map((c, i) => (
@@ -296,28 +297,28 @@ function HowItWorks() {
   const steps = [
     {
       n: "01",
-      title: "Pick your mode",
+      title: "Add your resume and the job description",
       body:
-        "Choose from Technical Interview, Extempore, or Group Discussion. VoxMind generates the question — you just speak.",
+        "The interviewer uses both to decide what to ask, so the questions are about your background and the role you are applying for.",
     },
     {
       n: "02",
-      title: "Speak freely",
+      title: "Talk through the interview",
       body:
-        "Your words appear on screen in real time as you talk. Full screen. No judgment. Just you and your thoughts becoming text.",
+        "Answer out loud. The interviewer speaks its questions, listens to your answers, and asks follow-up questions when an answer needs more detail.",
     },
     {
       n: "03",
-      title: "Get brutal feedback",
+      title: "Review what you said",
       body:
-        "AI scores your answer on structure, clarity, and completeness. You see what you nailed, what to improve, and what a great answer looks like.",
+        "The feedback quotes your own answers and gives a stronger version of each. You also see your pace, filler words, and pauses.",
     },
   ];
   return (
     <section id="how" className="py-24 md:py-32 bg-[#0c0c0c] border-y border-white/5">
       <div className="max-w-6xl mx-auto px-6 md:px-10">
         <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-center max-w-3xl mx-auto leading-tight">
-          Three steps. No audience. Just you and your voice.
+          Three steps from resume to feedback.
         </h2>
         <div className="mt-16 grid md:grid-cols-3 gap-10 md:gap-6">
           {steps.map((s) => (
@@ -331,41 +332,43 @@ function HowItWorks() {
           ))}
         </div>
         <div className="mt-16 flex justify-center">
-          <StartCTA size="lg">Try a Free Session</StartCTA>
+          <StartCTA size="lg">Try a mock interview</StartCTA>
         </div>
       </div>
     </section>
   );
 }
 
-/* ---------- Modes ---------- */
+/* ---------- Practice types ---------- */
 function Modes() {
   const modes = [
     {
-      icon: "🎤",
-      name: "Extempore",
-      body: "A random topic. You speak. No prep. Builds raw thinking-on-your-feet confidence and impromptu speaking mastery.",
-      badge: "All levels",
+      icon: "💻",
+      name: "Mock interview",
+      body:
+        "A spoken interview based on your resume and the job description, with follow-up questions that push for specifics.",
+      badge: "For job-seekers",
     },
     {
-      icon: "💻",
-      name: "Technical Explainer",
+      icon: "🎤",
+      name: "Short drills",
       body:
-        "DSA, system design, OOP, frontend, backend. Real interview questions. AI speech practice for presentations and technical communication.",
-      badge: "Beginner → Advanced",
+        "Short exercises generated from the weak spots in your last interview, so you practice the parts that need work.",
+      badge: "From your weak spots",
     },
     {
       icon: "🗣️",
-      name: "Group Discussion",
-      body: "A contested statement. Your job is to argue it, structure it, and own the room.",
-      badge: "Intermediate",
+      name: "Everyday conversation",
+      body:
+        "Hands-free conversation practice for people who want to speak more clearly in meetings and day-to-day conversations.",
+      badge: "For everyday speaking",
     },
   ];
   return (
     <section id="modes" className="py-24 md:py-32">
       <div className="max-w-6xl mx-auto px-6 md:px-10">
         <h2 className="text-3xl md:text-5xl font-bold tracking-tight max-w-2xl leading-tight">
-          Practice the way you'll actually be tested.
+          Interviews first, with drills and conversation practice alongside.
         </h2>
         <div className="mt-14 grid md:grid-cols-3 gap-5">
           {modes.map((m) => (
@@ -388,30 +391,31 @@ function Modes() {
   );
 }
 
-/* ---------- Science ---------- */
-function Science() {
+/* ---------- Feedback ---------- */
+function Feedback() {
   return (
     <section id="science" className="py-24 md:py-32 bg-[#0c0c0c] border-y border-white/5">
       <div className="max-w-3xl mx-auto px-6 md:px-10 text-center">
         <h2 className="text-2xl md:text-4xl font-bold tracking-tight leading-tight">
-          This isn't just practice. It's <span className="text-[#7C3AED]">Cognitive Restructuring</span>.
+          Feedback that quotes <span className="text-[#7C3AED]">what you said</span>.
         </h2>
         <p className="mt-8 text-[17px] text-[#a0a0a0] leading-[1.9]">
-          VoxMind is built on three clinically-proven, evidence-backed methods:{" "}
-          <span className="text-[#F5F0E8]">Graduated Exposure Therapy</span> — starting small with an AI and
-          building up voluntarily; <span className="text-[#F5F0E8]">Cognitive Behavioral Therapy (CBT)</span>{" "}
-          principles — reframing catastrophic thoughts like "I will make a fool of myself" into "I successfully structured 3 points"; and{" "}
-          <span className="text-[#F5F0E8]">Deliberate Practice</span> — high-volume, feedback-rich
-          reps that break the cycle of avoidance and rewire neural pathways.
+          After the interview, {APP_NAME} goes through your answers and gives you three things:{" "}
+          <span className="text-[#F5F0E8]">your own words</span>, quoted from the transcript, so the
+          feedback points at a specific sentence; <span className="text-[#F5F0E8]">a stronger version</span>{" "}
+          of the same answer, so you can see what a clearer one sounds like; and{" "}
+          <span className="text-[#F5F0E8]">speaking metrics</span> for pace, filler words, and
+          pauses.
         </p>
         <p className="mt-5 text-[17px] text-[#a0a0a0] leading-[1.9]">
-          Every session acts as a digital exposure rep. Reps build the pathways. Pathways override panic.
+          The weak spots from each interview become short drills, so the next session starts with the
+          parts that need work.
         </p>
         <div className="mt-12 flex flex-wrap justify-center gap-3">
           {[
-            "75% of people fear public speaking",
-            "Exposure therapy: 80%+ success for phobias",
-            "Skill + reps = confidence — not talent",
+            "Pace",
+            "Filler words",
+            "Pauses",
           ].map((s) => (
             <span
               key={s}
@@ -426,49 +430,39 @@ function Science() {
   );
 }
 
-/* ---------- Testimonials ---------- */
-function Testimonials() {
+/* ---------- FAQ ---------- */
+function Faq() {
   const t = [
     {
-      quote:
-        "I bombed a panel interview so badly I cried in my car. VoxMind gave me somewhere to go every day. My next interview, I answered every question without freezing once.",
-      name: "Aarav S.",
-      role: "Software Engineer",
+      q: "What does the interviewer ask about?",
+      a: "The questions are based on your resume and the job description you provide. The interviewer also asks follow-up questions about the answers you give.",
     },
     {
-      quote:
-        "I'm an introvert at a company that loves meetings. Two weeks of daily sessions and I actually volunteered to present. That never happens.",
-      name: "Meera T.",
-      role: "Product Manager",
+      q: "Do I have to type or press a button to answer?",
+      a: "No. The interview is a hands-free voice conversation. You speak, the interviewer listens, and it replies out loud.",
     },
     {
-      quote:
-        "The real-time transcription thing is wild. Seeing your words appear while you speak makes you think differently. Slower. Clearer.",
-      name: "Rahul K.",
-      role: "Final Year CS Student",
+      q: "Is it only for job interviews?",
+      a: "Mock interviews for tech roles are the main use. You can also use it for everyday conversation practice if you want to speak more clearly outside of interviews.",
     },
   ];
   return (
     <section className="py-24 md:py-32">
       <div className="max-w-6xl mx-auto px-6 md:px-10">
         <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-center">
-          From people who know the spiral.
+          Common questions
         </h2>
         <div className="mt-14 grid md:grid-cols-3 gap-5">
-          {t.map((q) => (
-            <figure
-              key={q.name}
+          {t.map((item) => (
+            <div
+              key={item.q}
               className="bg-[#141414] border border-white/5 rounded-2xl p-8 flex flex-col"
             >
-              <span className="text-4xl text-[#7C3AED]/60 leading-none mb-4">"</span>
-              <blockquote className="text-[15px] text-[#F5F0E8]/90 leading-relaxed flex-1">
-                {q.quote}
-              </blockquote>
-              <figcaption className="mt-6 pt-6 border-t border-white/5">
-                <div className="text-sm font-semibold text-[#F5F0E8]">{q.name}</div>
-                <div className="text-xs text-[#a0a0a0] mt-0.5">{q.role}</div>
-              </figcaption>
-            </figure>
+              <h3 className="text-lg font-semibold text-[#F5F0E8] mb-4">{item.q}</h3>
+              <p className="text-[15px] text-[#F5F0E8]/90 leading-relaxed flex-1">
+                {item.a}
+              </p>
+            </div>
           ))}
         </div>
       </div>
@@ -490,16 +484,16 @@ function FinalCTA() {
       />
       <div className="relative max-w-3xl mx-auto px-6 md:px-10 text-center">
         <h2 className="text-4xl md:text-6xl font-bold tracking-tight leading-[1.05]">
-          Your ideas deserve to be heard.
+          Say your answers out loud before the real interview.
         </h2>
         <p className="mt-6 text-lg text-[#a0a0a0] max-w-xl mx-auto">
-          Start free. No account needed for your first session. Just a mic and something you want to say.
+          Bring your resume, the job description, and a microphone. The interviewer handles the questions.
         </p>
         <div className="mt-10 flex justify-center">
-          <StartCTA size="lg">Start Practicing Now →</StartCTA>
+          <StartCTA size="lg">Start a mock interview →</StartCTA>
         </div>
         <p className="mt-6 text-xs text-[#7a7a7a]">
-          Free to use. Groq-powered AI. Runs in your browser.
+          Runs in your browser. Works for everyday conversation practice too.
         </p>
       </div>
     </section>
@@ -513,13 +507,13 @@ function Footer() {
       <div className="max-w-7xl mx-auto px-6 md:px-10 flex flex-wrap items-center justify-between gap-4 text-sm text-[#7a7a7a]">
         <div className="flex items-center gap-2">
           <span className="text-[#7C3AED]">◈</span>
-          <span className="text-[#F5F0E8] font-medium">VoxMind</span>
-          <span className="opacity-60">— Train your voice.</span>
+          <span className="text-[#F5F0E8] font-medium">{APP_NAME}</span>
+          <span className="opacity-60">Practice out loud.</span>
         </div>
         <div className="flex items-center gap-6">
           <a href="#how" className="hover:text-[#F5F0E8] transition">How it works</a>
-          <a href="#modes" className="hover:text-[#F5F0E8] transition">Modes</a>
-          <a href="#science" className="hover:text-[#F5F0E8] transition">Science</a>
+          <a href="#modes" className="hover:text-[#F5F0E8] transition">Practice types</a>
+          <a href="#science" className="hover:text-[#F5F0E8] transition">Feedback</a>
           <Link to="/blog" className="hover:text-[#F5F0E8] transition">Blog</Link>
         </div>
       </div>

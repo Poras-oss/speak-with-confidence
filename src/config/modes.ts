@@ -1,4 +1,4 @@
-export type ModeId = "extempore" | "technical" | "gd" | "conversation" | "devsim" | "pitch" | "story" | "interview";
+export type ModeId = "extempore" | "technical" | "gd" | "conversation" | "devsim" | "pitch" | "story" | "interview" | "drill";
 export type Difficulty = "Beginner" | "Intermediate" | "Advanced";
 
 export interface ModeConfig {
@@ -140,18 +140,18 @@ export const MODES: ModeConfig[] = [
   },
   {
     id: "interview",
-    name: "AI Interview Practice",
-    short: "Real Mock Interview",
-    description: "A serious interview round with follow-ups, probing, and full-session feedback.",
+    name: "AI mock interview",
+    short: "Spoken, hands-free",
+    description: "A full interview round out loud. Questions come from your resume and the job description, with follow-ups and an answer-by-answer report.",
     difficulty: "Challenging",
     icon: "AI",
     defaultDuration: 300,
   },
   {
     id: "conversation",
-    name: "1-on-1 Conversation",
-    short: "Daily Practice",
-    description: "Spoken english practice. Daily english speaking practice in a low-pressure back-and-forth chat.",
+    name: "Everyday conversation",
+    short: "Spoken fluency",
+    description: "A relaxed spoken chat to build fluency. You get a report on grammar, word choice and pace afterwards.",
     difficulty: "Easy",
     icon: "💬",
     defaultDuration: 300,
@@ -195,6 +195,17 @@ export const MODES: ModeConfig[] = [
   },
   { id: "debate", name: "Debate", short: "Coming Soon", description: "Defend a side under pressure.", difficulty: "Challenging", icon: "✧", comingSoon: true, defaultDuration: 90 },
 ];
+
+/** A short targeted exercise generated from a report. Not shown on the home screen. */
+export const DRILL_MODE: ModeConfig = {
+  id: "drill",
+  name: "Drill",
+  short: "Targeted practice",
+  description: "A short exercise aimed at one weak spot from your last report.",
+  difficulty: "Core",
+  icon: "◎",
+  defaultDuration: 90,
+};
 
 export const DOMAINS = [
   "DSA",
