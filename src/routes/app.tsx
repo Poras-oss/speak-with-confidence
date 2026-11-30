@@ -52,7 +52,15 @@ function regionHint(): string | undefined {
   }
 }
 
+interface AppSearch {
+  /** Id of the saved report being viewed, so a report survives refresh and Back. */
+  report?: string;
+}
+
 export const Route = createFileRoute("/app")({
+  validateSearch: (search: Record<string, unknown>): AppSearch => ({
+    report: typeof search.report === "string" && search.report ? search.report : undefined,
+  }),
   head: () => ({
     meta: [
       { title: `${APP_NAME} | Practice interviews out loud` },
@@ -64,11 +72,16 @@ export const Route = createFileRoute("/app")({
   component: PracticeApp,
 });
 
+/**
+ * "feedback" is only the wait (or failure) between a session ending and its
+ * report being saved. A saved report is shown from the `report` search param.
+ */
 type Screen = "home" | "session" | "feedback";
 
 /** Modes that run as a spoken, two-way session with a full report. */
 const VOICE_MODES: ModeId[] = ["interview", "conversation", "devsim", "pitch"];
-const isVoiceMode = (mode: ModeId | null) => !!mode && VOICE_MODES.includes(mode);
+const isVoiceMode = (mode: ModeId | string | null) =>
+  !!mode && VOICE_MODES.includes(mode as ModeId);
 
 const LIMIT_MESSAGE = "You've reached today's free limit. Upgrade or come back tomorrow.";
 
@@ -77,6 +90,9 @@ function PracticeApp() {
   useEffect(() => {
     setHydrated(true);
   }, []);
+
+  const { report: reportId } = Route.useSearch();
+  const navigate = Route.useNavigate();
 
   const { geminiApiKey } = useGeminiApiKey();
   const { refreshProfile, userId } = useUserProfile();
@@ -98,18 +114,28 @@ function PracticeApp() {
   const [questionError, setQuestionError] = useState<string | null>(null);
   const [drillSeconds, setDrillSeconds] = useState(90);
 
+  // What the waiting screen shows while a report is being built.
   const [transcript, setTranscript] = useState("");
-  const [feedback, setFeedback] = useState<FeedbackPayload | null>(null);
   const [feedbackLoading, setFeedbackLoading] = useState(false);
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
 
-  // The spoken session the current report is about, kept so the report can be retried.
+  // The spoken session awaiting its report, kept so the report can be retried.
   const sessionRef = useRef<{
     durationSec: number;
     label: string;
     result: VoiceSessionResult;
   } | null>(null);
-  const [audioUrls, setAudioUrls] = useState<string[][]>([]);
+  // The single timed answer awaiting its feedback, kept for the same reason.
+  const answerRef = useRef<{
+    mode: ModeId;
+    question: string;
+    transcript: string;
+    durationSec: number;
+  } | null>(null);
+  // Recordings live in memory only, so they belong to the session that just ended.
+  const [audio, setAudio] = useState<{ id: string; urls: string[][] } | null>(null);
+  // The report a drill was started from, so the drill can lead back to it.
+  const [drillReturnId, setDrillReturnId] = useState<string | null>(null);
 
   // An earlier spoken session that ended without a report (crash, closed tab, failed report).
   const [draft, setDraft] = useState<SessionDraft | null>(null);
@@ -146,6 +172,34 @@ function PracticeApp() {
     setPremiumOpen(true);
     return true;
   }, []);
+
+  // Once the saved report is on screen, the waiting screen behind it is finished with.
+  useEffect(() => {
+    if (screen === "feedback" && reportId && sessions.some((s) => s.id === reportId)) {
+      setScreen("home");
+      setFeedbackLoading(false);
+    }
+  }, [screen, reportId, sessions]);
+
+  /** Show a saved report. Adds a history entry, so Back returns to where the user was. */
+  const openReport = useCallback(
+    (id: string) => {
+      setHistoryOpen(false);
+      void navigate({ search: { report: id } });
+    },
+    [navigate],
+  );
+
+  /** Drop the report from the URL without leaving a history entry behind. */
+  const clearReportParam = useCallback(() => {
+    void navigate({ search: {}, replace: true });
+  }, [navigate]);
+
+  const goHome = useCallback(() => {
+    setScreen("home");
+    setActiveMode(null);
+    void navigate({ search: {} });
+  }, [navigate]);
 
   const fetchQuestion = useCallback(
     async (mode: ModeId) => {
@@ -186,35 +240,49 @@ function PracticeApp() {
     ],
   );
 
-  const resetRound = useCallback(() => {
-    setTranscript("");
-    setFeedback(null);
-    setFeedbackError(null);
-    sessionRef.current = null;
-    setAudioUrls([]);
-  }, []);
+  /** Common start for every kind of session: clean slate, session screen, no report in the URL. */
+  const enterSession = useCallback(
+    (mode: ModeId) => {
+      setActiveMode(mode);
+      setTranscript("");
+      setFeedbackError(null);
+      setFeedbackLoading(false);
+      sessionRef.current = null;
+      answerRef.current = null;
+      setScreen("session");
+      clearReportParam();
+    },
+    [clearReportParam],
+  );
 
   const startMode = useCallback(
     (mode: ModeId) => {
-      setActiveMode(mode);
-      resetRound();
-      setScreen("session");
+      setDrillReturnId(null);
+      enterSession(mode);
       if (!isVoiceMode(mode)) fetchQuestion(mode);
     },
-    [fetchQuestion, resetRound],
+    [enterSession, fetchQuestion],
+  );
+
+  /** A timed answer to a known prompt: a drill, or another go at an earlier question. */
+  const startFixedQuestion = useCallback(
+    (mode: ModeId, prompt: string, seconds?: number) => {
+      if (mode !== "drill") setDrillReturnId(null);
+      enterSession(mode);
+      setQuestion(prompt);
+      setQuestionError(null);
+      setQuestionLoading(false);
+      if (seconds) setDrillSeconds(seconds);
+    },
+    [enterSession],
   );
 
   const startDrill = useCallback(
-    (drill: Drill) => {
-      setActiveMode("drill");
-      resetRound();
-      setQuestion(drill.prompt);
-      setQuestionError(null);
-      setQuestionLoading(false);
-      setDrillSeconds(drill.seconds);
-      setScreen("session");
+    (drill: Drill, fromReportId: string) => {
+      setDrillReturnId(fromReportId);
+      startFixedQuestion("drill", drill.prompt, drill.seconds);
     },
-    [resetRound],
+    [startFixedQuestion],
   );
 
   /** Builds the evidence-based report for a spoken session and saves it. */
@@ -230,10 +298,10 @@ function PracticeApp() {
           sessionReportPrompt(result.kind, label, t, describeMetrics(metrics)),
         );
         const full: FeedbackPayload = { ...fb, metrics, turns: result.turns };
-        setFeedback(full);
+        const id = crypto.randomUUID();
         bump();
         addSession({
-          id: crypto.randomUUID(),
+          id,
           date: Date.now(),
           mode,
           question: label,
@@ -244,6 +312,10 @@ function PracticeApp() {
         // The report exists now, so the turn-by-turn safety copy is no longer needed.
         clearDraft(userId);
         setDraft(null);
+        sessionRef.current = null;
+        setAudio({ id, urls: result.audioUrls });
+        // The waiting screen stays up until the saved report takes over.
+        openReport(id);
       } catch (e) {
         console.error("[report]", e);
         setFeedbackError(
@@ -251,91 +323,83 @@ function PracticeApp() {
             ? LIMIT_MESSAGE
             : "We couldn't build your report this time. Your conversation is saved, so you can try again.",
         );
-      } finally {
         setFeedbackLoading(false);
       }
     },
-    [addSession, bump, geminiApiKey, handleLimit, userId],
+    [addSession, bump, geminiApiKey, handleLimit, openReport, userId],
   );
 
-  const finishSession = useCallback(
-    async (t: string, durSec: number, label?: string, result?: VoiceSessionResult) => {
-      const mode = activeMode || "extempore";
-      setTranscript(t);
-      setScreen("feedback");
-      setFeedback(null);
-      setFeedbackError(null);
-
-      if (result) {
-        const session = { durationSec: durSec, label: label || "", result };
-        sessionRef.current = session;
-        setAudioUrls(result.audioUrls);
-        setQuestion(session.label);
-        await buildReport(mode, t, session);
-        return;
-      }
-
-      setFeedbackLoading(true);
-      try {
-        const fb = await generateFeedback(
-          geminiApiKey,
-          feedbackPrompt(question, t, mode, mode === "technical" ? resume?.text : undefined),
-        );
-        setFeedback(fb);
-        bump();
-        addSession({
-          id: crypto.randomUUID(),
-          date: Date.now(),
-          mode,
-          question,
-          transcript: t,
-          durationSec: durSec,
-          feedback: fb,
-        });
-      } catch (e) {
-        setFeedbackError(
-          handleLimit(e) ? LIMIT_MESSAGE : "We couldn't generate feedback this time. Try again.",
-        );
-      } finally {
-        setFeedbackLoading(false);
-      }
-    },
-    [question, activeMode, addSession, bump, buildReport, resume?.text, geminiApiKey, handleLimit],
-  );
-
-  const retryFeedback = useCallback(async () => {
-    if (!activeMode) return;
-    if (sessionRef.current) {
-      await buildReport(activeMode, transcript, sessionRef.current);
-      return;
-    }
+  /** Gets feedback on the pending timed answer and saves it. */
+  const gradeAnswer = useCallback(async () => {
+    const pending = answerRef.current;
+    if (!pending) return;
     setFeedbackError(null);
     setFeedbackLoading(true);
     try {
       const fb = await generateFeedback(
         geminiApiKey,
         feedbackPrompt(
-          question,
-          transcript,
-          activeMode,
-          activeMode === "technical" ? resume?.text : undefined,
+          pending.question,
+          pending.transcript,
+          pending.mode,
+          pending.mode === "technical" ? resume?.text : undefined,
         ),
       );
-      setFeedback(fb);
+      const id = crypto.randomUUID();
+      bump();
+      addSession({
+        id,
+        date: Date.now(),
+        mode: pending.mode,
+        question: pending.question,
+        transcript: pending.transcript,
+        durationSec: pending.durationSec,
+        feedback: fb,
+      });
+      answerRef.current = null;
+      openReport(id);
     } catch (e) {
       setFeedbackError(
-        handleLimit(e) ? LIMIT_MESSAGE : "Still no luck. Check your network or try again.",
+        handleLimit(e) ? LIMIT_MESSAGE : "We couldn't generate feedback this time. Try again.",
       );
-    } finally {
       setFeedbackLoading(false);
     }
-  }, [question, transcript, activeMode, buildReport, resume?.text, geminiApiKey, handleLimit]);
+  }, [addSession, bump, geminiApiKey, handleLimit, openReport, resume?.text]);
+
+  const finishSession = useCallback(
+    async (t: string, durSec: number, label?: string, result?: VoiceSessionResult) => {
+      const mode = activeMode || "extempore";
+      setTranscript(t);
+      setScreen("feedback");
+      setFeedbackError(null);
+
+      if (result) {
+        const session = { durationSec: durSec, label: label || "", result };
+        sessionRef.current = session;
+        setQuestion(session.label);
+        await buildReport(mode, t, session);
+        return;
+      }
+
+      answerRef.current = { mode, question, transcript: t, durationSec: durSec };
+      await gradeAnswer();
+    },
+    [question, activeMode, buildReport, gradeAnswer],
+  );
+
+  const retryFeedback = useCallback(async () => {
+    if (sessionRef.current) {
+      await buildReport(activeMode || "interview", transcript, sessionRef.current);
+      return;
+    }
+    await gradeAnswer();
+  }, [activeMode, transcript, buildReport, gradeAnswer]);
 
   /** Turn a session that ended without a report into one. */
   const recoverDraft = useCallback(() => {
     if (!draft) return;
     const labels = reportSpeakerLabels(draft.kind);
-    const mode = (VOICE_MODES.includes(draft.mode as ModeId) ? draft.mode : "interview") as ModeId;
+    const mode = (isVoiceMode(draft.mode) ? draft.mode : "interview") as ModeId;
     const durationSec = Math.max(0, Math.round((draft.updatedAt - draft.startedAt) / 1000));
     const t = draftToTranscript(draft, labels.user, labels.other);
     const session = {
@@ -346,46 +410,34 @@ function PracticeApp() {
     setActiveMode(mode);
     setTranscript(t);
     setQuestion(draft.label);
-    setFeedback(null);
-    setAudioUrls([]);
     sessionRef.current = session;
     setScreen("feedback");
+    clearReportParam();
     void buildReport(mode, t, session);
-  }, [draft, buildReport]);
+  }, [draft, buildReport, clearReportParam]);
 
   const discardDraft = useCallback(() => {
     clearDraft(userId);
     setDraft(null);
   }, [userId]);
 
-  const tryAgain = useCallback(() => {
-    resetRound();
-    setScreen("session");
-    // Keep same question — don't refetch
-  }, [resetRound]);
-
-  const nextQuestion = useCallback(() => {
-    if (!activeMode || activeMode === "drill") {
-      setScreen("home");
-      setActiveMode(null);
-      return;
-    }
-    resetRound();
-    setScreen("session");
-    fetchQuestion(activeMode);
-  }, [activeMode, fetchQuestion, resetRound]);
-
   const skipQuestion = useCallback(() => {
     if (!activeMode || activeMode === "drill") return;
     fetchQuestion(activeMode);
   }, [activeMode, fetchQuestion]);
 
-  const exitToHome = useCallback(() => {
-    setScreen("home");
-    setActiveMode(null);
+  /** Leaving a session or the waiting screen. A drill goes back to the report it came from. */
+  const exitSession = useCallback(() => {
     // A session left midway is still on disk; offer its report from the home screen.
     setDraft(loadDraft());
-  }, []);
+    setScreen("home");
+    if (activeMode === "drill" && drillReturnId) {
+      setActiveMode(null);
+      openReport(drillReturnId);
+      return;
+    }
+    goHome();
+  }, [activeMode, drillReturnId, goHome, openReport]);
 
   if (!hydrated) {
     return <div className="min-h-screen bg-canvas" />;
@@ -398,9 +450,22 @@ function PracticeApp() {
         ? (MODES.find((m) => m.id === activeMode) ?? null)
         : null;
 
+  // A saved report wins over everything except a session in progress.
+  const report =
+    screen !== "session" && reportId ? (sessions.find((s) => s.id === reportId) ?? null) : null;
+  const reportMode = (report?.mode ?? null) as ModeId | null;
+  const reportIsVoice = isVoiceMode(reportMode);
+  const drillSource =
+    reportMode === "drill" && drillReturnId
+      ? (sessions.find((s) => s.id === drillReturnId) ?? null)
+      : null;
+
+  const showWaiting = !report && screen === "feedback";
+  const showHome = !report && screen === "home";
+
   return (
     <>
-      {screen === "home" && (
+      {showHome && (
         <HomeScreen
           onPick={startMode}
           onOpenSettings={() => setSettingsOpen(true)}
@@ -429,7 +494,7 @@ function PracticeApp() {
           durationSec={activeMode === "drill" ? drillSeconds : settings.duration}
           onFinish={finishSession}
           onSkip={skipQuestion}
-          onExit={exitToHome}
+          onExit={exitSession}
         />
       )}
 
@@ -437,7 +502,7 @@ function PracticeApp() {
         <ConversationScreen
           apiKey={geminiApiKey}
           userId={userId}
-          onExit={exitToHome}
+          onExit={exitSession}
           onFinish={finishSession}
         />
       )}
@@ -447,7 +512,7 @@ function PracticeApp() {
           apiKey={geminiApiKey}
           userId={userId}
           difficulty={settings.difficulty}
-          onExit={exitToHome}
+          onExit={exitSession}
           onFinish={finishSession}
         />
       )}
@@ -456,7 +521,7 @@ function PracticeApp() {
         <PitchArenaScreen
           apiKey={geminiApiKey}
           userId={userId}
-          onExit={exitToHome}
+          onExit={exitSession}
           onFinish={finishSession}
         />
       )}
@@ -468,26 +533,48 @@ function PracticeApp() {
           difficulty={settings.difficulty}
           domain={settings.domain}
           resumeText={resume?.text}
-          onExit={exitToHome}
+          onExit={exitSession}
           onFinish={finishSession}
         />
       )}
 
-      {screen === "feedback" && (
+      {showWaiting && (
         <FeedbackScreen
           question={question}
           transcript={transcript}
-          feedback={feedback}
+          feedback={null}
           loading={feedbackLoading}
           error={feedbackError}
           showFillers={settings.showFillers}
-          onTryAgain={tryAgain}
-          onNext={nextQuestion}
-          onEnd={exitToHome}
-          onRetry={retryFeedback}
           mode={activeMode || undefined}
-          audioUrls={audioUrls}
-          onStartDrill={startDrill}
+          onRetry={retryFeedback}
+          onEnd={exitSession}
+        />
+      )}
+
+      {report && reportMode && (
+        <FeedbackScreen
+          key={report.id}
+          question={report.question}
+          transcript={report.transcript}
+          feedback={report.feedback}
+          date={report.date}
+          loading={false}
+          showFillers={settings.showFillers}
+          mode={reportMode}
+          audioUrls={audio?.id === report.id ? audio.urls : undefined}
+          onEnd={goHome}
+          onStartDrill={reportIsVoice ? (drill) => startDrill(drill, report.id) : undefined}
+          onPracticeAgain={reportIsVoice ? () => startMode(reportMode) : undefined}
+          onTryAgain={
+            reportIsVoice
+              ? undefined
+              : () => startFixedQuestion(reportMode, report.question, undefined)
+          }
+          onNext={
+            reportIsVoice || reportMode === "drill" ? undefined : () => startMode(reportMode)
+          }
+          onBackToReport={drillSource ? () => openReport(drillSource.id) : undefined}
         />
       )}
 
@@ -501,7 +588,12 @@ function PracticeApp() {
         signedIn={!!userId}
       />
 
-      <HistoryDrawer open={historyOpen} sessions={sessions} onClose={() => setHistoryOpen(false)} />
+      <HistoryDrawer
+        open={historyOpen}
+        sessions={sessions}
+        onClose={() => setHistoryOpen(false)}
+        onOpenReport={openReport}
+      />
 
       <ProgressDrawer
         open={progressOpen}
