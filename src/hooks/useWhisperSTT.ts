@@ -3,7 +3,6 @@
 // model (~40-80MB) and caches it in the browser via the Cache API.
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { WhisperModelId } from "./useSessionStore";
-import { MicVAD } from "@ricky0123/vad-web";
 import { useWebLLM } from "./useWebLLM";
 import type { TranscriptChunk } from "./useTranscriber";
 
@@ -299,6 +298,8 @@ export function useWhisperSTT(modelId: WhisperModelId): UseWhisperResult {
     rafRef.current = requestAnimationFrame(tickLevel);
 
     try {
+      // Loaded on demand: the package is CommonJS and breaks server rendering if imported at module level.
+      const { MicVAD } = await import("@ricky0123/vad-web");
       const vad = await MicVAD.new({
         stream,
         // Load VAD assets from public/ directory (copied from node_modules)

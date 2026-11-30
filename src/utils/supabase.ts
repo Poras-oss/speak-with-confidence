@@ -170,3 +170,17 @@ export async function insertSessionRecord(userId: string, record: any): Promise<
     console.error("[Supabase] Error inserting session record:", err);
   }
 }
+
+export async function deleteSessionHistory(userId: string): Promise<void> {
+  if (isMock) {
+    delete mockSessionHistory[userId];
+    return;
+  }
+
+  try {
+    const { error } = await supabase.from("session_history").delete().eq("user_id", userId);
+    if (error) console.error("[Supabase] Error deleting session history:", error);
+  } catch (err) {
+    console.error("[Supabase] Error deleting session history:", err);
+  }
+}

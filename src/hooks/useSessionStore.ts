@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useUser } from "@clerk/clerk-react";
-import { getUserProfile, incrementExtemporeCount, type UserProfile, fetchSessionHistory, insertSessionRecord } from "@/utils/supabase";
+import { getUserProfile, incrementExtemporeCount, type UserProfile, fetchSessionHistory, insertSessionRecord, deleteSessionHistory } from "@/utils/supabase";
 import type { FeedbackPayload } from "./useGroqAI";
 import type { Difficulty, Domain, ModeId } from "@/config/modes";
 
@@ -26,9 +26,7 @@ export interface Settings {
   difficulty: Difficulty;
   domain: Domain;
   duration: number;
-  autoAdvance: boolean;
   showFillers: boolean;
-  revealIdeal: boolean;
   sttEngine: STTEngine;
   whisperModel: WhisperModelId;
   extemporeInterests: string;
@@ -38,9 +36,7 @@ export const DEFAULT_SETTINGS: Settings = {
   difficulty: "Intermediate",
   domain: "General Interview",
   duration: 60,
-  autoAdvance: false,
   showFillers: true,
-  revealIdeal: true,
   sttEngine: "groq",
   whisperModel: "base",
   extemporeInterests: "",
@@ -172,7 +168,9 @@ export function useSessions(userId?: string) {
   const clearSessions = useCallback(() => {
     setSessions([]);
     write(KEYS.sessions, []);
-  }, []);
+    // Signed-in history is reloaded from the server, so it has to go there too.
+    if (userId) void deleteSessionHistory(userId);
+  }, [userId]);
   
   return { sessions, addSession, clearSessions };
 }

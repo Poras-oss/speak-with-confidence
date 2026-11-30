@@ -1,6 +1,6 @@
 import { useState, useRef, KeyboardEvent } from "react";
 import { DOMAINS, DURATIONS, type Domain, type Difficulty } from "@/config/modes";
-import { useApiKey, useGeminiApiKey, useSessions, type WhisperModelId } from "@/hooks/useSessionStore";
+import { useApiKey, useGeminiApiKey, type SessionRecord, type WhisperModelId } from "@/hooks/useSessionStore";
 import { testApiKey } from "@/hooks/useGroqAI";
 import { loadWhisper, type WhisperLoadProgress } from "@/hooks/useWhisperSTT";
 import { APP_NAME } from "@/config/brand";
@@ -19,12 +19,23 @@ interface Props {
   onClose: () => void;
   settings: Settings;
   setSettings: (s: Partial<Settings>) => void;
+  /** The app's live session list, so export and clear always match what the user sees. */
+  sessions: SessionRecord[];
+  onClearSessions: () => void;
+  signedIn: boolean;
 }
 
-export function SettingsDrawer({ open, onClose, settings, setSettings }: Props) {
+export function SettingsDrawer({
+  open,
+  onClose,
+  settings,
+  setSettings,
+  sessions,
+  onClearSessions,
+  signedIn,
+}: Props) {
   const { apiKey, setApiKey } = useApiKey();
   const { geminiApiKey, setGeminiApiKey } = useGeminiApiKey();
-  const { sessions, clearSessions } = useSessions();
   
   const [draftGroqKey, setDraftGroqKey] = useState(apiKey);
   const [draftGeminiKey, setDraftGeminiKey] = useState(geminiApiKey);
@@ -203,9 +214,7 @@ export function SettingsDrawer({ open, onClose, settings, setSettings }: Props) 
           </Section>
 
           <Section title="Preferences">
-            <Toggle label="Auto-advance after feedback" value={settings.autoAdvance} onChange={(v) => setSettings({ autoAdvance: v })} />
             <Toggle label="Highlight filler words" value={settings.showFillers} onChange={(v) => setSettings({ showFillers: v })} />
-            <Toggle label="Reveal Ideal Answer" value={settings.revealIdeal} onChange={(v) => setSettings({ revealIdeal: v })} />
           </Section>
 
           <Section title="Data">
@@ -214,11 +223,14 @@ export function SettingsDrawer({ open, onClose, settings, setSettings }: Props) 
             </button>
             <button
               onClick={() => {
-                if (confirm("Delete all session history?")) clearSessions();
+                const message = signedIn
+                  ? "Delete all session history, on this device and in your account? This cannot be undone."
+                  : "Delete all session history on this device? This cannot be undone.";
+                if (confirm(message)) onClearSessions();
               }}
               className="w-full text-left bg-destructive/20 text-destructive rounded-lg px-3 py-2.5 text-sm hover:bg-destructive/30 transition"
             >
-              Clear all data
+              Delete session history
             </button>
           </Section>
 

@@ -1,5 +1,4 @@
 import { useRef, useState } from "react";
-import { extractResumeText } from "@/utils/resumeParser";
 import type { ResumeState } from "@/hooks/useSessionStore";
 
 interface Props {
@@ -16,6 +15,8 @@ export function ResumePanel({ resume, onChange }: Props) {
     setBusy(true);
     setError(null);
     try {
+      // Loaded on demand: the PDF reader is browser-only and large.
+      const { extractResumeText } = await import("@/utils/resumeParser");
       const text = await extractResumeText(file);
       if (!text || text.length < 30) {
         throw new Error("Couldn't read meaningful text from that file.");
@@ -30,14 +31,14 @@ export function ResumePanel({ resume, onChange }: Props) {
   };
 
   return (
-    <div className="w-full max-w-5xl mt-8 bg-card/50 border border-border rounded-2xl p-5">
+    <div className="w-full">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <div className="text-sm text-warm font-medium">Resume-aware Technical mode</div>
+          <div className="text-sm text-warm font-medium">Your resume</div>
           <div className="text-xs text-warm-muted mt-1">
             {resume
-              ? `Loaded: ${resume.fileName} — questions will probe your actual experience.`
-              : "Upload your resume (PDF or TXT) and Technical questions will dig into your real projects."}
+              ? `Loaded: ${resume.fileName}. Interview questions will draw on your actual experience.`
+              : "Upload your resume (PDF or TXT) so interview questions dig into your real projects."}
           </div>
           {error && <div className="text-xs text-destructive mt-2">{error}</div>}
         </div>

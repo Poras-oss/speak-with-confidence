@@ -41,7 +41,7 @@ function pickRandom<T>(arr: T[]): T {
 }
 
 export function extemporeTopicPrompt(interests?: string, countryContext?: string) {
-  const contextInstruction = countryContext ? ` Make the topic highly relatable to someone living in ${countryContext}, using local context if applicable, but keep it very easy to understand.` : ` Make it general, straightforward, and easy to speak about for anyone.`;
+  const contextInstruction = countryContext ? ` Make the topic relatable to someone living in the ${countryContext} time zone, using local context if applicable, but keep it very easy to understand.` : ` Make it general, straightforward, and easy to speak about for anyone.`;
 
   const hasInterests = interests && interests.trim().length > 0;
 

@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { CreateMLCEngine, InitProgressReport } from "@mlc-ai/web-llm";
+import type { InitProgressReport } from "@mlc-ai/web-llm";
 
 export interface WebLLMLoadProgress {
   status: "idle" | "downloading" | "ready" | "error";
@@ -26,6 +26,8 @@ export function useWebLLM(modelId: string = "Llama-3.2-3B-Instruct-q4f16_1-MLC")
         });
       };
       
+      // Loaded on demand: the package cannot be evaluated during server rendering.
+      const { CreateMLCEngine } = await import("@mlc-ai/web-llm");
       const newEngine = await CreateMLCEngine(modelId, {
         initProgressCallback,
       });

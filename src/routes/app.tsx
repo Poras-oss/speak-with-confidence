@@ -43,38 +43,12 @@ import {
 import { computeMetrics, describeMetrics } from "@/utils/speechMetrics";
 import { clearDraft, draftToTranscript, loadDraft, type SessionDraft } from "@/utils/sessionDraft";
 
-async function getUserCountry(): Promise<string | undefined> {
+/** Rough sense of where the user is, from the browser's time zone. No location prompt. */
+function regionHint(): string | undefined {
   try {
-    return await new Promise((resolve) => {
-      if (!navigator.geolocation) {
-        resolve(Intl.DateTimeFormat().resolvedOptions().timeZone);
-        return;
-      }
-      navigator.geolocation.getCurrentPosition(
-        async (position) => {
-          try {
-            const { latitude, longitude } = position.coords;
-            const res = await fetch(
-              `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`,
-            );
-            const data = await res.json();
-            resolve(
-              data.countryName ||
-                data.countryCode ||
-                Intl.DateTimeFormat().resolvedOptions().timeZone,
-            );
-          } catch (e) {
-            resolve(Intl.DateTimeFormat().resolvedOptions().timeZone);
-          }
-        },
-        () => {
-          resolve(Intl.DateTimeFormat().resolvedOptions().timeZone);
-        },
-        { timeout: 5000 },
-      );
-    });
-  } catch (e) {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined;
+  } catch {
+    return undefined;
   }
 }
 
@@ -108,7 +82,7 @@ function PracticeApp() {
   const { refreshProfile, userId } = useUserProfile();
 
   const { settings, setSettings } = useSettings();
-  const { sessions, addSession } = useSessions(userId);
+  const { sessions, addSession, clearSessions } = useSessions(userId);
   const { streak, bump } = useStreak();
   const { resume, setResume } = useResume();
 
@@ -183,8 +157,7 @@ function PracticeApp() {
         if (mode === "technical")
           prompt = technicalQuestionPrompt(settings.difficulty, settings.domain, resume?.text);
         else if (mode === "extempore") {
-          const countryContext = await getUserCountry();
-          prompt = extemporeTopicPrompt(settings.extemporeInterests, countryContext);
+          prompt = extemporeTopicPrompt(settings.extemporeInterests, regionHint());
         } else if (mode === "story") {
           prompt = storyTopicPrompt();
         } else prompt = gdTopicPrompt();
@@ -523,6 +496,9 @@ function PracticeApp() {
         onClose={() => setSettingsOpen(false)}
         settings={settings}
         setSettings={setSettings}
+        sessions={sessions}
+        onClearSessions={clearSessions}
+        signedIn={!!userId}
       />
 
       <HistoryDrawer open={historyOpen} sessions={sessions} onClose={() => setHistoryOpen(false)} />

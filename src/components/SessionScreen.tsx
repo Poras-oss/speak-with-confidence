@@ -3,6 +3,16 @@ import { useTranscriber } from "@/hooks/useTranscriber";
 import { TranscriptionDisplay } from "./TranscriptionDisplay";
 import { MicLevelMeter } from "./MicLevelMeter";
 import type { ModeConfig } from "@/config/modes";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface Props {
   mode: ModeConfig;
@@ -105,18 +115,30 @@ export function SessionScreen({
     }
   }, [timeUp, sr.isVoiceActive]);
 
+  // Leaving while recording throws the answer away, so ask first.
+  const [confirmExit, setConfirmExit] = useState(false);
+  const confirmExitRef = useRef(false);
+  confirmExitRef.current = confirmExit;
+  const requestExit = useCallback(() => {
+    if (started && !finishedRef.current) setConfirmExit(true);
+    else onExit();
+  }, [started, onExit]);
+
   // Spacebar shortcut
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // The confirmation dialog owns the keyboard while it is open.
+      // (defaultPrevented: the dialog has just handled this same Escape to close itself.)
+      if (confirmExitRef.current || e.defaultPrevented) return;
       if (e.code === "Space" && !finishedRef.current && started) {
         e.preventDefault();
         handleFinishRef.current();
       }
-      if (e.code === "Escape") onExit();
+      if (e.code === "Escape") requestExit();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [started, onExit]);
+  }, [started, requestExit]);
 
   const remaining = Math.max(0, durationSec - elapsed);
   const mins = Math.floor(remaining / 60);
@@ -216,7 +238,7 @@ export function SessionScreen({
               </button>
             )}
             <button
-              onClick={onExit}
+              onClick={requestExit}
               className="text-sm text-warm-muted hover:text-warm transition px-4 py-2 rounded-lg hover:bg-accent/40"
             >
               Exit
@@ -224,6 +246,22 @@ export function SessionScreen({
           </div>
         </div>
       </div>
+
+      <AlertDialog open={confirmExit} onOpenChange={setConfirmExit}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Leave without feedback?</AlertDialogTitle>
+            <AlertDialogDescription>
+              You're still recording. If you leave now, this answer is discarded. The timer keeps
+              running while you decide.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep recording</AlertDialogCancel>
+            <AlertDialogAction onClick={onExit}>Leave</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

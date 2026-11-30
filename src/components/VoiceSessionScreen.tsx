@@ -11,6 +11,17 @@ import { useApiKey } from "@/hooks/useSessionStore";
 import { reportSpeakerLabels, type ReportKind } from "@/config/prompts";
 import { toTurnRecords, type TurnRecord } from "@/utils/speechMetrics";
 import { saveDraft } from "@/utils/sessionDraft";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export interface VoiceOption {
   id: string;
@@ -102,6 +113,10 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
   const [started, setStarted] = useState(false);
   const [duration, setDuration] = useState(0);
   const [showTranscript, setShowTranscript] = useState(props.showTranscriptByDefault ?? false);
+  const [showContext, setShowContext] = useState(false);
+  const [confirmLeave, setConfirmLeave] = useState(false);
+  const overlayOpenRef = useRef(false);
+  overlayOpenRef.current = showContext || confirmLeave;
 
   const option = useMemo(
     () => options?.find((o) => o.id === optionId) ?? null,
@@ -183,9 +198,24 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
     }
   };
 
+  // Nothing has been answered, so there is nothing to report on: leave instead.
+  const leaveWithoutReport = () => {
+    voice.stop();
+    onExit();
+  };
+
   const end = () => {
     if (!scenario) return;
+    const answered = messages.some((m) => m.role === "user");
+    if (!answered && !voice.userDraft && !voice.userSpeaking) {
+      setConfirmLeave(true);
+      return;
+    }
     const history = voice.stop();
+    if (!history.some((m) => m.role === "user" && m.content.trim())) {
+      onExit();
+      return;
+    }
     const transcript = history
       .map((m) => `${m.role === "user" ? labels.user : labels.other}: ${m.content}`)
       .join("\n\n");
@@ -200,7 +230,8 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       const typing = !!target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
-      if (typing) return;
+      // A dialog or sheet is open: its own buttons own the keyboard.
+      if (typing || overlayOpenRef.current) return;
       if (e.code === "Space" && started) {
         e.preventDefault();
         finishTurn();
@@ -412,29 +443,78 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
     </div>
   );
 
+  const contextPanel = (
+    <>
+      <div>
+        <h3 className="text-xs uppercase tracking-wider text-warm-muted mb-2 font-medium">
+          Context
+        </h3>
+        <p className="text-[12px] text-warm-muted/95 leading-relaxed bg-secondary p-3 rounded-lg border border-border select-text">
+          {brief.context}
+        </p>
+      </div>
+      {brief.code && (
+        <pre className="text-[11px] text-warm/90 bg-background border border-border rounded-lg p-3 overflow-x-auto">
+          <code>{brief.code}</code>
+        </pre>
+      )}
+      {brief.highlight && (
+        <div className="border-t border-border pt-4">
+          <h3 className="text-xs uppercase tracking-wider text-warm-muted mb-2 font-medium">
+            {brief.highlightLabel}
+          </h3>
+          <p className="text-[12px] text-warm-muted italic select-text">{brief.highlight}</p>
+        </div>
+      )}
+      {!!brief.chips?.length && (
+        <div className="border-t border-border pt-4">
+          <h3 className="text-xs uppercase tracking-wider text-warm-muted mb-2 font-medium">
+            {brief.chipsLabel}
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            {brief.chips.map((chip) => (
+              <span
+                key={chip}
+                className="text-[11px] px-2.5 py-1 rounded-full bg-secondary text-warm-muted border border-border"
+              >
+                {chip}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
+  );
+
   return (
     <div className="stage min-h-screen flex flex-col">
-      <div className="pt-6 pb-4 px-6 md:px-10 border-b border-border flex justify-between items-center gap-4">
-        <div className="min-w-0">
+      <div className="pt-6 pb-4 px-6 md:px-10 border-b border-border flex flex-wrap justify-between items-center gap-x-4 gap-y-3">
+        <div className="min-w-0 basis-full sm:basis-auto sm:flex-1">
           <h2 className="text-lg font-medium text-warm truncate">{brief.title}</h2>
           <p className="text-[11px] text-warm-muted mt-0.5 truncate">
             {option?.aiRole ?? props.title}
           </p>
         </div>
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-3 shrink-0 w-full sm:w-auto">
           <span className="text-xs font-mono tabular-nums text-warm-muted bg-secondary px-2.5 py-1 rounded-md border border-border">
             Turn {turnCount} · {formatTime(duration)}
           </span>
           <button
             onClick={() => setShowTranscript((v) => !v)}
             aria-pressed={showTranscript}
-            className="hidden sm:block text-xs text-warm-muted hover:text-warm transition px-3 py-2 rounded-lg hover:bg-secondary"
+            className="text-xs text-warm-muted hover:text-warm transition px-2 sm:px-3 py-2 rounded-lg hover:bg-secondary"
           >
             {showTranscript ? "Hide transcript" : "Show transcript"}
           </button>
           <button
+            onClick={() => setShowContext(true)}
+            className="lg:hidden text-xs text-warm-muted hover:text-warm transition px-2 sm:px-3 py-2 rounded-lg hover:bg-secondary"
+          >
+            {brief.code ? "Context and code" : "Context"}
+          </button>
+          <button
             onClick={end}
-            className="text-xs text-primary-foreground font-semibold hover:opacity-90 transition px-4 py-2 rounded-lg bg-primary"
+            className="ml-auto sm:ml-0 text-xs text-primary-foreground font-semibold hover:opacity-90 transition px-4 py-2 rounded-lg bg-primary"
           >
             End and get report
           </button>
@@ -506,46 +586,36 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
         </div>
 
         <aside className="hidden lg:flex w-80 border-l border-border flex-col bg-background overflow-y-auto p-5 space-y-5">
-          <div>
-            <h3 className="text-xs uppercase tracking-wider text-warm-muted mb-2 font-medium">
-              Context
-            </h3>
-            <p className="text-[12px] text-warm-muted/95 leading-relaxed bg-secondary p-3 rounded-lg border border-border select-text">
-              {brief.context}
-            </p>
-          </div>
-          {brief.code && (
-            <pre className="text-[11px] text-warm/90 bg-background border border-border rounded-lg p-3 overflow-x-auto">
-              <code>{brief.code}</code>
-            </pre>
-          )}
-          {brief.highlight && (
-            <div className="border-t border-border pt-4">
-              <h3 className="text-xs uppercase tracking-wider text-warm-muted mb-2 font-medium">
-                {brief.highlightLabel}
-              </h3>
-              <p className="text-[12px] text-warm-muted italic select-text">{brief.highlight}</p>
-            </div>
-          )}
-          {!!brief.chips?.length && (
-            <div className="border-t border-border pt-4">
-              <h3 className="text-xs uppercase tracking-wider text-warm-muted mb-2 font-medium">
-                {brief.chipsLabel}
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {brief.chips.map((chip) => (
-                  <span
-                    key={chip}
-                    className="text-[11px] px-2.5 py-1 rounded-full bg-secondary text-warm-muted border border-border"
-                  >
-                    {chip}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
+          {contextPanel}
         </aside>
       </div>
+
+      {/* Below the lg breakpoint the side panel is hidden, so the same content opens as a sheet. */}
+      <Sheet open={showContext} onOpenChange={setShowContext}>
+        <SheetContent side="bottom" className="max-h-[80vh] overflow-y-auto space-y-5 bg-background">
+          <SheetHeader>
+            <SheetTitle className="text-warm">{brief.title}</SheetTitle>
+            <SheetDescription className="sr-only">Session context</SheetDescription>
+          </SheetHeader>
+          {contextPanel}
+        </SheetContent>
+      </Sheet>
+
+      <AlertDialog open={confirmLeave} onOpenChange={setConfirmLeave}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>You haven't answered yet</AlertDialogTitle>
+            <AlertDialogDescription>
+              There is nothing to build a report from. You can keep going, or leave this session
+              without a report.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep going</AlertDialogCancel>
+            <AlertDialogAction onClick={leaveWithoutReport}>Leave session</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

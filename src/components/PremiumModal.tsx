@@ -1,7 +1,19 @@
 import { useState } from "react";
 import { createRazorpayOrderEdge } from "@/utils/supabase";
-import { useRazorpay } from "react-razorpay";
 import { APP_NAME } from "@/config/brand";
+
+/** Loads Razorpay's checkout script the first time it is needed (browser only). */
+function loadRazorpayCheckout(): Promise<any> {
+  const existing = (window as any).Razorpay;
+  if (existing) return Promise.resolve(existing);
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = () => resolve((window as any).Razorpay);
+    script.onerror = () => reject(new Error("Couldn't load the payment window. Check your connection and try again."));
+    document.body.appendChild(script);
+  });
+}
 
 interface Props {
   open: boolean;
@@ -13,9 +25,6 @@ interface Props {
 export function PremiumModal({ open, onClose, userId, onSuccess }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // Safely hook into react-razorpay
-  const { Razorpay: RazorpayHook, isLoading: isLoaded } = useRazorpay();
 
   if (!open) return null;
 
@@ -53,24 +62,8 @@ export function PremiumModal({ open, onClose, userId, onSuccess }: Props) {
       };
 
       // 2. Open Razorpay Checkout
-      if (typeof window !== "undefined") {
-        if (RazorpayHook) {
-          const rzp = new RazorpayHook(options);
-          rzp.open();
-        } else if ((window as any).Razorpay) {
-          const rzp = new (window as any).Razorpay(options);
-          rzp.open();
-        } else {
-          // Load script dynamically as fallback
-          const script = document.createElement("script");
-          script.src = "https://checkout.razorpay.com/v1/checkout.js";
-          script.onload = () => {
-            const rzp = new (window as any).Razorpay(options);
-            rzp.open();
-          };
-          document.body.appendChild(script);
-        }
-      }
+      const Checkout = await loadRazorpayCheckout();
+      new Checkout(options).open();
     } catch (err: any) {
       console.error("[PremiumModal] Payment error:", err);
       setError(err.message || "Failed to initialize payment. Please try again.");

@@ -42,7 +42,11 @@ export function FeedbackScreen({
   audioUrls,
   onStartDrill,
 }: Props) {
-  const isSessionReport = !!feedback?.answers?.length || !!feedback?.metrics;
+  // Spoken two-way modes get a whole-session report; known before the report arrives.
+  const isSessionReport =
+    !!feedback?.answers?.length ||
+    !!feedback?.metrics ||
+    ["interview", "conversation", "devsim", "pitch"].includes(mode ?? "");
   const metrics = feedback?.metrics;
 
   // Tie each piece of answer feedback back to the turn it quotes, for replay and timing.
@@ -98,7 +102,9 @@ export function FeedbackScreen({
   return (
     <div className="min-h-screen bg-canvas">
       <header className="px-6 md:px-10 py-5 border-b border-border/40 flex items-center justify-between">
-        <div className="text-warm-muted text-sm tracking-[0.25em] uppercase">Feedback</div>
+        <div className="text-warm-muted text-sm tracking-[0.25em] uppercase">
+          {isSessionReport ? "Session report" : "Feedback"}
+        </div>
         <button
           onClick={onEnd}
           className="text-xs text-warm-muted hover:text-warm transition px-3 py-1.5 rounded-lg hover:bg-accent/40"
@@ -150,8 +156,14 @@ export function FeedbackScreen({
         <div className="lg:col-span-7">
           {loading && (
             <div className="bg-card border border-border rounded-2xl p-10 text-center animate-fade-in">
-              <div className="text-warm text-lg mb-2">Reading your answer…</div>
-              <div className="text-warm-muted text-sm">Building feedback for you.</div>
+              <div className="text-warm text-lg mb-2">
+                {isSessionReport ? "Reviewing your session…" : "Reading your answer…"}
+              </div>
+              <div className="text-warm-muted text-sm">
+                {isSessionReport
+                  ? "Going through every answer to build your report. This can take up to a minute."
+                  : "Building feedback for you."}
+              </div>
             </div>
           )}
 

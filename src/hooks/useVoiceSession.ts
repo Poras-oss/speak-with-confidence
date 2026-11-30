@@ -9,7 +9,7 @@
 // The hook owns turn-taking. Callers supply the system prompt and a function that
 // streams the reply, so interview, conversation and drill modes can all share it.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MicVAD } from "@ricky0123/vad-web";
+import type { MicVAD } from "@ricky0123/vad-web";
 import { groqTranscribe } from "@/server/groq.functions";
 import { float32ToWavBase64 } from "./useGroqSTT";
 import { float32ToWavBlob } from "@/voice/wav";
@@ -556,6 +556,8 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
       rafRef.current = requestAnimationFrame(tickLevel);
 
       try {
+        // Loaded on demand: the package is CommonJS and breaks server rendering if imported at module level.
+        const { MicVAD } = await import("@ricky0123/vad-web");
         const vad = await MicVAD.new({
           getStream: async () => stream,
           // The session owns the mic stream; the VAD must not stop or reopen it.

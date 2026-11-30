@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MicVAD } from "@ricky0123/vad-web";
 import { useWebLLM } from "./useWebLLM";
 import { useApiKey } from "./useSessionStore";
 import { groqTranscribe } from "@/server/groq.functions";
@@ -264,6 +263,8 @@ export function useGroqSTT(): UseWhisperResult {
     rafRef.current = requestAnimationFrame(tickLevel);
 
     try {
+      // Loaded on demand: the package is CommonJS and breaks server rendering if imported at module level.
+      const { MicVAD } = await import("@ricky0123/vad-web");
       const vad = await MicVAD.new({
         stream,
         modelURL: "/silero_vad_legacy.onnx",
