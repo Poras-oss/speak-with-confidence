@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import type { SessionRecord } from "@/hooks/useSessionStore";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 
@@ -113,15 +114,21 @@ export function ProgressDrawer({ open, sessions, onClose }: Props) {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in" onClick={onClose} />
-      <div
-        className="relative w-full max-w-3xl h-full bg-card border-l border-border overflow-y-auto"
-        style={{ animation: "fade-up 0.4s cubic-bezier(0.16,1,0.3,1)" }}
+    <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
+      <SheetContent
+        side="right"
+        className="w-full sm:max-w-3xl p-0 gap-0 overflow-y-auto bg-card border-border [&>button]:hidden"
       >
         <div className="p-6 border-b border-border flex items-center justify-between sticky top-0 bg-card z-10">
-          <h2 className="text-warm text-lg font-medium">Performance Report</h2>
-          <button onClick={onClose} className="text-warm-muted hover:text-warm transition text-xl">×</button>
+          <SheetTitle className="text-warm text-lg font-medium">Your progress</SheetTitle>
+          <SheetDescription className="sr-only">How your scores have changed across sessions.</SheetDescription>
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="text-warm-muted hover:text-warm transition text-xl"
+          >
+            ×
+          </button>
         </div>
 
         <div className="p-6">
@@ -271,7 +278,7 @@ export function ProgressDrawer({ open, sessions, onClose }: Props) {
             </>
           )}
         </div>
-      </div>
-    </div>
+      </SheetContent>
+    </Sheet>
   );
 }

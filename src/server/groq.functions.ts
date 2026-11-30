@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { enforceUsageLimit } from "./limits";
+import { enforceUsageLimit, type UsageCount } from "./limits";
 
 const BASE_URL = "https://api.groq.com/openai/v1";
 const MODEL = "openai/gpt-oss-120b";
@@ -121,18 +121,21 @@ export const groqTranscribe = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }) => {
     let apiKey = data.apiKeyOverride;
+    // Today's count for the caller, when this request was metered.
+    let usage: UsageCount | null = null;
     
     if (!apiKey) {
       // If no override, check server limits and use server key
       const limitCheck = await enforceUsageLimit("stt");
+      usage = limitCheck.usage ?? null;
       if (!limitCheck.ok) {
-        return { ok: false as const, error: limitCheck.error || "Limit exceeded", text: "" };
+        return { ok: false as const, error: limitCheck.error || "Limit exceeded", text: "", usage };
       }
       apiKey = process.env.GROQ_API_KEY;
     }
 
     if (!apiKey) {
-      return { ok: false as const, error: "GROQ_API_KEY not configured on server.", text: "" };
+      return { ok: false as const, error: "GROQ_API_KEY not configured on server.", text: "", usage };
     }
     try {
       const buffer = Buffer.from(data.audioBase64, "base64");
@@ -153,13 +156,13 @@ export const groqTranscribe = createServerFn({ method: "POST" })
 
       if (!res.ok) {
         const text = await res.text().catch(() => "");
-        return { ok: false as const, error: `Groq STT API ${res.status}: ${text.slice(0, 200)}`, text: "" };
+        return { ok: false as const, error: `Groq STT API ${res.status}: ${text.slice(0, 200)}`, text: "", usage };
       }
 
       const json: any = await res.json();
       const text: string = json?.text ?? "";
-      return { ok: true as const, text: text.trim(), error: null };
+      return { ok: true as const, text: text.trim(), error: null, usage };
     } catch (e: any) {
-      return { ok: false as const, error: e?.message || "Request failed", text: "" };
+      return { ok: false as const, error: e?.message || "Request failed", text: "", usage };
     }
   });

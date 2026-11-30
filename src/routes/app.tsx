@@ -42,6 +42,8 @@ import {
 } from "@/config/prompts";
 import { computeMetrics, describeMetrics } from "@/utils/speechMetrics";
 import { clearDraft, draftToTranscript, loadDraft, type SessionDraft } from "@/utils/sessionDraft";
+import { allowanceFrom, onLimitHit, useUsage } from "@/utils/usage";
+import { GuestOnly, SignInTrigger } from "@/components/AuthButton";
 
 /** Rough sense of where the user is, from the browser's time zone. No location prompt. */
 function regionHint(): string | undefined {
@@ -95,7 +97,11 @@ function PracticeApp() {
   const navigate = Route.useNavigate();
 
   const { geminiApiKey } = useGeminiApiKey();
-  const { refreshProfile, userId } = useUserProfile();
+  const { profile, refreshProfile, userId } = useUserProfile();
+  const isPremium = !!userId && profile?.plan === "premium";
+  const usage = useUsage();
+  // With the user's own key nothing is metered, so an old count would only mislead.
+  const allowance = geminiApiKey ? null : allowanceFrom(usage);
 
   const { settings, setSettings } = useSettings();
   const { sessions, addSession, clearSessions } = useSessions(userId);
@@ -166,6 +172,9 @@ function PracticeApp() {
       });
     });
   }, [settings.sttEngine, settings.whisperModel]);
+
+  // Any refused request, including one in the middle of a spoken session, offers the upgrade.
+  useEffect(() => onLimitHit(() => setPremiumOpen(true)), []);
 
   const handleLimit = useCallback((e: unknown) => {
     if (!(e instanceof LimitError)) return false;
@@ -480,6 +489,9 @@ function PracticeApp() {
           draft={draft}
           onRecoverDraft={recoverDraft}
           onDiscardDraft={discardDraft}
+          isPremium={isPremium}
+          allowance={allowance}
+          onUpgrade={() => setPremiumOpen(true)}
         />
       )}
 
@@ -577,6 +589,19 @@ function PracticeApp() {
             reportIsVoice || reportMode === "drill" ? undefined : () => startMode(reportMode)
           }
           onBackToReport={drillSource ? () => openReport(drillSource.id) : undefined}
+          notice={
+            <GuestOnly>
+              <div className="bg-card border border-primary/40 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p className="text-sm text-warm-muted">
+                  <span className="text-warm font-medium">This report is only saved in this browser.</span>{" "}
+                  Sign in to keep it in your account and open it on any device.
+                </p>
+                <SignInTrigger className="shrink-0 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition">
+                  Sign in to save it
+                </SignInTrigger>
+              </div>
+            </GuestOnly>
+          }
         />
       )}
 
@@ -607,7 +632,8 @@ function PracticeApp() {
         open={premiumOpen}
         onClose={() => setPremiumOpen(false)}
         userId={userId}
-        onSuccess={refreshProfile}
+        isPremium={isPremium}
+        onVerify={async () => (await refreshProfile())?.plan === "premium"}
       />
     </>
   );

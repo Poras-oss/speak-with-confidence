@@ -1,4 +1,5 @@
-import { useState, useRef, KeyboardEvent } from "react";
+import { useEffect, useState, useRef, KeyboardEvent } from "react";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { DOMAINS, DURATIONS, type Domain, type Difficulty } from "@/config/modes";
 import { useApiKey, useGeminiApiKey, type SessionRecord, type WhisperModelId } from "@/hooks/useSessionStore";
 import { testApiKey } from "@/hooks/useGroqAI";
@@ -40,6 +41,12 @@ export function SettingsDrawer({
   const [draftGroqKey, setDraftGroqKey] = useState(apiKey);
   const [draftGeminiKey, setDraftGeminiKey] = useState(geminiApiKey);
   
+  // Saved keys load after the first render, so refresh the fields whenever the drawer opens.
+  useEffect(() => {
+    if (!open) return;
+    setDraftGroqKey(apiKey);
+    setDraftGeminiKey(geminiApiKey);
+  }, [open, apiKey, geminiApiKey]);
   const [testingGemini, setTestingGemini] = useState<"idle" | "ok" | "fail" | "loading">("idle");
   const [whisperLoad, setWhisperLoad] = useState<WhisperLoadProgress>({ status: "idle", progress: 0, message: "" });
 
@@ -75,15 +82,21 @@ export function SettingsDrawer({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in" onClick={onClose} />
-      <div
-        className="relative w-full max-w-md h-full bg-card border-l border-border overflow-y-auto"
-        style={{ animation: "fade-up 0.4s cubic-bezier(0.16,1,0.3,1)" }}
+    <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
+      <SheetContent
+        side="right"
+        className="w-full sm:max-w-md p-0 gap-0 overflow-y-auto bg-card border-border [&>button]:hidden"
       >
         <div className="p-6 border-b border-border flex items-center justify-between sticky top-0 bg-card z-10">
-          <h2 className="text-warm text-lg font-medium">Settings</h2>
-          <button onClick={onClose} className="text-warm-muted hover:text-warm transition text-xl">×</button>
+          <SheetTitle className="text-warm text-lg font-medium">Settings</SheetTitle>
+          <SheetDescription className="sr-only">API keys, defaults, speech recognition and your data.</SheetDescription>
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="text-warm-muted hover:text-warm transition text-xl"
+          >
+            ×
+          </button>
         </div>
 
         <div className="p-6 space-y-8">
@@ -243,8 +256,8 @@ export function SettingsDrawer({
             </p>
           </div>
         </div>
-      </div>
-    </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 

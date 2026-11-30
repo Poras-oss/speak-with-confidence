@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/clerk-react";
+import { SignedIn, UserButton } from "@clerk/clerk-react";
 import { OutclassBanner } from "@/components/OutclassBanner";
 import { ScrollStory } from "@/components/landing/ScrollStory";
 import { HeroMarkup } from "@/components/landing/HeroMarkup";
@@ -37,7 +37,10 @@ export const Route = createFileRoute("/")({
   component: Landing,
 });
 
-/* Primary CTA: opens the sign-in modal for guests, goes to /app when signed in. */
+/*
+ * Primary CTA: straight into the app, signed in or not. The first session needs no
+ * account; the app offers sign-in once there is a report worth keeping.
+ */
 function StartCTA({
   children,
   className = "",
@@ -50,28 +53,13 @@ function StartCTA({
   const base =
     "inline-flex items-center justify-center rounded-lg font-semibold transition-opacity duration-200";
   const sizes = size === "lg" ? "px-8 py-4 text-base" : "px-5 py-2.5 text-sm";
-  const cls = `${base} ${sizes} bg-primary text-primary-foreground hover:opacity-90 ${className}`;
-
-  if (!clerkEnabled) {
-    return (
-      <Link to="/app" className={cls}>
-        {children}
-      </Link>
-    );
-  }
   return (
-    <>
-      <SignedIn>
-        <Link to="/app" className={cls}>
-          {children}
-        </Link>
-      </SignedIn>
-      <SignedOut>
-        <SignInButton mode="modal" forceRedirectUrl="/app">
-          <button className={cls}>{children}</button>
-        </SignInButton>
-      </SignedOut>
-    </>
+    <Link
+      to="/app"
+      className={`${base} ${sizes} bg-primary text-primary-foreground hover:opacity-90 ${className}`}
+    >
+      {children}
+    </Link>
   );
 }
 

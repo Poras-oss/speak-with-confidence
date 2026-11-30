@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createRazorpayOrderEdge } from "@/utils/supabase";
 import { APP_NAME } from "@/config/brand";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { SignInTrigger, clerkEnabled } from "./AuthButton";
 
 /** Loads Razorpay's checkout script the first time it is needed (browser only). */
 function loadRazorpayCheckout(): Promise<any> {
@@ -10,7 +12,8 @@ function loadRazorpayCheckout(): Promise<any> {
     const script = document.createElement("script");
     script.src = "https://checkout.razorpay.com/v1/checkout.js";
     script.onload = () => resolve((window as any).Razorpay);
-    script.onerror = () => reject(new Error("Couldn't load the payment window. Check your connection and try again."));
+    script.onerror = () =>
+      reject(new Error("Couldn't load the payment window. Check your connection and try again."));
     document.body.appendChild(script);
   });
 }
@@ -19,28 +22,67 @@ interface Props {
   open: boolean;
   onClose: () => void;
   userId?: string;
-  onSuccess?: () => void;
+  /** The signed-in user is already on Premium. */
+  isPremium: boolean;
+  /** Re-reads the user's plan and resolves true once it is Premium. */
+  onVerify: () => Promise<boolean>;
 }
 
-export function PremiumModal({ open, onClose, userId, onSuccess }: Props) {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+/**
+ * idle      the offer
+ * starting  creating the order
+ * paying    Razorpay's window is open (this dialog steps aside so it cannot block it)
+ * verifying payment made, waiting for the plan to switch
+ * active    Premium is on
+ * delayed   payment made, but the plan had not switched when we stopped waiting
+ */
+type Stage = "idle" | "starting" | "paying" | "verifying" | "active" | "delayed";
 
-  if (!open) return null;
+const VERIFY_ATTEMPTS = 10;
+const VERIFY_INTERVAL_MS = 2000;
+
+export function PremiumModal({ open, onClose, userId, isPremium, onVerify }: Props) {
+  const [stage, setStage] = useState<Stage>("idle");
+  const [error, setError] = useState<string | null>(null);
+  const aliveRef = useRef(true);
+  useEffect(() => {
+    aliveRef.current = true;
+    return () => {
+      aliveRef.current = false;
+    };
+  }, []);
+
+  const close = () => {
+    onClose();
+    // A finished or failed attempt should not greet the user next time.
+    if (stage !== "paying" && stage !== "verifying") {
+      setStage("idle");
+      setError(null);
+    }
+  };
+
+  const verify = async () => {
+    setStage("verifying");
+    // The plan is switched by a payment webhook, which can take a few seconds.
+    for (let i = 0; i < VERIFY_ATTEMPTS; i++) {
+      await new Promise((r) => setTimeout(r, VERIFY_INTERVAL_MS));
+      if (!aliveRef.current) return;
+      if (await onVerify().catch(() => false)) {
+        if (aliveRef.current) setStage("active");
+        return;
+      }
+    }
+    if (aliveRef.current) setStage("delayed");
+  };
 
   const handlePayment = async () => {
-    if (!userId) {
-      setError("Please sign in first to upgrade to premium.");
-      return;
-    }
-
-    setLoading(true);
+    if (!userId) return;
+    setStage("starting");
     setError(null);
-
     try {
       // 1. Create order via Supabase Edge Function
       const order = await createRazorpayOrderEdge(userId);
-
+      const Checkout = await loadRazorpayCheckout();
       const options = {
         key: import.meta.env.VITE_RAZORPAY_KEY_ID || "rzp_test_mock_key",
         amount: order.amount,
@@ -48,104 +90,155 @@ export function PremiumModal({ open, onClose, userId, onSuccess }: Props) {
         name: `${APP_NAME} Premium`,
         description: "30 Days Unlimited Access",
         order_id: order.orderId,
-        handler: async (response: any) => {
-          console.log("[Razorpay] Payment success:", response);
-          // Allow Razorpay Webhook a moment to securely update the database
-          setTimeout(() => {
-            onSuccess?.();
-            onClose();
-          }, 2500);
+        handler: () => void verify(),
+        modal: {
+          // Closed without paying: bring the offer back.
+          ondismiss: () => {
+            if (aliveRef.current) setStage((s) => (s === "paying" ? "idle" : s));
+          },
         },
-        theme: {
-          color: "#2447D8",
-        },
+        theme: { color: "#2447D8" },
       };
-
       // 2. Open Razorpay Checkout
-      const Checkout = await loadRazorpayCheckout();
+      setStage("paying");
       new Checkout(options).open();
     } catch (err: any) {
       console.error("[PremiumModal] Payment error:", err);
-      setError(err.message || "Failed to initialize payment. Please try again.");
-    } finally {
-      setLoading(false);
+      setError(err?.message || "Failed to initialize payment. Please try again.");
+      setStage("idle");
     }
   };
 
+  const showActive = stage === "active" || (isPremium && stage === "idle");
+  const needsSignIn = !userId;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-md animate-fade-in" onClick={onClose} />
-      <div
-        className="relative w-full max-w-lg bg-card border border-border rounded-2xl shadow-2xl overflow-hidden z-10 flex flex-col"
-        style={{ animation: "fade-up 0.3s cubic-bezier(0.16,1,0.3,1)" }}
-      >
-        {/* Top Gradient Banner */}
-        <div className="h-20 bg-primary flex items-center justify-center p-6 relative">
-          <div className="absolute top-4 right-4">
-            <button
-              onClick={onClose}
-              className="w-8 h-8 rounded-full bg-black/30 hover:bg-black/50 text-white flex items-center justify-center transition"
-            >
-              ×
-            </button>
-          </div>
-          <h2 className="text-primary-foreground text-2xl font-semibold tracking-tight">
+    <Dialog open={open && stage !== "paying"} onOpenChange={(next) => !next && close()}>
+      <DialogContent className="max-w-lg p-0 gap-0 overflow-hidden bg-card border-border rounded-2xl sm:rounded-2xl">
+        <div className="h-20 bg-primary flex items-center justify-center p-6">
+          <DialogTitle className="text-primary-foreground text-2xl font-semibold tracking-tight">
             Premium
-          </h2>
+          </DialogTitle>
         </div>
 
-        <div className="p-8 space-y-6 flex-1">
-          <div className="text-center space-y-2">
-            <div className="text-3xl font-bold text-warm">
-              ₹99 <span className="text-sm font-normal text-warm-muted">/ 30 Days</span>
-            </div>
-            <p className="text-sm text-warm-muted">
-              One-time payment. No automatic renewal.
-            </p>
-          </div>
-
-          <div className="space-y-4 border-t border-b border-border py-6">
-            <FeatureItem
-              title="No daily limit"
-              description="The free plan covers about three full mock interviews a day. Premium removes the daily cap."
-            />
-            <FeatureItem
-              title="Every practice mode"
-              description="Mock interviews, everyday conversation, technical walkthroughs, pitches and drills."
-            />
-            <FeatureItem
-              title="No API key needed"
-              description="Or stay on the free plan without limits by adding your own API key in Settings."
-            />
-          </div>
-
-          {error && (
-            <div className="p-3 rounded-lg bg-destructive/20 border border-destructive/30 text-destructive text-sm text-center">
-              {error}
-            </div>
-          )}
-
-          <div className="pt-2">
-            <button
-              onClick={handlePayment}
-              disabled={loading}
-              className="w-full py-4 px-6 rounded-xl bg-primary text-primary-foreground font-semibold text-lg hover:opacity-95 transition flex items-center justify-center gap-2 disabled:opacity-50"
+        {showActive ? (
+          <div className="p-8 space-y-5 text-center">
+            <div
+              className="mx-auto w-12 h-12 rounded-full flex items-center justify-center text-xl"
+              style={{
+                background: "color-mix(in oklab, var(--color-success) 18%, transparent)",
+                color: "var(--color-success)",
+              }}
+              aria-hidden="true"
             >
-              {loading ? (
-                <span>Securely Initializing...</span>
-              ) : (
-                <span>Upgrade Now for ₹99</span>
-              )}
+              ✓
+            </div>
+            <DialogDescription className="text-warm text-lg">
+              {stage === "active" ? "Payment received. Premium is on." : "You're on Premium."}
+            </DialogDescription>
+            <p className="text-sm text-warm-muted">
+              No daily limit for 30 days from your payment. It does not renew automatically.
+            </p>
+            <button onClick={close} className={primaryBtn}>
+              Back to practice
             </button>
-            <div className="text-center mt-3 text-xs text-warm-muted flex items-center justify-center gap-1">
-              <span>Payments are processed by Razorpay</span>
+          </div>
+        ) : stage === "verifying" ? (
+          <div className="p-10 text-center space-y-4" role="status">
+            <div className="mx-auto w-6 h-6 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+            <DialogDescription className="text-warm">
+              Payment received. Switching on Premium…
+            </DialogDescription>
+            <p className="text-xs text-warm-muted">This usually takes a few seconds.</p>
+          </div>
+        ) : stage === "delayed" ? (
+          <div className="p-8 space-y-5 text-center">
+            <DialogDescription className="text-warm text-lg">
+              Payment received, but Premium isn't showing yet.
+            </DialogDescription>
+            <p className="text-sm text-warm-muted">
+              It can take a minute to reach your account. You have not been charged twice. Check
+              again, or reload the page in a moment.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <button onClick={() => void verify()} className={primaryBtn}>
+                Check again
+              </button>
+              <button onClick={close} className={quietBtn}>
+                Close
+              </button>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
+        ) : (
+          <div className="p-8 space-y-6">
+            <div className="text-center space-y-2">
+              <div className="text-3xl font-bold text-warm">
+                ₹99 <span className="text-sm font-normal text-warm-muted">/ 30 Days</span>
+              </div>
+              <DialogDescription className="text-sm text-warm-muted">
+                One-time payment. No automatic renewal.
+              </DialogDescription>
+            </div>
+
+            <div className="space-y-4 border-t border-b border-border py-6">
+              <FeatureItem
+                title="No daily limit"
+                description="The free plan covers about three full mock interviews a day. Premium removes the daily cap."
+              />
+              <FeatureItem
+                title="Every practice mode"
+                description="Mock interviews, everyday conversation, technical walkthroughs, pitches and drills."
+              />
+              <FeatureItem
+                title="No API key needed"
+                description="Or stay on the free plan without limits by adding your own API key in Settings."
+              />
+            </div>
+
+            {error && (
+              <div
+                role="alert"
+                className="p-3 rounded-lg bg-destructive/20 border border-destructive/30 text-destructive text-sm text-center"
+              >
+                {error}
+              </div>
+            )}
+
+            <div className="pt-2">
+              {needsSignIn ? (
+                <>
+                  <p className="text-sm text-warm-muted text-center mb-3">
+                    {clerkEnabled
+                      ? "Sign in first, so Premium is attached to your account."
+                      : "Accounts are not set up on this site, so Premium cannot be bought here."}
+                  </p>
+                  <SignInTrigger onBeforeOpen={onClose} className={`w-full ${primaryBtn}`}>
+                    Sign in to upgrade
+                  </SignInTrigger>
+                </>
+              ) : (
+                <button
+                  onClick={handlePayment}
+                  disabled={stage === "starting"}
+                  className={`w-full ${primaryBtn} py-4 text-lg disabled:opacity-50`}
+                >
+                  {stage === "starting" ? "Opening secure payment…" : "Upgrade now for ₹99"}
+                </button>
+              )}
+              <p className="text-center mt-3 text-xs text-warm-muted">
+                Payments are processed by Razorpay
+              </p>
+            </div>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
+
+const primaryBtn =
+  "px-6 py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:opacity-95 transition";
+const quietBtn = "px-6 py-3 rounded-xl text-warm-muted hover:text-warm transition";
 
 function FeatureItem({ title, description }: { title: string; description: string }) {
   return (

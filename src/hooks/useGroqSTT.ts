@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useWebLLM } from "./useWebLLM";
 import { useApiKey } from "./useSessionStore";
 import { groqTranscribe } from "@/server/groq.functions";
+import { recordUsage, reportLimitHit } from "@/utils/usage";
 import type { WhisperLoadProgress, UseWhisperResult } from "./useWhisperSTT";
 import type { TranscriptChunk } from "./useTranscriber";
 
@@ -138,8 +139,10 @@ export function useGroqSTT(): UseWhisperResult {
               apiKeyOverride: apiKeyRef.current || undefined,
             },
           });
+          recordUsage("stt", out.usage);
           if (!out.ok) {
             console.error("[Groq STT] API Error:", out.error);
+            if (/limit reached/i.test(out.error || "")) reportLimitHit();
             setChunks((prev) => {
               const next = prev.filter(c => c.id !== chunkId);
               chunksRef.current = next;

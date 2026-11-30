@@ -14,6 +14,7 @@ import { groqTranscribe } from "@/server/groq.functions";
 import { float32ToWavBase64 } from "./useGroqSTT";
 import { float32ToWavBlob } from "@/voice/wav";
 import { createSpeaker, type Speaker, type SpeakerEngine } from "@/voice/speaker";
+import { recordUsage, reportLimitHit } from "@/utils/usage";
 
 /** Timing for one spoken turn, used for speaking metrics and replay. */
 export interface TurnMeta {
@@ -431,14 +432,13 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
             apiKeyOverride: optionsRef.current.sttApiKey || undefined,
           },
         });
+        recordUsage("stt", out.usage);
         if (phaseRef.current === "idle") return;
         if (!out.ok) {
           console.error("[voice] Transcription failed:", out.error);
-          setError(
-            /limit reached/i.test(out.error || "")
-              ? out.error
-              : "Couldn't transcribe that. Please say it again.",
-          );
+          const limited = /limit reached/i.test(out.error || "");
+          if (limited) reportLimitHit();
+          setError(limited ? out.error : "Couldn't transcribe that. Please say it again.");
           return;
         }
         const text = (out.text || "").trim();

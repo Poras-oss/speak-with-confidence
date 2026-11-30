@@ -25,6 +25,8 @@ interface Props {
   onNext?: () => void;
   /** Shown on a drill's feedback: return to the report the drill came from. */
   onBackToReport?: () => void;
+  /** Something the user should know about this report, shown under the verdict. */
+  notice?: ReactNode;
 }
 
 const SESSION_MODES = ["interview", "conversation", "devsim", "pitch"];
@@ -90,6 +92,7 @@ export function FeedbackScreen({
   onTryAgain,
   onNext,
   onBackToReport,
+  notice,
 }: Props) {
   // Spoken two-way modes get a whole-session report; known before the report arrives.
   const isSessionReport =
@@ -308,6 +311,8 @@ export function FeedbackScreen({
                 <ScoreBar label={labels.confidence} value={scores.confidence_estimate} />
               </div>
             </div>
+
+            {notice}
 
             {/* 2. What to change first */}
             {topFixes.length > 0 && (

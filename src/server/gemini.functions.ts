@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { enforceUsageLimit } from "./limits";
+import { enforceUsageLimit, type UsageCount } from "./limits";
 
 const BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models";
 const MODEL = "gemini-3.5-flash-lite";
@@ -37,12 +37,23 @@ export const geminiChatStream = createServerFn({ method: "POST" })
     };
   })
   .handler(async ({ data }) => {
+    // Today's count travels in headers so the app can show what is left.
+    let usageHeaders: Record<string, string> = {};
     const fail = (status: number, message: string) =>
-      new Response(message, { status, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+      new Response(message, {
+        status,
+        headers: { "Content-Type": "text/plain; charset=utf-8", ...usageHeaders },
+      });
 
     let apiKey = data.apiKeyOverride;
     if (!apiKey) {
       const limitCheck = await enforceUsageLimit("chat");
+      if (limitCheck.usage) {
+        usageHeaders = {
+          "X-Usage-Used": String(limitCheck.usage.used),
+          "X-Usage-Limit": String(limitCheck.usage.limit),
+        };
+      }
       if (!limitCheck.ok) return fail(429, limitCheck.error || "Limit exceeded");
       apiKey = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
     }
@@ -123,7 +134,11 @@ export const geminiChatStream = createServerFn({ method: "POST" })
     });
 
     return new Response(stream, {
-      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+        ...usageHeaders,
+      },
     });
   });
 
@@ -142,17 +157,20 @@ export const geminiChat = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }) => {
     let apiKey = data.apiKeyOverride;
-    
+    // Today's count for the caller, when this request was metered.
+    let usage: UsageCount | null = null;
+
     if (!apiKey) {
       const limitCheck = await enforceUsageLimit("chat");
+      usage = limitCheck.usage ?? null;
       if (!limitCheck.ok) {
-        return { ok: false as const, error: limitCheck.error || "Limit exceeded", content: "" };
+        return { ok: false as const, error: limitCheck.error || "Limit exceeded", content: "", usage };
       }
       apiKey = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
     }
 
     if (!apiKey) {
-      return { ok: false as const, error: "GEMINI_API_KEY not configured on server.", content: "" };
+      return { ok: false as const, error: "GEMINI_API_KEY not configured on server.", content: "", usage };
     }
 
     try {
@@ -179,7 +197,7 @@ export const geminiChat = createServerFn({ method: "POST" })
 
       if (!res.ok) {
         const text = await res.text().catch(() => "");
-        return { ok: false as const, error: `Gemini API ${res.status}: ${text.slice(0, 200)}`, content: "" };
+        return { ok: false as const, error: `Gemini API ${res.status}: ${text.slice(0, 200)}`, content: "", usage };
       }
 
       const json: any = await res.json();
@@ -187,11 +205,11 @@ export const geminiChat = createServerFn({ method: "POST" })
       
       if (!content) {
         console.warn("[Gemini Server] Empty content", { json });
-        return { ok: false as const, error: "Empty response from Gemini API.", content: "" };
+        return { ok: false as const, error: "Empty response from Gemini API.", content: "", usage };
       }
 
-      return { ok: true as const, content: content.trim(), error: null };
+      return { ok: true as const, content: content.trim(), error: null, usage };
     } catch (e: any) {
-      return { ok: false as const, error: e?.message || "Request failed", content: "" };
+      return { ok: false as const, error: e?.message || "Request failed", content: "", usage };
     }
   });

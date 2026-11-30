@@ -1,5 +1,6 @@
 import { geminiChat, geminiChatStream } from "@/server/gemini.functions";
 import type { SessionMetrics, TurnRecord } from "@/utils/speechMetrics";
+import { recordUsage, recordUsageFromHeaders, reportLimitHit } from "@/utils/usage";
 
 /** Feedback on one answer, tied to the user's own words. */
 export interface AnswerFeedback {
@@ -66,8 +67,12 @@ async function chat(
       apiKeyOverride: apiKey || undefined,
     },
   });
+  recordUsage("chat", result.usage);
   if (!result.ok) {
-    if (isLimitMessage(result.error)) throw new LimitError(result.error!);
+    if (isLimitMessage(result.error)) {
+      reportLimitHit();
+      throw new LimitError(result.error!);
+    }
     throw new Error(result.error || "Gemini request failed");
   }
   if (!result.content?.trim()) {
@@ -103,9 +108,13 @@ export async function* streamChatResponse(
     data: { messages, temperature: 0.7, max_tokens: 400, apiKeyOverride: apiKey || undefined },
     signal,
   });
+  recordUsageFromHeaders("chat", res.headers);
   if (!res.ok || !res.body) {
     const text = await res.text().catch(() => "");
-    if (res.status === 429 || isLimitMessage(text)) throw new LimitError(text || "Usage limit reached.");
+    if (res.status === 429 || isLimitMessage(text)) {
+      reportLimitHit();
+      throw new LimitError(text || "Usage limit reached.");
+    }
     throw new Error(text || `Chat stream failed (${res.status})`);
   }
   const reader = res.body.getReader();

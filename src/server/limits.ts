@@ -23,9 +23,16 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 export type UsageKind = "chat" | "stt";
 
+export interface UsageCount {
+  used: number;
+  limit: number;
+}
+
 export interface LimitResult {
   ok: boolean;
   error?: string;
+  /** Today's count for the caller, when the request was metered. */
+  usage?: UsageCount;
 }
 
 // A 15-minute spoken interview uses roughly 60 model requests (including replies
@@ -110,7 +117,10 @@ export async function enforceUsageLimit(kind: UsageKind): Promise<LimitResult> {
         p_kind: kind,
       });
       if (!error && typeof data === "number") {
-        return data > limit ? { ok: false, error: LIMIT_REACHED_MESSAGE } : { ok: true };
+        const usage = { used: Math.min(data, limit), limit };
+        return data > limit
+          ? { ok: false, error: LIMIT_REACHED_MESSAGE, usage }
+          : { ok: true, usage };
       }
       console.warn(
         "[limits] Usage table unavailable, counting in memory instead:",
@@ -126,7 +136,8 @@ export async function enforceUsageLimit(kind: UsageKind): Promise<LimitResult> {
       // Drop counters from previous days.
       for (const k of memory.keys()) if (!k.startsWith(day)) memory.delete(k);
     }
-    return count > limit ? { ok: false, error: LIMIT_REACHED_MESSAGE } : { ok: true };
+    const usage = { used: Math.min(count, limit), limit };
+    return count > limit ? { ok: false, error: LIMIT_REACHED_MESSAGE, usage } : { ok: true, usage };
   } catch (e) {
     console.error("[limits] Metering failed, allowing request:", e);
     return { ok: true };

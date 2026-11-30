@@ -50,6 +50,8 @@ export interface SessionRecord {
   transcript: string;
   durationSec: number;
   feedback: FeedbackPayload;
+  /** True once the session is stored in the signed-in user's account. */
+  synced?: boolean;
 }
 
 export interface StreakState {
@@ -129,41 +131,55 @@ export function useSettings() {
 
 export function useSessions(userId?: string) {
   const [sessions, setSessions] = useState<SessionRecord[]>([]);
-  
+
   useEffect(() => {
     const local = read<SessionRecord[]>(KEYS.sessions, []);
     setSessions(local);
-    
-    if (userId) {
-      fetchSessionHistory(userId).then((history) => {
-        if (history && history.length > 0) {
-          const remoteSessions: SessionRecord[] = history.map((h) => ({
-            id: h.id,
-            date: Number(h.date),
-            mode: h.mode,
-            question: h.question,
-            transcript: h.transcript,
-            durationSec: h.duration_sec,
-            feedback: h.feedback,
-          }));
-          setSessions(remoteSessions);
-          write(KEYS.sessions, remoteSessions);
-        }
-      });
-    }
-  }, [userId]);
+    if (!userId) return;
 
-  const addSession = useCallback((s: SessionRecord) => {
-    setSessions((prev) => {
-      const next = [s, ...prev].slice(0, 200);
-      write(KEYS.sessions, next);
-      return next;
+    let cancelled = false;
+    fetchSessionHistory(userId).then((history) => {
+      if (cancelled) return;
+      const remote: SessionRecord[] = (history || []).map((h) => ({
+        id: h.id,
+        date: Number(h.date),
+        mode: h.mode,
+        question: h.question,
+        transcript: h.transcript,
+        durationSec: h.duration_sec,
+        feedback: h.feedback,
+        synced: true,
+      }));
+      const known = new Set(remote.map((s) => s.id));
+      // Sessions recorded while signed out are saved to the account now.
+      const unsaved = local.filter((s) => !s.synced && !known.has(s.id));
+      unsaved.slice(0, 50).forEach((s) => void insertSessionRecord(userId, s));
+      const adopted = unsaved.map((s) => ({ ...s, synced: true }));
+      // An empty answer can also mean the request failed, so local copies are kept then.
+      const base = remote.length > 0 ? remote : local.filter((s) => s.synced);
+      const merged = [...base, ...adopted].sort((x, y) => y.date - x.date).slice(0, 200);
+      setSessions(merged);
+      write(KEYS.sessions, merged);
     });
-
-    if (userId) {
-      insertSessionRecord(userId, s);
-    }
+    return () => {
+      cancelled = true;
+    };
   }, [userId]);
+
+  const addSession = useCallback(
+    (s: SessionRecord) => {
+      const record = { ...s, synced: !!userId };
+      setSessions((prev) => {
+        const next = [record, ...prev].slice(0, 200);
+        write(KEYS.sessions, next);
+        return next;
+      });
+      if (userId) {
+        insertSessionRecord(userId, record);
+      }
+    },
+    [userId],
+  );
 
   const clearSessions = useCallback(() => {
     setSessions([]);
@@ -246,9 +262,10 @@ export function useUserProfile() {
 
   const refreshProfile = useCallback(async () => {
     const id = user?.id || read<string>("voxmind:anonId", "");
-    if (!id) return;
+    if (!id) return null;
     const p = await getUserProfile(id);
     setProfile(p);
+    return p;
   }, [user]);
 
   return { profile, loading, incrementUsage, refreshProfile, userId: user?.id };

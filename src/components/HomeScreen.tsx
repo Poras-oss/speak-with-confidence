@@ -7,6 +7,7 @@ import type { SessionRecord, StreakState } from "@/hooks/useSessionStore";
 import type { WhisperLoadProgress } from "@/hooks/useWhisperSTT";
 import type { SessionDraft } from "@/utils/sessionDraft";
 import { recommendNext } from "@/utils/recommend";
+import type { Allowance } from "@/utils/usage";
 import { AuthButton } from "./AuthButton";
 import { ModeIcon } from "./ModeIcon";
 
@@ -26,6 +27,10 @@ interface Props {
   draft: SessionDraft | null;
   onRecoverDraft: () => void;
   onDiscardDraft: () => void;
+  isPremium: boolean;
+  /** Today's free allowance, when the server has reported one. */
+  allowance: Allowance | null;
+  onUpgrade: () => void;
 }
 
 const byId = (ids: string[]) =>
@@ -58,6 +63,9 @@ export function HomeScreen({
   draft,
   onRecoverDraft,
   onDiscardDraft,
+  isPremium,
+  allowance,
+  onUpgrade,
 }: Props) {
   const [daysLeft, setDaysLeft] = useState<number | null>(null);
   useEffect(() => {
@@ -93,6 +101,44 @@ export function HomeScreen({
 
       <main className="flex-1 flex flex-col items-center px-6 md:px-10 pt-4 pb-12">
         <div className="w-full max-w-5xl space-y-10">
+          {isPremium ? (
+            <div className="flex justify-end -mb-6">
+              <button
+                onClick={onUpgrade}
+                className="text-xs px-3 py-1.5 rounded-full border border-primary/40 text-primary hover:bg-primary/10 transition"
+              >
+                Premium · no daily limit
+              </button>
+            </div>
+          ) : (
+            allowance && (
+              <div
+                className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 -mb-6 text-xs text-warm-muted"
+                role="status"
+              >
+                <span
+                  style={
+                    allowance.exhausted || allowance.sessionsLeft === 0
+                      ? { color: "var(--color-amber-soft)" }
+                      : undefined
+                  }
+                >
+                  {allowance.exhausted
+                    ? "Free plan · today's limit reached"
+                    : allowance.sessionsLeft === 0
+                      ? "Free plan · less than one interview left today"
+                      : `Free plan · about ${allowance.sessionsLeft} interview${allowance.sessionsLeft === 1 ? "" : "s"} left today`}
+                </span>
+                <button
+                  onClick={onUpgrade}
+                  className="px-3 py-1.5 rounded-full border border-border text-warm hover:border-warm/40 transition"
+                >
+                  Upgrade
+                </button>
+              </div>
+            )
+          )}
+
           {draft && (
             <div
               role="status"

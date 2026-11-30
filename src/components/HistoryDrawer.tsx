@@ -1,4 +1,5 @@
 import type { SessionRecord } from "@/hooks/useSessionStore";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { DRILL_MODE, MODES } from "@/config/modes";
 
 const modeName = (id: string) =>
@@ -21,15 +22,21 @@ export function HistoryDrawer({ open, sessions, onClose, onOpenReport }: Props) 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in" onClick={onClose} />
-      <div
-        className="relative w-full max-w-2xl h-full bg-card border-l border-border overflow-y-auto"
-        style={{ animation: "fade-up 0.4s cubic-bezier(0.16,1,0.3,1)" }}
+    <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
+      <SheetContent
+        side="right"
+        className="w-full sm:max-w-2xl p-0 gap-0 overflow-y-auto bg-card border-border [&>button]:hidden"
       >
         <div className="p-6 border-b border-border flex items-center justify-between sticky top-0 bg-card z-10">
-          <h2 className="text-warm text-lg font-medium">Your sessions</h2>
-          <button onClick={onClose} aria-label="Close" className="text-warm-muted hover:text-warm transition text-xl">×</button>
+          <SheetTitle className="text-warm text-lg font-medium">Your sessions</SheetTitle>
+          <SheetDescription className="sr-only">Past sessions. Open one to read its report.</SheetDescription>
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="text-warm-muted hover:text-warm transition text-xl"
+          >
+            ×
+          </button>
         </div>
 
         <div className="p-6">
@@ -86,8 +93,8 @@ export function HistoryDrawer({ open, sessions, onClose, onOpenReport }: Props) 
             </>
           )}
         </div>
-      </div>
-    </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 
