@@ -471,10 +471,10 @@ function PracticeApp() {
           onOpenSettings={() => setSettingsOpen(true)}
           onOpenHistory={() => setHistoryOpen(true)}
           onOpenProgress={() => setProgressOpen(true)}
+          onOpenReport={openReport}
+          onStartDrill={startDrill}
           streak={streak}
-          totalSessions={sessions.length}
-          resume={resume}
-          onResumeChange={setResume}
+          sessions={sessions}
           modelReady={modelReady}
           modelStatus={modelStatus}
           draft={draft}
@@ -532,7 +532,9 @@ function PracticeApp() {
           userId={userId}
           difficulty={settings.difficulty}
           domain={settings.domain}
-          resumeText={resume?.text}
+          onSettingsChange={setSettings}
+          resume={resume}
+          onResumeChange={setResume}
           onExit={exitSession}
           onFinish={finishSession}
         />

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranscriber } from "@/hooks/useTranscriber";
 import { TranscriptionDisplay } from "./TranscriptionDisplay";
 import { MicLevelMeter } from "./MicLevelMeter";
+import { MicHelp } from "./MicCheck";
 import type { ModeConfig } from "@/config/modes";
 import {
   AlertDialog,
@@ -92,6 +93,17 @@ export function SessionScreen({
   }, [handleFinish]);
 
   const [timeUp, setTimeUp] = useState(false);
+
+  // The microphone never started: stop the clock and let the user try again.
+  useEffect(() => {
+    if (!started || finishedRef.current) return;
+    if (sr.error && !sr.listening && !sr.transcript && !sr.interim) {
+      setStarted(false);
+      setElapsed(0);
+      setTimeUp(false);
+      startedAtRef.current = null;
+    }
+  }, [started, sr.error, sr.listening, sr.transcript, sr.interim]);
 
   // Timer
   useEffect(() => {
@@ -186,8 +198,8 @@ export function SessionScreen({
           <TranscriptionDisplay transcript={sr.transcript} interim={sr.interim} chunks={sr.chunks} listening={sr.listening} />
         </div>
         {sr.error && (
-          <div className="absolute top-2 left-1/2 -translate-x-1/2 text-sm text-destructive bg-card border border-border rounded-lg px-4 py-2">
-            {sr.error}
+          <div className="absolute top-2 left-1/2 -translate-x-1/2 w-[min(32rem,calc(100%-2rem))]">
+            <MicHelp message={sr.error} />
           </div>
         )}
       </div>

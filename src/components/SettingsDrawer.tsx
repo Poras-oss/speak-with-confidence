@@ -141,7 +141,7 @@ export function SettingsDrawer({
             </select>
           </Section>
 
-          <Section title="Extempore interests">
+          <Section title="Impromptu topic interests">
             <InterestTagPicker
               value={settings.extemporeInterests}
               onChange={(v) => setSettings({ extemporeInterests: v })}

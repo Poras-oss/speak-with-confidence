@@ -41,13 +41,22 @@ export interface InterviewSetup {
   persona: PersonaId;
   /** YYYY-MM-DD of the real interview, if known. */
   interviewDate: string;
+  /** How many planned questions the round has (follow-ups come on top). */
+  questionCount: number;
 }
+
+export const INTERVIEW_LENGTHS = [
+  { count: 3, name: "Short", detail: "3 questions, about 10 min" },
+  { count: 5, name: "Standard", detail: "5 questions, about 15 min" },
+  { count: 7, name: "Long", detail: "7 questions, about 25 min" },
+] as const;
 
 export const DEFAULT_INTERVIEW_SETUP: InterviewSetup = {
   targetRole: "",
   jobDescription: "",
   persona: "neutral",
   interviewDate: "",
+  questionCount: 5,
 };
 
 const STORAGE_KEY = "voxmind:interviewSetup";

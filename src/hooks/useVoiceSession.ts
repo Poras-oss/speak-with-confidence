@@ -70,6 +70,10 @@ export interface VoiceSession {
   start: (systemPrompt: string) => Promise<boolean>;
   /** End the user's turn now instead of waiting for silence. */
   finishTurn: () => void;
+  /** True while the user has paused listening. */
+  paused: boolean;
+  /** Stop or resume listening. Pausing only takes effect while it is the user's turn. */
+  setPaused: (paused: boolean) => void;
   /** Stop everything and return the full conversation (without the system prompt). */
   stop: () => VoiceMessage[];
 }
@@ -142,6 +146,9 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
   const [level, setLevel] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [voiceEngine, setVoiceEngine] = useState<SpeakerEngine>("browser");
+
+  const [paused, setPausedState] = useState(false);
+  const pausedRef = useRef(false);
 
   const phaseRef = useRef<VoicePhase>("idle");
   const historyRef = useRef<VoiceMessage[]>([]);
@@ -389,6 +396,8 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
   const scheduleTurnEnd = useCallback(() => {
     clearEndTimer();
     if (phaseRef.current !== "listening") return;
+    // While paused the turn stays open, however long the silence.
+    if (pausedRef.current) return;
     if (speechActiveRef.current || pendingSttRef.current > 0) return;
     if (segmentsRef.current.length === 0) {
       forceCommitRef.current = false;
@@ -489,6 +498,8 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
     speechActiveRef.current = false;
     pendingSttRef.current = 0;
     speculativeTextRef.current = null;
+    pausedRef.current = false;
+    setPausedState(false);
     phaseRef.current = "idle";
   }, []);
 
@@ -627,6 +638,37 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
     scheduleTurnEnd();
   }, [scheduleTurnEnd]);
 
+  const setPaused = useCallback(
+    (next: boolean) => {
+      const vad = vadRef.current;
+      if (!vad || next === pausedRef.current) return;
+      if (next) {
+        if (phaseRef.current !== "listening") return;
+        pausedRef.current = true;
+        setPausedState(true);
+        clearEndTimer();
+        cancelSpeculation();
+        speechActiveRef.current = false;
+        setUserSpeaking(false);
+        try {
+          vad.pause();
+        } catch {
+          // The detector is already stopped.
+        }
+        return;
+      }
+      pausedRef.current = false;
+      setPausedState(false);
+      try {
+        vad.start();
+      } catch (e) {
+        console.warn("[voice] Could not resume listening:", e);
+      }
+      // An answer already in progress carries on; it ends on the next pause in speech.
+    },
+    [cancelSpeculation],
+  );
+
   const stop = useCallback(() => {
     // Keep whatever was said in the turn that was in progress.
     if (spokenRef.current.trim()) pushMessage("assistant", spokenRef.current, assistantMeta());
@@ -656,6 +698,8 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
     voiceEngine,
     start,
     finishTurn,
+    paused,
+    setPaused,
     stop,
   };
 }

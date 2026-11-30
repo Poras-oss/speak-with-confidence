@@ -253,6 +253,7 @@ export function interviewScenarioPrompt(
   difficulty: Difficulty,
   domain: string,
   context: InterviewContext = {},
+  questionCount = 5,
 ) {
   const { targetRole, jobDescription, resume } = context;
   const roleBlock = targetRole?.trim() ? `\nTarget role: ${targetRole.trim()}` : "";
@@ -277,6 +278,7 @@ Grounding rules:
 - If a job description is given, the role, competencies and questions must come from its actual requirements.
 - If a resume is given, at least half of the planned questions must reference something concrete in it (a project, technology, role or claim).
 - Never invent facts about the candidate or the company.
+- Do not state how long the interview lasts.
 
 Output ONLY a JSON object with:
 {
@@ -289,7 +291,7 @@ Output ONLY a JSON object with:
     { "competency": "one of the competencies above", "question": "the main question for it", "listenFor": "what a strong answer would contain" }
   ]
 }
-The plan must have 4 to 5 entries, the first matching the opening question.`;
+The plan must have exactly ${questionCount} entries, the first matching the opening question.`;
 }
 
 export function interviewSystemPrompt(typeName: string, scenarioJson: string, personaStyle?: string) {
@@ -310,6 +312,7 @@ Rules:
 8. If they ramble, redirect them professionally. If they ask you a question, answer in one sentence and continue.
 9. When every planned question has been covered, thank the candidate, say the interview is over, and tell them to press "End and get report". Ask nothing further after that.
 10. Your words are spoken aloud. Use plain conversational sentences: no markdown, lists, emojis, or stage directions, and stay under 60 words per turn.
+11. Begin every turn with a tag for the planned question you are on: [Q1] for the first, [Q2] for the second, and so on. A follow-up keeps the tag of the question it belongs to. Use [END] on the closing turn. The tag is removed before your words are spoken, so never mention it.
 
 Begin the interview now.`;
 }

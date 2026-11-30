@@ -44,7 +44,7 @@ export function DevSimScreen({ apiKey, userId, difficulty, onExit, onFinish }: P
       mode="devsim"
       userId={userId}
       eyebrow="Technical collaboration"
-      title="Dev's day out"
+      title="Engineering scenarios"
       intro={{
         heading: "Talk through real engineering work",
         body: "Pick a scenario and speak out loud to review code, explain a design, or guide a teammate through a bug.",

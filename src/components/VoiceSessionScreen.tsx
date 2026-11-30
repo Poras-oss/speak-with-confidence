@@ -11,6 +11,8 @@ import { useApiKey } from "@/hooks/useSessionStore";
 import { reportSpeakerLabels, type ReportKind } from "@/config/prompts";
 import { toTurnRecords, type TurnRecord } from "@/utils/speechMetrics";
 import { saveDraft } from "@/utils/sessionDraft";
+import { stripTurnTag, type TurnTag } from "@/utils/turnTag";
+import { MicCheck, MicHelp } from "./MicCheck";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
   AlertDialog,
@@ -73,6 +75,16 @@ interface Props<S> {
   sessionLabel: (scenario: S, option: VoiceOption | null) => string;
   startLabel: string;
   showTranscriptByDefault?: boolean;
+  /**
+   * When set, picking an option only selects it, and this button moves on. Use it
+   * when the selection screen has other settings to fill in first.
+   */
+  continueLabel?: string;
+  /**
+   * Number of planned questions. When given, the other speaker is expected to tag
+   * each turn ([Q2], [END]) and the screen shows progress from those tags.
+   */
+  plannedQuestions?: (scenario: S) => number;
   onExit: () => void;
   onFinish: (
     transcript: string,
@@ -83,7 +95,7 @@ interface Props<S> {
 }
 
 const PHASE_LABEL = {
-  idle: "Mic paused",
+  idle: "Microphone off",
   listening: "Listening. Speak naturally, pause when you're done",
   thinking: "Thinking...",
   speaking: "Speaking. Talk to interrupt",
@@ -115,6 +127,10 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
   const [showTranscript, setShowTranscript] = useState(props.showTranscriptByDefault ?? false);
   const [showContext, setShowContext] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
+  // The option highlighted on the selection screen, before the user continues.
+  const [pickedId, setPickedId] = useState<string | null>(null);
+  const [progress, setProgress] = useState<TurnTag>({});
+  const [showQuestion, setShowQuestion] = useState(false);
   const overlayOpenRef = useRef(false);
   overlayOpenRef.current = showContext || confirmLeave;
 
@@ -132,7 +148,12 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
   const draftRef = useRef<{ id: string; label: string; startedAt: number } | null>(null);
 
   const streamReply = useCallback(
-    (history: VoiceMessage[], signal: AbortSignal) => streamChatResponse(apiKey, history, signal),
+    (history: VoiceMessage[], signal: AbortSignal) => {
+      const reply = streamChatResponse(apiKey, history, signal);
+      if (!propsRef.current.plannedQuestions) return reply;
+      // Progress tags are read here and removed before the text is spoken.
+      return stripTurnTag(reply, (tag) => setProgress((prev) => ({ ...prev, ...tag })));
+    },
     [apiKey],
   );
   const fallbackReply = useCallback((history: VoiceMessage[]) => {
@@ -165,10 +186,10 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
   }, [messages, voice.userDraft, voice.assistantDraft, voice.phase, showTranscript]);
 
   useEffect(() => {
-    if (!started) return;
+    if (!started || voice.paused) return;
     const timer = setInterval(() => setDuration((prev) => prev + 1), 1000);
     return () => clearInterval(timer);
-  }, [started]);
+  }, [started, voice.paused]);
 
   const choose = async (id: string | null) => {
     setOptionId(id);
@@ -192,6 +213,7 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
     const ok = await voice.start(props.systemPrompt(scenario, option));
     if (ok) {
       setDuration(0);
+      setProgress({});
       setStarted(true);
     } else {
       draftRef.current = null;
@@ -234,14 +256,14 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
       if (typing || overlayOpenRef.current) return;
       if (e.code === "Space" && started) {
         e.preventDefault();
-        finishTurn();
+        if (!voice.paused) finishTurn();
       }
       // Leaving mid-session is a deliberate click, never an accidental key press.
       if (e.code === "Escape" && !started) onExit();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [started, finishTurn, onExit]);
+  }, [started, finishTurn, onExit, voice.paused]);
 
   const header = (onBack: () => void, eyebrow: string, heading: string) => (
     <header className="px-6 md:px-10 py-6 border-b border-border/40 flex items-center justify-between">
@@ -284,8 +306,13 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
             {options!.map((o) => (
               <button
                 key={o.id}
-                onClick={() => choose(o.id)}
-                className="text-left bg-card hover:bg-card/80 border border-border hover:border-warm/30 rounded-2xl p-6 transition-all duration-300 group hover:-translate-y-0.5"
+                onClick={() => (props.continueLabel ? setPickedId(o.id) : choose(o.id))}
+                aria-pressed={props.continueLabel ? pickedId === o.id : undefined}
+                className={`text-left bg-card hover:bg-card/80 border rounded-2xl p-6 transition-all duration-300 group hover:-translate-y-0.5 ${
+                  pickedId === o.id
+                    ? "border-primary ring-2 ring-primary/30"
+                    : "border-border hover:border-warm/30"
+                }`}
               >
                 <div className="w-12 h-12 rounded-xl bg-secondary/50 flex items-center justify-center text-sm font-semibold text-warm-muted group-hover:text-warm transition-colors mb-4">
                   <ModeIcon name={o.icon} />
@@ -300,6 +327,20 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
               </button>
             ))}
           </div>
+          {props.continueLabel && (
+            <div className="mt-8 flex flex-col items-center gap-2">
+              <button
+                onClick={() => pickedId && choose(pickedId)}
+                disabled={!pickedId}
+                className="px-8 py-3.5 rounded-xl font-medium bg-primary text-primary-foreground hover:opacity-90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                {props.continueLabel}
+              </button>
+              {!pickedId && (
+                <p className="text-xs text-warm-muted">Pick one of the options above to continue.</p>
+              )}
+            </div>
+          )}
         </main>
       </div>
     );
@@ -389,11 +430,9 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
             )}
           </div>
 
-          {voice.error && (
-            <p className="mt-6 text-center text-xs text-destructive" role="alert">
-              {voice.error}
-            </p>
-          )}
+          <div className="mt-6">
+            {voice.error ? <MicHelp message={voice.error} /> : <MicCheck />}
+          </div>
           <p className="mt-6 text-center text-xs text-warm-muted">
             This is a spoken session. You answer out loud and get a reply when you pause. Headphones
             work best.
@@ -412,6 +451,16 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
   }
 
   // 3. Live room.
+  const planned = props.plannedQuestions?.(scenario) ?? 0;
+  const progressLabel = progress.end
+    ? "Interview finished"
+    : planned > 0 && progress.question
+      ? `Question ${Math.min(progress.question, planned)} of ${planned}`
+      : null;
+  const lastQuestion =
+    voice.assistantDraft ||
+    [...messages].reverse().find((m) => m.role === "assistant")?.content ||
+    "";
   const turnCount =
     messages.filter((m) => m.role === "assistant").length + (voice.assistantDraft ? 1 : 0);
   const bubble = (
@@ -497,7 +546,7 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
         </div>
         <div className="flex items-center gap-1 sm:gap-3 shrink-0 w-full sm:w-auto">
           <span className="text-xs font-mono tabular-nums text-warm-muted bg-secondary px-2.5 py-1 rounded-md border border-border">
-            Turn {turnCount} · {formatTime(duration)}
+            {progressLabel ?? `Turn ${turnCount}`} · {formatTime(duration)}
           </span>
           <button
             onClick={() => setShowTranscript((v) => !v)}
@@ -552,10 +601,33 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
                       : "You"}
                 </div>
               </div>
-              <p className="mt-8 text-sm text-warm-muted max-w-md">
-                No transcript on screen, like a real conversation. Everything is saved for your
-                report.
-              </p>
+              {progress.end ? (
+                <p className="mt-8 text-sm text-warm max-w-md" role="status">
+                  The {labels.other.toLowerCase()} has finished. Press "End and get report" when
+                  you're ready.
+                </p>
+              ) : (
+                <p className="mt-8 text-sm text-warm-muted max-w-md">
+                  No transcript on screen, like a real conversation. Everything is saved for your
+                  report.
+                </p>
+              )}
+              {lastQuestion && (
+                <div className="mt-4 max-w-xl">
+                  <button
+                    onClick={() => setShowQuestion((v) => !v)}
+                    aria-expanded={showQuestion}
+                    className="text-xs text-warm-muted hover:text-warm underline underline-offset-4 decoration-border transition"
+                  >
+                    {showQuestion ? "Hide the question" : "Missed it? Show the last question"}
+                  </button>
+                  {showQuestion && (
+                    <p className="mt-3 text-[15px] text-warm leading-relaxed bg-card border border-border rounded-xl p-4 text-left select-text">
+                      {lastQuestion}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
@@ -567,20 +639,37 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs text-warm-muted select-none" aria-live="polite">
-                    {voice.error || PHASE_LABEL[voice.phase]}
+                    {voice.error ||
+                      (voice.paused
+                        ? "Paused. Nothing is being recorded."
+                        : PHASE_LABEL[voice.phase])}
                   </p>
                   <p className="text-[10px] text-warm-muted/50 select-none">
                     {VOICE_LABEL[voice.voiceEngine]}
                   </p>
                 </div>
               </div>
-              <button
-                onClick={finishTurn}
-                disabled={voice.phase !== "listening" || (!voice.userDraft && !voice.userSpeaking)}
-                className="shrink-0 px-5 py-2.5 rounded-xl text-xs font-semibold bg-primary text-primary-foreground hover:opacity-90 transition-all disabled:opacity-40"
-              >
-                Done answering (Space)
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  onClick={() => voice.setPaused(!voice.paused)}
+                  disabled={!voice.paused && voice.phase !== "listening"}
+                  aria-pressed={voice.paused}
+                  className="px-4 py-2.5 rounded-xl text-xs font-medium bg-secondary text-warm hover:bg-accent transition-all disabled:opacity-40"
+                >
+                  {voice.paused ? "Resume" : "Pause"}
+                </button>
+                <button
+                  onClick={finishTurn}
+                  disabled={
+                    voice.paused ||
+                    voice.phase !== "listening" ||
+                    (!voice.userDraft && !voice.userSpeaking)
+                  }
+                  className="px-5 py-2.5 rounded-xl text-xs font-semibold bg-primary text-primary-foreground hover:opacity-90 transition-all disabled:opacity-40"
+                >
+                  Done answering (Space)
+                </button>
+              </div>
             </div>
           </div>
         </div>

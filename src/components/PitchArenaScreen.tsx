@@ -42,7 +42,7 @@ export function PitchArenaScreen({ apiKey, userId, onExit, onFinish }: Props) {
       mode="pitch"
       userId={userId}
       eyebrow="Persuasion"
-      title="Convince the room"
+      title="Pitch practice"
       intro={{
         heading: "Pitch to a skeptical audience",
         body: "Choose who you're pitching to. They will raise objections and you answer them out loud.",
@@ -61,7 +61,7 @@ export function PitchArenaScreen({ apiKey, userId, onExit, onFinish }: Props) {
       }
       fallbackOpening={() => "Thanks for coming in. Go ahead with your pitch."}
       sessionLabel={(s, option) =>
-        `[Convince the room - ${option?.name}]\nScenario: ${s.scenarioTitle}\nGoal: ${s.goal}`
+        `[Pitch practice - ${option?.name}]\nScenario: ${s.scenarioTitle}\nGoal: ${s.goal}`
       }
       startLabel="Start pitch"
       onExit={onExit}
