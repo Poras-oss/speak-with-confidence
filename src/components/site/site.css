@@ -1,0 +1,318 @@
+/* Content pages (guides, alternatives, tools). They sit inside .lp and reuse the
+   landing page's palette, nav, buttons and FAQ. This file adds reading layout. */
+.sp-wrap {
+  width: min(100% - 48px, 760px);
+  margin-inline: auto;
+}
+.sp-scheduled {
+  padding: 10px 24px;
+  background: var(--lp-ink);
+  color: var(--lp-cream);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.sp-head {
+  padding-block: clamp(40px, 6vw, 80px) clamp(32px, 4vw, 56px);
+  background: var(--lp-sky);
+}
+.sp-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+  font-size: 0.9rem;
+}
+.sp-crumbs a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sp-head h1 {
+  font-size: clamp(2.4rem, 6vw, 4.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+.sp-lead {
+  margin-top: 20px;
+}
+.sp-notice {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--lp-turned);
+  font-size: 0.95rem;
+}
+.sp-dates {
+  margin-top: 20px;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+.sp-prose {
+  padding-block: clamp(40px, 5vw, 72px) clamp(72px, 9vw, 130px);
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+.sp-prose > * + * {
+  margin-top: 1.15em;
+}
+.sp-prose h2 {
+  margin-top: 2.2em;
+  font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+.sp-prose h3 {
+  margin-top: 1.8em;
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+.sp-prose :is(p, li) a {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.sp-prose :is(ul, ol) {
+  padding-left: 1.3em;
+}
+.sp-prose ul {
+  list-style: disc;
+}
+.sp-prose ol {
+  list-style: decimal;
+}
+.sp-prose li + li {
+  margin-top: 0.5em;
+}
+
+.sp-cite {
+  font-size: 0.7em;
+  line-height: 0;
+}
+.sp-cite a {
+  padding: 0 1px;
+  text-decoration: none !important;
+  font-weight: 600;
+}
+.sp-sources {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.sp-sources li:target {
+  background: var(--lp-sun);
+}
+/* A sample answer, set apart from the advice around it. */
+.sp-answer {
+  padding: clamp(18px, 2.6vw, 28px);
+  border-left: 5px solid var(--lp-sun);
+  border-radius: 0 20px 20px 0;
+  background: var(--lp-paper);
+}
+/* Translated pages put the English line first and its translation below it. */
+.sp-answer,
+.sp-talk p {
+  white-space: pre-line;
+}
+.sp-answer b {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+/* Sample exchange between the interviewer and the candidate. */
+.sp-talk {
+  display: grid;
+  gap: 14px;
+  padding: clamp(20px, 3vw, 32px);
+  border-radius: 28px;
+  background: var(--lp-paper);
+}
+.sp-talk b {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+.sp-talk [data-who="y"] {
+  padding-left: clamp(16px, 4vw, 48px);
+}
+.sp-talk figcaption {
+  padding-top: 14px;
+  border-top: 1px solid rgb(18 35 59 / 0.14);
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+/* Side-by-side comparison. Scrolls sideways on a narrow screen. */
+.sp-table {
+  overflow-x: auto;
+  border-radius: 24px;
+  background: var(--lp-paper);
+}
+.sp-table table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.sp-table :is(th, td) {
+  padding: 14px 18px;
+  border-top: 1px solid rgb(18 35 59 / 0.12);
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+.sp-table thead :is(th, td) {
+  border-top: 0;
+  font-weight: 600;
+}
+.sp-table tbody th {
+  width: 26%;
+  font-weight: 600;
+}
+
+.sp-faq {
+  display: grid;
+  gap: 12px;
+}
+.sp-faq details {
+  background: var(--lp-paper);
+}
+
+.sp-close {
+  margin-top: 0;
+  padding-block: clamp(56px, 7vw, 100px);
+  text-align: center;
+}
+
+/* ---- Filler word counter ---- */
+.fw {
+  padding: clamp(20px, 3vw, 32px);
+  border-radius: 28px;
+  background: var(--lp-paper);
+}
+.fw textarea {
+  display: block;
+  width: 100%;
+  min-height: 190px;
+  padding: 16px 18px;
+  border: 2px solid rgb(18 35 59 / 0.2);
+  border-radius: 18px;
+  background: #fff;
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+.fw textarea:focus-visible {
+  border-color: var(--lp-ink);
+  outline: none;
+}
+.fw__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 14px;
+}
+.fw__ghost {
+  padding: 0.75em 1.25em;
+  border: 2px solid var(--lp-ink);
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.fw__ghost:disabled {
+  opacity: 0.4;
+}
+.fw__note {
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+.fw__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-top: 22px;
+}
+.fw__stats div {
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--lp-cream);
+}
+.fw__stats dt {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+.fw__stats dd {
+  font-family: "Gabarito", "Figtree", system-ui, sans-serif;
+  font-size: 2.2rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.fw__found {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 0 !important;
+  list-style: none !important;
+}
+.fw__found li {
+  margin: 0 !important;
+  padding: 0.3em 0.8em;
+  border-radius: 999px;
+  background: var(--lp-sun);
+  font-size: 0.95rem;
+}
+.fw__found li[data-maybe] {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--lp-sun);
+}
+.fw__marked {
+  margin-top: 10px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--lp-cream);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.fw__marked mark {
+  padding: 0.05em 0.25em;
+  border-radius: 6px;
+  background: var(--lp-sun);
+  color: inherit;
+}
+.fw__marked mark[data-maybe] {
+  background: transparent;
+  box-shadow: inset 0 -3px 0 var(--lp-sun);
+}
+.fw h3 {
+  margin-top: 22px;
+  font-size: 1.05rem;
+}
+
+/* Scripts with tall or dense glyphs need more room than the Latin display sizes give. */
+.sp:lang(hi) :is(h1, h2, h3, .lp-h3),
+.sp:lang(ja) :is(h1, h2, h3, .lp-h3),
+.sp:lang(ko) :is(h1, h2, h3, .lp-h3) {
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+.sp:lang(ja),
+.sp:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.sp:lang(ja) {
+  word-break: normal;
+}

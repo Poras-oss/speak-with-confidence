@@ -30,6 +30,8 @@ export interface Settings {
   sttEngine: STTEngine;
   whisperModel: WhisperModelId;
   extemporeInterests: string;
+  /** Code of the language practised in. See config/practiceLanguage. Absent means English. */
+  practiceLanguage?: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -40,6 +42,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sttEngine: "groq",
   whisperModel: "base",
   extemporeInterests: "",
+  practiceLanguage: "en",
 };
 
 export interface SessionRecord {

@@ -1,6 +1,7 @@
 // Word-by-word captions while the user is still talking, from the browser's own
 // speech recognition. This is only a preview for the screen: the transcript and
 // every measurement come from the recording, not from here.
+import { getPracticeLanguage } from "@/config/practiceLanguage";
 import { useEffect, useState } from "react";
 
 function recognitionClass(): any {
@@ -31,7 +32,7 @@ export function useLiveCaption(active: boolean, resetKey: string): string {
     const begin = () => {
       if (stopped || blocked) return;
       recognition = new Recognition();
-      recognition.lang = "en-US";
+      recognition.lang = getPracticeLanguage().speech;
       recognition.continuous = true;
       recognition.interimResults = true;
       recognition.onresult = (event: any) => {

@@ -1,0 +1,53 @@
+import type { UiStrings } from "../types";
+
+const ui: UiStrings = {
+  languageName: "English",
+  startShort: "Start free",
+  startLong: "Start practicing free",
+  home: "Home",
+  published: "Published",
+  updated: "updated",
+  sourcesHeading: "Sources",
+  sampleAnswer: "Sample answer",
+  interviewer: "Interviewer",
+  you: "You",
+  closeTitle: "Try one round out loud",
+  closeDefault:
+    "A short mock interview takes about ten minutes, and the report comes straight after.",
+  otherLanguages: "This page in other languages",
+  practiceNotice: "",
+  labels: {
+    home: "Home",
+    "ai-mock-interview-from-resume": "Mock interview from your resume",
+    "voice-mock-interview": "Voice mock interview",
+    "google-interview-warmup": "Google Interview Warmup alternative",
+    "filler-word-counter": "Filler word counter",
+    "tell-me-about-yourself": "Tell me about yourself",
+    "hr-interview-questions": "HR interview questions",
+    "filler-words": "Filler words",
+    "how-to-stop-saying-um": "How to stop saying um",
+    "mock-interview-questions": "Mock interview questions",
+    "what-is-a-mock-interview": "What is a mock interview",
+  },
+  counter: {
+    label: "Text to check for filler words",
+    placeholder: "Paste a transcript here, or press Speak and answer a question out loud.",
+    speak: "Speak",
+    stop: "Stop",
+    clear: "Clear",
+    listening: "Listening. Your words appear when you pause.",
+    idle: "Nothing you enter is uploaded by this page.",
+    noSpeech: "Your browser has no built-in speech recognition, so paste text instead.",
+    micBlocked: "Microphone access was blocked. Allow it in your browser and try again.",
+    micStopped: "The microphone stopped. Try again, or paste your text instead.",
+    words: "Words",
+    fillers: "Filler words",
+    per100: "Per 100 words",
+    perMinute: "Per minute",
+    maybe: "Worth a look",
+    found: "What was found",
+    marked: "Your text, marked",
+  },
+};
+
+export default ui;

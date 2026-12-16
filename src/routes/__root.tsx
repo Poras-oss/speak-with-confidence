@@ -1,8 +1,16 @@
-import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
+import {
+  Outlet,
+  Link,
+  createRootRoute,
+  HeadContent,
+  Scripts,
+  useParams,
+} from "@tanstack/react-router";
 import { ClerkProvider } from "@clerk/clerk-react";
 
 import appCss from "../styles.css?url";
 import { APP_NAME, APP_DESCRIPTION, SITE_URL } from "@/config/brand";
+import { HREFLANG, isLocale } from "@/content/pages";
 
 const CLERK_PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
 
@@ -53,10 +61,6 @@ export const Route = createRootRoute({
         href: "/favicon.svg",
       },
       {
-        rel: "canonical",
-        href: SITE_URL,
-      },
-      {
         rel: "stylesheet",
         href: appCss,
       },
@@ -70,8 +74,10 @@ export const Route = createRootRoute({
 function RootShell({ children }: { children: React.ReactNode }) {
   // Cobalt and pink by default. Add data-palette="citrus" to <html> for the green
   // and orange pair; both are defined in src/styles.css.
+  // Translated pages live under /<locale>/. Everything else is English.
+  const { locale } = useParams({ strict: false }) as { locale?: string };
   return (
-    <html lang="en">
+    <html lang={isLocale(locale) ? HREFLANG[locale] : "en"}>
       <head>
         <HeadContent />
         {/* Google Analytics */}

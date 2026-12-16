@@ -16,6 +16,7 @@ import { float32ToWavBlob } from "@/voice/wav";
 import { createSpeaker, type Speaker, type SpeakerEngine } from "@/voice/speaker";
 import { findVoicedSpans, summarizeDelivery, talkTime, type VoicedSpan } from "@/voice/delivery";
 import { recordUsage, reportLimitHit } from "@/utils/usage";
+import { getPracticeLanguage, practisingEnglish } from "@/config/practiceLanguage";
 
 /** Timing for one spoken turn, used for speaking metrics and replay. */
 export interface TurnMeta {
@@ -479,6 +480,7 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
         const out = await groqTranscribe({
           data: {
             audioBase64: float32ToWavBase64(audio),
+            language: getPracticeLanguage().code,
             apiKeyOverride: optionsRef.current.sttApiKey || undefined,
           },
         });
@@ -578,7 +580,9 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
       setAssistantDraft("");
 
       // Create the speaker first, while we are still inside the user's click.
+      // The voices only speak English, so in other languages the reply is shown as text.
       const speaker = createSpeaker({
+        silent: !practisingEnglish(),
         onSentenceStart: (text) => {
           if (phaseRef.current !== "thinking" && phaseRef.current !== "speaking") return;
           if (!spokenRef.current && lastSpeechEndRef.current) {

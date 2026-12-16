@@ -1,9 +1,9 @@
 import { useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { SignedIn, UserButton } from "@clerk/clerk-react";
-import { OutclassBanner } from "@/components/OutclassBanner";
 import { APP_NAME } from "@/config/brand";
 import { PILE_SIZE, WordPile, type WordPileHandle } from "./WordPile";
+import { SiteLinks } from "@/components/site/SitePage";
 import "./landing.css";
 
 const CLERK_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
@@ -463,7 +463,6 @@ function Final() {
 function Footer() {
   return (
     <footer className="lp-foot">
-      <OutclassBanner />
       <div className="lp-wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-4 text-[0.95rem]">
         <span className="lp-display text-lg">{APP_NAME}</span>
         <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Footer">
@@ -472,7 +471,7 @@ function Footer() {
               {l.label}
             </a>
           ))}
-          <Link to="/blog">Blog</Link>
+          <SiteLinks />
         </nav>
       </div>
     </footer>

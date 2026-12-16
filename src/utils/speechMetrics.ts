@@ -1,6 +1,7 @@
 // Speaking metrics computed in code from turn timing. Nothing here calls a model,
 // so these numbers are free to produce and are the same every time.
 import { countFillers } from "./fillerWords";
+import { getPracticeLanguage } from "@/config/practiceLanguage";
 import type { VoiceMessage } from "@/hooks/useVoiceSession";
 import { HESITATION_MS } from "@/voice/delivery";
 
@@ -67,7 +68,11 @@ export interface SessionMetrics {
 export const UNCLEAR_BELOW = 0.65;
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
-const wordCount = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
+// Japanese is written without spaces, so count roughly two characters to a word.
+const wordCount = (text: string) =>
+  getPracticeLanguage().code === "ja"
+    ? Math.round(text.replace(/[\s、。]/g, "").length / 2)
+    : text.trim().split(/\s+/).filter(Boolean).length;
 
 export function toTurnRecords(messages: VoiceMessage[]): TurnRecord[] {
   return messages

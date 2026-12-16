@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { enforceUsageLimit, type UsageCount } from "./limits";
+import { CLAUDE_MODEL, claudeComplete, describeClaudeError } from "./anthropic";
 
 const BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models";
 const MODEL = "gemini-3.5-flash-lite";
@@ -17,6 +18,8 @@ interface ChatInput {
   tier?: "fast" | "report";
   /** A Gemini response schema. When given, the reply is JSON in that shape. */
   schema?: Record<string, unknown>;
+  /** Questions, scenarios and reports ask for Claude; it is used when the server has a key. */
+  provider?: "claude";
 }
 
 interface ChatStreamInput {
@@ -162,6 +165,7 @@ export const geminiChat = createServerFn({ method: "POST" })
       apiKeyOverride: typeof input.apiKeyOverride === "string" ? input.apiKeyOverride : undefined,
       tier: input.tier === "report" ? ("report" as const) : ("fast" as const),
       schema: input.schema && typeof input.schema === "object" ? input.schema : undefined,
+      provider: input.provider === "claude" ? ("claude" as const) : undefined,
     };
   })
   .handler(async ({ data }) => {
@@ -176,6 +180,23 @@ export const geminiChat = createServerFn({ method: "POST" })
         return { ok: false as const, error: limitCheck.error || "Limit exceeded", content: "", usage };
       }
       apiKey = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
+    }
+
+    // A user's own key is a Gemini key, so only server-keyed requests can go to Claude.
+    const claudeKey = data.provider === "claude" && !data.apiKeyOverride ? process.env.ANTHROPIC_API_KEY : "";
+    if (claudeKey) {
+      try {
+        const content = await claudeComplete(claudeKey, {
+          messages: data.messages ?? [{ role: "user", content: data.prompt ?? "" }],
+          maxTokens: data.max_tokens,
+          schema: data.schema,
+          effort: data.tier === "report" ? "medium" : "low",
+        });
+        return { ok: true as const, content, error: null, usage };
+      } catch (e) {
+        // Claude is unavailable: Gemini still answers, so the user is not left without a report.
+        console.warn(`[Claude Server] ${CLAUDE_MODEL} failed (${describeClaudeError(e)}), using Gemini`);
+      }
     }
 
     if (!apiKey) {

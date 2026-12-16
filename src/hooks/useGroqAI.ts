@@ -1,3 +1,4 @@
+import { languageInstruction } from "@/config/practiceLanguage";
 import { geminiChat, geminiChatStream } from "@/server/gemini.functions";
 import type { SessionMetrics, TurnRecord } from "@/utils/speechMetrics";
 import { recordUsage, recordUsageFromHeaders, reportLimitHit } from "@/utils/usage";
@@ -54,6 +55,17 @@ export interface FeedbackPayload {
   turns?: TurnRecord[];
 }
 
+/** Adds the practice-language instruction to a conversation. A no-op in English. */
+function inPracticeLanguage<T extends { role: string; content: string }[] | undefined>(
+  messages: T,
+): T {
+  const note = languageInstruction();
+  if (!note || !messages) return messages;
+  const first = messages.findIndex((m) => m.role === "system");
+  if (first === -1) return [{ role: "system", content: note.trim() }, ...messages] as T;
+  return messages.map((m, i) => (i === first ? { ...m, content: m.content + note } : m)) as T;
+}
+
 async function chat(
   apiKey: string,
   prompt: string | undefined,
@@ -64,17 +76,20 @@ async function chat(
     reasoning_effort?: "low" | "medium" | "high";
     tier?: "fast" | "report";
     schema?: Record<string, unknown>;
+    /** Ask for Claude. The server uses it when it has an Anthropic key, else Gemini. */
+    claude?: boolean;
   },
 ) {
   const result = await geminiChat({
     data: {
-      prompt,
-      messages,
+      prompt: prompt === undefined ? undefined : prompt + languageInstruction(),
+      messages: inPracticeLanguage(messages),
       temperature: opts?.temperature ?? 0.7,
       max_tokens: opts?.max_tokens ?? 1024,
       apiKeyOverride: apiKey || undefined,
       tier: opts?.tier,
       schema: opts?.schema,
+      provider: opts?.claude ? "claude" : undefined,
     },
   });
   recordUsage("chat", result.usage);
@@ -93,13 +108,13 @@ async function chat(
 
 export async function generateText(apiKey: string, prompt: string) {
   // gpt-oss-120b counts reasoning toward max_tokens; 200 was often all reasoning and no question.
-  const out = await chat(apiKey, prompt, undefined, { temperature: 0.85, max_tokens: 1024, reasoning_effort: "low" });
+  const out = await chat(apiKey, prompt, undefined, { temperature: 0.85, max_tokens: 1024, reasoning_effort: "low", claude: true });
   return out.replace(/^["']|["']$/g, "").trim();
 }
 
 /** Generates text and parses the JSON object in it. Throws if none is found. */
 export async function generateJson<T>(apiKey: string, prompt: string): Promise<T> {
-  const out = await chat(apiKey, prompt, undefined, { temperature: 0.8, max_tokens: 1536 });
+  const out = await chat(apiKey, prompt, undefined, { temperature: 0.8, max_tokens: 1536, claude: true });
   return extractJson(out) as T;
 }
 
@@ -115,7 +130,7 @@ export async function* streamChatResponse(
   signal?: AbortSignal,
 ): AsyncGenerator<string> {
   const res = await geminiChatStream({
-    data: { messages, temperature: 0.7, max_tokens: 400, apiKeyOverride: apiKey || undefined },
+    data: { messages: inPracticeLanguage(messages), temperature: 0.7, max_tokens: 400, apiKeyOverride: apiKey || undefined },
     signal,
   });
   recordUsageFromHeaders("chat", res.headers);
@@ -143,7 +158,7 @@ export async function* streamChatResponse(
 
 export async function generateFeedback(apiKey: string, prompt: string): Promise<FeedbackPayload> {
   try {
-    const out = await chat(apiKey, prompt, undefined, { temperature: 0.4, max_tokens: 2048, reasoning_effort: "low" });
+    const out = await chat(apiKey, prompt, undefined, { temperature: 0.4, max_tokens: 2048, reasoning_effort: "low", claude: true });
     const json = extractJson(out);
     return normalizeFeedback(json);
   } catch (e) {
@@ -165,6 +180,7 @@ export async function generateReport(apiKey: string, prompt: string): Promise<Fe
     max_tokens: 12000,
     tier: "report",
     schema: REPORT_SCHEMA,
+    claude: true,
   });
   return normalizeFeedback(extractJson(out));
 }

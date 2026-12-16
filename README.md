@@ -37,7 +37,9 @@ The interview runs as a hands-free conversation:
 - `TanStack Start`
 - `Tailwind CSS`
 - `Clerk` for authentication
-- `NVIDIA NIM` for question generation and feedback
+- `Claude Haiku` (Anthropic) for questions, scenarios and reports
+- `Gemini` for the live interviewer, and as the fallback when no Anthropic key is set
+- `Groq Whisper` for speech-to-text
 
 ## Local Development
 
@@ -58,7 +60,7 @@ VITE_CLERK_PUBLISHABLE_KEY=pk_test_REPLACE_ME
 
 Authentication is optional in the current landing flow. If Clerk is not configured, the primary CTA still routes users into the app.
 
-For AI features, the app expects access to NVIDIA NIM. If a server-side key is not available, the app asks the user to paste their own NVIDIA API key and keeps it on the device.
+For AI features, set `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` and `GROQ_API_KEY` on the server. Without `ANTHROPIC_API_KEY`, questions and reports fall back to Gemini. Users can also paste their own Gemini key in Settings; it stays on their device.
 
 ## Status
 

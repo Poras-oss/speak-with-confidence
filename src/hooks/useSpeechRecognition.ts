@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { getPracticeLanguage } from "@/config/practiceLanguage";
 
 type SR = any;
 
@@ -125,7 +126,7 @@ export function useSpeechRecognition(): UseSpeechRecognitionResult {
     const rec: SR = new SRClass();
     rec.continuous = true;
     rec.interimResults = true;
-    rec.lang = "en-US";
+    rec.lang = getPracticeLanguage().speech;
 
     rec.onresult = (event: any) => {
       let finalChunk = "";

@@ -10,188 +10,225 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AiMockInterviewFromResumeRouteImport } from './routes/ai-mock-interview-from-resume'
 import { Route as AppRouteImport } from './routes/app'
-import { Route as BlogIndexRouteImport } from './routes/blog/index'
-import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
-import { Route as BlogAiInterviewPracticeGuideRouteImport } from './routes/blog/ai-interview-practice-guide'
-import { Route as BlogBestAiMockInterviewStrategiesRouteImport } from './routes/blog/best-ai-mock-interview-strategies'
-import { Route as BlogExposureTherapyPublicSpeakingRouteImport } from './routes/blog/exposure-therapy-public-speaking'
-import { Route as BlogImposterSyndromeTechnicalInterviewsRouteImport } from './routes/blog/imposter-syndrome-technical-interviews'
-import { Route as BlogIntrovertsPublicSpeakingAdvantageRouteImport } from './routes/blog/introverts-public-speaking-advantage'
-import { Route as BlogOvercomingGlossophobiaCbtRouteImport } from './routes/blog/overcoming-glossophobia-cbt'
-import { Route as BlogPhysiologyStageFrightVagusNerveRouteImport } from './routes/blog/physiology-stage-fright-vagus-nerve'
-import { Route as BlogStopSayingUmFillerWordsRouteImport } from './routes/blog/stop-saying-um-filler-words'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as VoiceMockInterviewRouteImport } from './routes/voice-mock-interview'
+import { Route as LocaleIndexRouteImport } from './routes/$locale/index'
+import { Route as LocaleSplatRouteImport } from './routes/$locale/$'
+import { Route as AlternativesGoogleInterviewWarmupRouteImport } from './routes/alternatives/google-interview-warmup'
+import { Route as GuidesFillerWordsRouteImport } from './routes/guides/filler-words'
+import { Route as GuidesHowToStopSayingUmRouteImport } from './routes/guides/how-to-stop-saying-um'
+import { Route as GuidesHrInterviewQuestionsRouteImport } from './routes/guides/hr-interview-questions'
+import { Route as GuidesMockInterviewQuestionsRouteImport } from './routes/guides/mock-interview-questions'
+import { Route as GuidesTellMeAboutYourselfRouteImport } from './routes/guides/tell-me-about-yourself'
+import { Route as GuidesWhatIsAMockInterviewRouteImport } from './routes/guides/what-is-a-mock-interview'
+import { Route as ToolsFillerWordCounterRouteImport } from './routes/tools/filler-word-counter'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AiMockInterviewFromResumeRoute =
+  AiMockInterviewFromResumeRouteImport.update({
+    id: '/ai-mock-interview-from-resume',
+    path: '/ai-mock-interview-from-resume',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AppRoute = AppRouteImport.update({
   id: '/app',
   path: '/app',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BlogIndexRoute = BlogIndexRouteImport.update({
-  id: '/blog/',
-  path: '/blog/',
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BlogSlugRoute = BlogSlugRouteImport.update({
-  id: '/blog/$slug',
-  path: '/blog/$slug',
+const VoiceMockInterviewRoute = VoiceMockInterviewRouteImport.update({
+  id: '/voice-mock-interview',
+  path: '/voice-mock-interview',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BlogAiInterviewPracticeGuideRoute =
-  BlogAiInterviewPracticeGuideRouteImport.update({
-    id: '/blog/ai-interview-practice-guide',
-    path: '/blog/ai-interview-practice-guide',
+const LocaleIndexRoute = LocaleIndexRouteImport.update({
+  id: '/$locale/',
+  path: '/$locale/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LocaleSplatRoute = LocaleSplatRouteImport.update({
+  id: '/$locale/$',
+  path: '/$locale/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AlternativesGoogleInterviewWarmupRoute =
+  AlternativesGoogleInterviewWarmupRouteImport.update({
+    id: '/alternatives/google-interview-warmup',
+    path: '/alternatives/google-interview-warmup',
     getParentRoute: () => rootRouteImport,
   } as any)
-const BlogBestAiMockInterviewStrategiesRoute =
-  BlogBestAiMockInterviewStrategiesRouteImport.update({
-    id: '/blog/best-ai-mock-interview-strategies',
-    path: '/blog/best-ai-mock-interview-strategies',
+const GuidesFillerWordsRoute = GuidesFillerWordsRouteImport.update({
+  id: '/guides/filler-words',
+  path: '/guides/filler-words',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesHowToStopSayingUmRoute = GuidesHowToStopSayingUmRouteImport.update({
+  id: '/guides/how-to-stop-saying-um',
+  path: '/guides/how-to-stop-saying-um',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesHrInterviewQuestionsRoute =
+  GuidesHrInterviewQuestionsRouteImport.update({
+    id: '/guides/hr-interview-questions',
+    path: '/guides/hr-interview-questions',
     getParentRoute: () => rootRouteImport,
   } as any)
-const BlogExposureTherapyPublicSpeakingRoute =
-  BlogExposureTherapyPublicSpeakingRouteImport.update({
-    id: '/blog/exposure-therapy-public-speaking',
-    path: '/blog/exposure-therapy-public-speaking',
+const GuidesMockInterviewQuestionsRoute =
+  GuidesMockInterviewQuestionsRouteImport.update({
+    id: '/guides/mock-interview-questions',
+    path: '/guides/mock-interview-questions',
     getParentRoute: () => rootRouteImport,
   } as any)
-const BlogImposterSyndromeTechnicalInterviewsRoute =
-  BlogImposterSyndromeTechnicalInterviewsRouteImport.update({
-    id: '/blog/imposter-syndrome-technical-interviews',
-    path: '/blog/imposter-syndrome-technical-interviews',
+const GuidesTellMeAboutYourselfRoute =
+  GuidesTellMeAboutYourselfRouteImport.update({
+    id: '/guides/tell-me-about-yourself',
+    path: '/guides/tell-me-about-yourself',
     getParentRoute: () => rootRouteImport,
   } as any)
-const BlogIntrovertsPublicSpeakingAdvantageRoute =
-  BlogIntrovertsPublicSpeakingAdvantageRouteImport.update({
-    id: '/blog/introverts-public-speaking-advantage',
-    path: '/blog/introverts-public-speaking-advantage',
+const GuidesWhatIsAMockInterviewRoute =
+  GuidesWhatIsAMockInterviewRouteImport.update({
+    id: '/guides/what-is-a-mock-interview',
+    path: '/guides/what-is-a-mock-interview',
     getParentRoute: () => rootRouteImport,
   } as any)
-const BlogOvercomingGlossophobiaCbtRoute =
-  BlogOvercomingGlossophobiaCbtRouteImport.update({
-    id: '/blog/overcoming-glossophobia-cbt',
-    path: '/blog/overcoming-glossophobia-cbt',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const BlogPhysiologyStageFrightVagusNerveRoute =
-  BlogPhysiologyStageFrightVagusNerveRouteImport.update({
-    id: '/blog/physiology-stage-fright-vagus-nerve',
-    path: '/blog/physiology-stage-fright-vagus-nerve',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const BlogStopSayingUmFillerWordsRoute =
-  BlogStopSayingUmFillerWordsRouteImport.update({
-    id: '/blog/stop-saying-um-filler-words',
-    path: '/blog/stop-saying-um-filler-words',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+const ToolsFillerWordCounterRoute = ToolsFillerWordCounterRouteImport.update({
+  id: '/tools/filler-word-counter',
+  path: '/tools/filler-word-counter',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/ai-mock-interview-from-resume': typeof AiMockInterviewFromResumeRoute
   '/app': typeof AppRoute
-  '/blog/$slug': typeof BlogSlugRoute
-  '/blog/ai-interview-practice-guide': typeof BlogAiInterviewPracticeGuideRoute
-  '/blog/best-ai-mock-interview-strategies': typeof BlogBestAiMockInterviewStrategiesRoute
-  '/blog/exposure-therapy-public-speaking': typeof BlogExposureTherapyPublicSpeakingRoute
-  '/blog/imposter-syndrome-technical-interviews': typeof BlogImposterSyndromeTechnicalInterviewsRoute
-  '/blog/introverts-public-speaking-advantage': typeof BlogIntrovertsPublicSpeakingAdvantageRoute
-  '/blog/overcoming-glossophobia-cbt': typeof BlogOvercomingGlossophobiaCbtRoute
-  '/blog/physiology-stage-fright-vagus-nerve': typeof BlogPhysiologyStageFrightVagusNerveRoute
-  '/blog/stop-saying-um-filler-words': typeof BlogStopSayingUmFillerWordsRoute
-  '/blog/': typeof BlogIndexRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/voice-mock-interview': typeof VoiceMockInterviewRoute
+  '/$locale/$': typeof LocaleSplatRoute
+  '/alternatives/google-interview-warmup': typeof AlternativesGoogleInterviewWarmupRoute
+  '/guides/filler-words': typeof GuidesFillerWordsRoute
+  '/guides/how-to-stop-saying-um': typeof GuidesHowToStopSayingUmRoute
+  '/guides/hr-interview-questions': typeof GuidesHrInterviewQuestionsRoute
+  '/guides/mock-interview-questions': typeof GuidesMockInterviewQuestionsRoute
+  '/guides/tell-me-about-yourself': typeof GuidesTellMeAboutYourselfRoute
+  '/guides/what-is-a-mock-interview': typeof GuidesWhatIsAMockInterviewRoute
+  '/tools/filler-word-counter': typeof ToolsFillerWordCounterRoute
+  '/$locale/': typeof LocaleIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ai-mock-interview-from-resume': typeof AiMockInterviewFromResumeRoute
   '/app': typeof AppRoute
-  '/blog/$slug': typeof BlogSlugRoute
-  '/blog/ai-interview-practice-guide': typeof BlogAiInterviewPracticeGuideRoute
-  '/blog/best-ai-mock-interview-strategies': typeof BlogBestAiMockInterviewStrategiesRoute
-  '/blog/exposure-therapy-public-speaking': typeof BlogExposureTherapyPublicSpeakingRoute
-  '/blog/imposter-syndrome-technical-interviews': typeof BlogImposterSyndromeTechnicalInterviewsRoute
-  '/blog/introverts-public-speaking-advantage': typeof BlogIntrovertsPublicSpeakingAdvantageRoute
-  '/blog/overcoming-glossophobia-cbt': typeof BlogOvercomingGlossophobiaCbtRoute
-  '/blog/physiology-stage-fright-vagus-nerve': typeof BlogPhysiologyStageFrightVagusNerveRoute
-  '/blog/stop-saying-um-filler-words': typeof BlogStopSayingUmFillerWordsRoute
-  '/blog': typeof BlogIndexRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/voice-mock-interview': typeof VoiceMockInterviewRoute
+  '/$locale/$': typeof LocaleSplatRoute
+  '/alternatives/google-interview-warmup': typeof AlternativesGoogleInterviewWarmupRoute
+  '/guides/filler-words': typeof GuidesFillerWordsRoute
+  '/guides/how-to-stop-saying-um': typeof GuidesHowToStopSayingUmRoute
+  '/guides/hr-interview-questions': typeof GuidesHrInterviewQuestionsRoute
+  '/guides/mock-interview-questions': typeof GuidesMockInterviewQuestionsRoute
+  '/guides/tell-me-about-yourself': typeof GuidesTellMeAboutYourselfRoute
+  '/guides/what-is-a-mock-interview': typeof GuidesWhatIsAMockInterviewRoute
+  '/tools/filler-word-counter': typeof ToolsFillerWordCounterRoute
+  '/$locale': typeof LocaleIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/ai-mock-interview-from-resume': typeof AiMockInterviewFromResumeRoute
   '/app': typeof AppRoute
-  '/blog/$slug': typeof BlogSlugRoute
-  '/blog/ai-interview-practice-guide': typeof BlogAiInterviewPracticeGuideRoute
-  '/blog/best-ai-mock-interview-strategies': typeof BlogBestAiMockInterviewStrategiesRoute
-  '/blog/exposure-therapy-public-speaking': typeof BlogExposureTherapyPublicSpeakingRoute
-  '/blog/imposter-syndrome-technical-interviews': typeof BlogImposterSyndromeTechnicalInterviewsRoute
-  '/blog/introverts-public-speaking-advantage': typeof BlogIntrovertsPublicSpeakingAdvantageRoute
-  '/blog/overcoming-glossophobia-cbt': typeof BlogOvercomingGlossophobiaCbtRoute
-  '/blog/physiology-stage-fright-vagus-nerve': typeof BlogPhysiologyStageFrightVagusNerveRoute
-  '/blog/stop-saying-um-filler-words': typeof BlogStopSayingUmFillerWordsRoute
-  '/blog/': typeof BlogIndexRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/voice-mock-interview': typeof VoiceMockInterviewRoute
+  '/$locale/$': typeof LocaleSplatRoute
+  '/alternatives/google-interview-warmup': typeof AlternativesGoogleInterviewWarmupRoute
+  '/guides/filler-words': typeof GuidesFillerWordsRoute
+  '/guides/how-to-stop-saying-um': typeof GuidesHowToStopSayingUmRoute
+  '/guides/hr-interview-questions': typeof GuidesHrInterviewQuestionsRoute
+  '/guides/mock-interview-questions': typeof GuidesMockInterviewQuestionsRoute
+  '/guides/tell-me-about-yourself': typeof GuidesTellMeAboutYourselfRoute
+  '/guides/what-is-a-mock-interview': typeof GuidesWhatIsAMockInterviewRoute
+  '/tools/filler-word-counter': typeof ToolsFillerWordCounterRoute
+  '/$locale/': typeof LocaleIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/ai-mock-interview-from-resume'
     | '/app'
-    | '/blog/$slug'
-    | '/blog/ai-interview-practice-guide'
-    | '/blog/best-ai-mock-interview-strategies'
-    | '/blog/exposure-therapy-public-speaking'
-    | '/blog/imposter-syndrome-technical-interviews'
-    | '/blog/introverts-public-speaking-advantage'
-    | '/blog/overcoming-glossophobia-cbt'
-    | '/blog/physiology-stage-fright-vagus-nerve'
-    | '/blog/stop-saying-um-filler-words'
-    | '/blog/'
+    | '/sitemap.xml'
+    | '/voice-mock-interview'
+    | '/$locale/$'
+    | '/alternatives/google-interview-warmup'
+    | '/guides/filler-words'
+    | '/guides/how-to-stop-saying-um'
+    | '/guides/hr-interview-questions'
+    | '/guides/mock-interview-questions'
+    | '/guides/tell-me-about-yourself'
+    | '/guides/what-is-a-mock-interview'
+    | '/tools/filler-word-counter'
+    | '/$locale/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/ai-mock-interview-from-resume'
     | '/app'
-    | '/blog/$slug'
-    | '/blog/ai-interview-practice-guide'
-    | '/blog/best-ai-mock-interview-strategies'
-    | '/blog/exposure-therapy-public-speaking'
-    | '/blog/imposter-syndrome-technical-interviews'
-    | '/blog/introverts-public-speaking-advantage'
-    | '/blog/overcoming-glossophobia-cbt'
-    | '/blog/physiology-stage-fright-vagus-nerve'
-    | '/blog/stop-saying-um-filler-words'
-    | '/blog'
+    | '/sitemap.xml'
+    | '/voice-mock-interview'
+    | '/$locale/$'
+    | '/alternatives/google-interview-warmup'
+    | '/guides/filler-words'
+    | '/guides/how-to-stop-saying-um'
+    | '/guides/hr-interview-questions'
+    | '/guides/mock-interview-questions'
+    | '/guides/tell-me-about-yourself'
+    | '/guides/what-is-a-mock-interview'
+    | '/tools/filler-word-counter'
+    | '/$locale'
   id:
     | '__root__'
     | '/'
+    | '/ai-mock-interview-from-resume'
     | '/app'
-    | '/blog/$slug'
-    | '/blog/ai-interview-practice-guide'
-    | '/blog/best-ai-mock-interview-strategies'
-    | '/blog/exposure-therapy-public-speaking'
-    | '/blog/imposter-syndrome-technical-interviews'
-    | '/blog/introverts-public-speaking-advantage'
-    | '/blog/overcoming-glossophobia-cbt'
-    | '/blog/physiology-stage-fright-vagus-nerve'
-    | '/blog/stop-saying-um-filler-words'
-    | '/blog/'
+    | '/sitemap.xml'
+    | '/voice-mock-interview'
+    | '/$locale/$'
+    | '/alternatives/google-interview-warmup'
+    | '/guides/filler-words'
+    | '/guides/how-to-stop-saying-um'
+    | '/guides/hr-interview-questions'
+    | '/guides/mock-interview-questions'
+    | '/guides/tell-me-about-yourself'
+    | '/guides/what-is-a-mock-interview'
+    | '/tools/filler-word-counter'
+    | '/$locale/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AiMockInterviewFromResumeRoute: typeof AiMockInterviewFromResumeRoute
   AppRoute: typeof AppRoute
-  BlogSlugRoute: typeof BlogSlugRoute
-  BlogAiInterviewPracticeGuideRoute: typeof BlogAiInterviewPracticeGuideRoute
-  BlogBestAiMockInterviewStrategiesRoute: typeof BlogBestAiMockInterviewStrategiesRoute
-  BlogExposureTherapyPublicSpeakingRoute: typeof BlogExposureTherapyPublicSpeakingRoute
-  BlogImposterSyndromeTechnicalInterviewsRoute: typeof BlogImposterSyndromeTechnicalInterviewsRoute
-  BlogIntrovertsPublicSpeakingAdvantageRoute: typeof BlogIntrovertsPublicSpeakingAdvantageRoute
-  BlogOvercomingGlossophobiaCbtRoute: typeof BlogOvercomingGlossophobiaCbtRoute
-  BlogPhysiologyStageFrightVagusNerveRoute: typeof BlogPhysiologyStageFrightVagusNerveRoute
-  BlogStopSayingUmFillerWordsRoute: typeof BlogStopSayingUmFillerWordsRoute
-  BlogIndexRoute: typeof BlogIndexRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  VoiceMockInterviewRoute: typeof VoiceMockInterviewRoute
+  LocaleSplatRoute: typeof LocaleSplatRoute
+  AlternativesGoogleInterviewWarmupRoute: typeof AlternativesGoogleInterviewWarmupRoute
+  GuidesFillerWordsRoute: typeof GuidesFillerWordsRoute
+  GuidesHowToStopSayingUmRoute: typeof GuidesHowToStopSayingUmRoute
+  GuidesHrInterviewQuestionsRoute: typeof GuidesHrInterviewQuestionsRoute
+  GuidesMockInterviewQuestionsRoute: typeof GuidesMockInterviewQuestionsRoute
+  GuidesTellMeAboutYourselfRoute: typeof GuidesTellMeAboutYourselfRoute
+  GuidesWhatIsAMockInterviewRoute: typeof GuidesWhatIsAMockInterviewRoute
+  ToolsFillerWordCounterRoute: typeof ToolsFillerWordCounterRoute
+  LocaleIndexRoute: typeof LocaleIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -203,6 +240,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ai-mock-interview-from-resume': {
+      id: '/ai-mock-interview-from-resume'
+      path: '/ai-mock-interview-from-resume'
+      fullPath: '/ai-mock-interview-from-resume'
+      preLoaderRoute: typeof AiMockInterviewFromResumeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/app': {
       id: '/app'
       path: '/app'
@@ -210,74 +254,88 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/blog/': {
-      id: '/blog/'
-      path: '/blog'
-      fullPath: '/blog/'
-      preLoaderRoute: typeof BlogIndexRouteImport
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/blog/$slug': {
-      id: '/blog/$slug'
-      path: '/blog/$slug'
-      fullPath: '/blog/$slug'
-      preLoaderRoute: typeof BlogSlugRouteImport
+    '/voice-mock-interview': {
+      id: '/voice-mock-interview'
+      path: '/voice-mock-interview'
+      fullPath: '/voice-mock-interview'
+      preLoaderRoute: typeof VoiceMockInterviewRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/blog/ai-interview-practice-guide': {
-      id: '/blog/ai-interview-practice-guide'
-      path: '/blog/ai-interview-practice-guide'
-      fullPath: '/blog/ai-interview-practice-guide'
-      preLoaderRoute: typeof BlogAiInterviewPracticeGuideRouteImport
+    '/$locale/': {
+      id: '/$locale/'
+      path: '/$locale'
+      fullPath: '/$locale/'
+      preLoaderRoute: typeof LocaleIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/blog/best-ai-mock-interview-strategies': {
-      id: '/blog/best-ai-mock-interview-strategies'
-      path: '/blog/best-ai-mock-interview-strategies'
-      fullPath: '/blog/best-ai-mock-interview-strategies'
-      preLoaderRoute: typeof BlogBestAiMockInterviewStrategiesRouteImport
+    '/$locale/$': {
+      id: '/$locale/$'
+      path: '/$locale/$'
+      fullPath: '/$locale/$'
+      preLoaderRoute: typeof LocaleSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/blog/exposure-therapy-public-speaking': {
-      id: '/blog/exposure-therapy-public-speaking'
-      path: '/blog/exposure-therapy-public-speaking'
-      fullPath: '/blog/exposure-therapy-public-speaking'
-      preLoaderRoute: typeof BlogExposureTherapyPublicSpeakingRouteImport
+    '/alternatives/google-interview-warmup': {
+      id: '/alternatives/google-interview-warmup'
+      path: '/alternatives/google-interview-warmup'
+      fullPath: '/alternatives/google-interview-warmup'
+      preLoaderRoute: typeof AlternativesGoogleInterviewWarmupRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/blog/imposter-syndrome-technical-interviews': {
-      id: '/blog/imposter-syndrome-technical-interviews'
-      path: '/blog/imposter-syndrome-technical-interviews'
-      fullPath: '/blog/imposter-syndrome-technical-interviews'
-      preLoaderRoute: typeof BlogImposterSyndromeTechnicalInterviewsRouteImport
+    '/guides/filler-words': {
+      id: '/guides/filler-words'
+      path: '/guides/filler-words'
+      fullPath: '/guides/filler-words'
+      preLoaderRoute: typeof GuidesFillerWordsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/blog/introverts-public-speaking-advantage': {
-      id: '/blog/introverts-public-speaking-advantage'
-      path: '/blog/introverts-public-speaking-advantage'
-      fullPath: '/blog/introverts-public-speaking-advantage'
-      preLoaderRoute: typeof BlogIntrovertsPublicSpeakingAdvantageRouteImport
+    '/guides/how-to-stop-saying-um': {
+      id: '/guides/how-to-stop-saying-um'
+      path: '/guides/how-to-stop-saying-um'
+      fullPath: '/guides/how-to-stop-saying-um'
+      preLoaderRoute: typeof GuidesHowToStopSayingUmRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/blog/overcoming-glossophobia-cbt': {
-      id: '/blog/overcoming-glossophobia-cbt'
-      path: '/blog/overcoming-glossophobia-cbt'
-      fullPath: '/blog/overcoming-glossophobia-cbt'
-      preLoaderRoute: typeof BlogOvercomingGlossophobiaCbtRouteImport
+    '/guides/hr-interview-questions': {
+      id: '/guides/hr-interview-questions'
+      path: '/guides/hr-interview-questions'
+      fullPath: '/guides/hr-interview-questions'
+      preLoaderRoute: typeof GuidesHrInterviewQuestionsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/blog/physiology-stage-fright-vagus-nerve': {
-      id: '/blog/physiology-stage-fright-vagus-nerve'
-      path: '/blog/physiology-stage-fright-vagus-nerve'
-      fullPath: '/blog/physiology-stage-fright-vagus-nerve'
-      preLoaderRoute: typeof BlogPhysiologyStageFrightVagusNerveRouteImport
+    '/guides/mock-interview-questions': {
+      id: '/guides/mock-interview-questions'
+      path: '/guides/mock-interview-questions'
+      fullPath: '/guides/mock-interview-questions'
+      preLoaderRoute: typeof GuidesMockInterviewQuestionsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/blog/stop-saying-um-filler-words': {
-      id: '/blog/stop-saying-um-filler-words'
-      path: '/blog/stop-saying-um-filler-words'
-      fullPath: '/blog/stop-saying-um-filler-words'
-      preLoaderRoute: typeof BlogStopSayingUmFillerWordsRouteImport
+    '/guides/tell-me-about-yourself': {
+      id: '/guides/tell-me-about-yourself'
+      path: '/guides/tell-me-about-yourself'
+      fullPath: '/guides/tell-me-about-yourself'
+      preLoaderRoute: typeof GuidesTellMeAboutYourselfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/what-is-a-mock-interview': {
+      id: '/guides/what-is-a-mock-interview'
+      path: '/guides/what-is-a-mock-interview'
+      fullPath: '/guides/what-is-a-mock-interview'
+      preLoaderRoute: typeof GuidesWhatIsAMockInterviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/filler-word-counter': {
+      id: '/tools/filler-word-counter'
+      path: '/tools/filler-word-counter'
+      fullPath: '/tools/filler-word-counter'
+      preLoaderRoute: typeof ToolsFillerWordCounterRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -285,22 +343,21 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AiMockInterviewFromResumeRoute: AiMockInterviewFromResumeRoute,
   AppRoute: AppRoute,
-  BlogSlugRoute: BlogSlugRoute,
-  BlogAiInterviewPracticeGuideRoute: BlogAiInterviewPracticeGuideRoute,
-  BlogBestAiMockInterviewStrategiesRoute:
-    BlogBestAiMockInterviewStrategiesRoute,
-  BlogExposureTherapyPublicSpeakingRoute:
-    BlogExposureTherapyPublicSpeakingRoute,
-  BlogImposterSyndromeTechnicalInterviewsRoute:
-    BlogImposterSyndromeTechnicalInterviewsRoute,
-  BlogIntrovertsPublicSpeakingAdvantageRoute:
-    BlogIntrovertsPublicSpeakingAdvantageRoute,
-  BlogOvercomingGlossophobiaCbtRoute: BlogOvercomingGlossophobiaCbtRoute,
-  BlogPhysiologyStageFrightVagusNerveRoute:
-    BlogPhysiologyStageFrightVagusNerveRoute,
-  BlogStopSayingUmFillerWordsRoute: BlogStopSayingUmFillerWordsRoute,
-  BlogIndexRoute: BlogIndexRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  VoiceMockInterviewRoute: VoiceMockInterviewRoute,
+  LocaleSplatRoute: LocaleSplatRoute,
+  AlternativesGoogleInterviewWarmupRoute:
+    AlternativesGoogleInterviewWarmupRoute,
+  GuidesFillerWordsRoute: GuidesFillerWordsRoute,
+  GuidesHowToStopSayingUmRoute: GuidesHowToStopSayingUmRoute,
+  GuidesHrInterviewQuestionsRoute: GuidesHrInterviewQuestionsRoute,
+  GuidesMockInterviewQuestionsRoute: GuidesMockInterviewQuestionsRoute,
+  GuidesTellMeAboutYourselfRoute: GuidesTellMeAboutYourselfRoute,
+  GuidesWhatIsAMockInterviewRoute: GuidesWhatIsAMockInterviewRoute,
+  ToolsFillerWordCounterRoute: ToolsFillerWordCounterRoute,
+  LocaleIndexRoute: LocaleIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

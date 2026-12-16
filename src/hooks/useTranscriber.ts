@@ -4,6 +4,7 @@ import { useSpeechRecognition, type UseSpeechRecognitionResult } from "./useSpee
 import { useWhisperSTT, type UseWhisperResult } from "./useWhisperSTT";
 import { useGroqSTT } from "./useGroqSTT";
 import { useSettings } from "./useSessionStore";
+import { practisingEnglish } from "@/config/practiceLanguage";
 
 export interface TranscriptChunk {
   id: string;
@@ -28,7 +29,10 @@ export function useTranscriber(): TranscriberResult {
   const whisper = useWhisperSTT(settings.whisperModel);
   const groq = useGroqSTT();
 
-  if (settings.sttEngine === "groq") {
+  // The local Whisper model is English-only, so other languages use the cloud one.
+  const localUnusable = settings.sttEngine === "whisper" && !practisingEnglish();
+
+  if (settings.sttEngine === "groq" || localUnusable) {
     return {
       engine: "groq",
       supported: groq.supported,

@@ -1,0 +1,53 @@
+import type { UiStrings } from "../types";
+
+const ui: UiStrings = {
+  languageName: "한국어",
+  startShort: "무료로 시작",
+  startLong: "무료로 연습 시작하기",
+  home: "홈",
+  published: "게시",
+  updated: "수정",
+  sourcesHeading: "출처",
+  sampleAnswer: "답변 예시",
+  interviewer: "면접관",
+  you: "나",
+  closeTitle: "한 라운드를 소리 내어 해 보세요",
+  closeDefault: "짧은 모의면접은 10분 정도 걸리고, 끝나면 바로 리포트가 나옵니다.",
+  otherLanguages: "이 페이지의 다른 언어 버전",
+  practiceNotice:
+    "연습은 기본적으로 영어로 시작되며, 영어 면접 연습에 잘 맞습니다. 앱의 설정(Settings)에서 한국어로 바꿀 수 있습니다. 한국어에서는 면접관의 질문이 음성 없이 글로 표시됩니다.",
+  labels: {
+    home: "홈",
+    "ai-mock-interview-from-resume": "이력서 기반 모의면접",
+    "voice-mock-interview": "음성 모의면접",
+    "google-interview-warmup": "Google Interview Warmup 대안",
+    "filler-word-counter": "필러 워드 카운터",
+    "tell-me-about-yourself": "면접 자기소개",
+    "hr-interview-questions": "HR 면접 질문",
+    "filler-words": "필러 워드",
+    "how-to-stop-saying-um": "um 줄이는 방법",
+    "mock-interview-questions": "모의면접 질문",
+    "what-is-a-mock-interview": "모의면접이란",
+  },
+  counter: {
+    label: "필러 워드를 확인할 텍스트",
+    placeholder: "여기에 스크립트를 붙여 넣거나, 말하기를 누르고 질문에 소리 내어 답해 보세요.",
+    speak: "말하기",
+    stop: "중지",
+    clear: "지우기",
+    listening: "듣고 있습니다. 말을 멈추면 내용이 표시됩니다.",
+    idle: "입력한 내용은 이 페이지에서 업로드되지 않습니다.",
+    noSpeech: "사용 중인 브라우저에 음성 인식 기능이 없습니다. 텍스트를 붙여 넣어 주세요.",
+    micBlocked: "마이크 접근이 차단되었습니다. 브라우저에서 허용한 뒤 다시 시도해 주세요.",
+    micStopped: "마이크가 멈췄습니다. 다시 시도하거나 텍스트를 붙여 넣어 주세요.",
+    words: "단어 수",
+    fillers: "필러 워드",
+    per100: "100단어당",
+    perMinute: "분당",
+    maybe: "확인해 볼 단어",
+    found: "찾은 항목",
+    marked: "표시된 내 텍스트",
+  },
+};
+
+export default ui;

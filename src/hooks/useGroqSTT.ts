@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useWebLLM } from "./useWebLLM";
 import { useApiKey } from "./useSessionStore";
 import { groqTranscribe } from "@/server/groq.functions";
+import { getPracticeLanguage } from "@/config/practiceLanguage";
 import { recordUsage, reportLimitHit } from "@/utils/usage";
 import type { WhisperLoadProgress, UseWhisperResult } from "./useWhisperSTT";
 import type { TranscriptChunk } from "./useTranscriber";
@@ -136,6 +137,7 @@ export function useGroqSTT(): UseWhisperResult {
           const out = await groqTranscribe({
             data: {
               audioBase64: base64,
+              language: getPracticeLanguage().code,
               apiKeyOverride: apiKeyRef.current || undefined,
             },
           });

@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef, KeyboardEvent } from "react";
+import { PRACTICE_LANGUAGES } from "@/config/practiceLanguage";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { DOMAINS, DURATIONS, type Domain, type Difficulty } from "@/config/modes";
 import { useApiKey, useGeminiApiKey, type SessionRecord, type WhisperModelId } from "@/hooks/useSessionStore";
@@ -140,6 +141,25 @@ export function SettingsDrawer({
               options={["Beginner", "Intermediate", "Advanced"]}
               onChange={(v) => setSettings({ difficulty: v as Difficulty })}
             />
+          </Section>
+
+          <Section title="Practice language">
+            <select
+              value={settings.practiceLanguage ?? "en"}
+              onChange={(e) => setSettings({ practiceLanguage: e.target.value })}
+              className="w-full bg-input/60 border border-border rounded-lg px-3 py-2.5 text-sm text-warm focus:outline-none focus:ring-2 focus:ring-ring"
+            >
+              {PRACTICE_LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.native === l.name ? l.name : `${l.native} (${l.name})`}
+                </option>
+              ))}
+            </select>
+            <p className="mt-3 text-xs text-warm-muted">
+              {(settings.practiceLanguage ?? "en") === "en"
+                ? "The interviewer speaks its questions aloud."
+                : "Questions and feedback are written in this language and your answers are transcribed in it. The interviewer's voice is English only, so its questions appear as text for you to read."}
+            </p>
           </Section>
 
           <Section title="Technical domain">

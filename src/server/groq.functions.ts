@@ -122,8 +122,13 @@ function recogniserConfidence(json: any): number | null {
   return weight > 0 ? Math.round((sum / weight) * 1000) / 1000 : null;
 }
 
+// Languages a practice session can be transcribed in. Mirrors config/practiceLanguage.
+const STT_LANGUAGES = ["en", "hi", "ja", "ko", "pt", "es", "de", "fr"];
+
 interface TranscribeInput {
   audioBase64: string;
+  /** ISO 639-1 code of the spoken language. Defaults to English. */
+  language?: string;
   apiKeyOverride?: string;
 }
 
@@ -134,6 +139,7 @@ export const groqTranscribe = createServerFn({ method: "POST" })
     }
     return {
       audioBase64: input.audioBase64,
+      language: STT_LANGUAGES.includes(input.language ?? "") ? (input.language as string) : "en",
       apiKeyOverride: typeof input.apiKeyOverride === "string" ? input.apiKeyOverride : undefined,
     };
   })
@@ -162,7 +168,7 @@ export const groqTranscribe = createServerFn({ method: "POST" })
         formData.append("file", new Blob([buffer], { type: "audio/wav" }), "audio.wav");
         formData.append("model", "whisper-large-v3-turbo");
         formData.append("response_format", format);
-        formData.append("language", "en");
+        formData.append("language", data.language);
         return fetch(`${BASE_URL}/audio/transcriptions`, {
           method: "POST",
           headers: { Authorization: `Bearer ${apiKey}` },

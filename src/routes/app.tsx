@@ -45,6 +45,7 @@ import { groundAnswers, reportTranscript } from "@/utils/reportEvidence";
 import { clearDraft, draftToTranscript, loadDraft, type SessionDraft } from "@/utils/sessionDraft";
 import { allowanceFrom, onLimitHit, useUsage } from "@/utils/usage";
 import { GuestOnly, SignInTrigger } from "@/components/AuthButton";
+import { PracticeLanguageNotice } from "@/components/site/PracticeLanguageNotice";
 
 /** Rough sense of where the user is, from the browser's time zone. No location prompt. */
 function regionHint(): string | undefined {
@@ -488,6 +489,12 @@ function PracticeApp() {
 
   return (
     <>
+      {showHome && (
+        <PracticeLanguageNotice
+          current={settings.practiceLanguage}
+          onChoose={(code) => setSettings({ practiceLanguage: code })}
+        />
+      )}
       {showHome && (
         <HomeScreen
           onPick={startMode}

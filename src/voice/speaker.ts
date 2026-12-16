@@ -10,6 +10,8 @@ import type { KokoroRequest, KokoroResponse } from "./kokoro.worker";
 export type SpeakerEngine = "kokoro" | "browser" | "silent";
 
 export interface SpeakerEvents {
+  /** Show replies as text only. Each sentence is reported as started at once, with no audio. */
+  silent?: boolean;
   /** A sentence has started playing. */
   onSentenceStart?: (text: string) => void;
   /** Everything queued has finished playing. */
@@ -45,7 +47,8 @@ interface Engine {
 }
 
 function createBrowserEngine(events: SpeakerEvents): Engine {
-  const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined;
+  const synth =
+    typeof window !== "undefined" && !events.silent ? window.speechSynthesis : undefined;
   let pending = 0;
   let epoch = 0;
   let held = false;
@@ -211,9 +214,9 @@ export function createSpeaker(events: SpeakerEvents): Speaker {
   const browser = createBrowserEngine(events);
   let kokoro: KokoroEngine | null = null;
   let active: Engine = browser;
-  let engineName: SpeakerEngine = window.speechSynthesis ? "browser" : "silent";
+  let engineName: SpeakerEngine = window.speechSynthesis && !events.silent ? "browser" : "silent";
 
-  const hasWebGPU = typeof navigator !== "undefined" && "gpu" in navigator;
+  const hasWebGPU = !events.silent && typeof navigator !== "undefined" && "gpu" in navigator;
   if (hasWebGPU) {
     try {
       kokoro = createKokoroEngine(
