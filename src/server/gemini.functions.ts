@@ -3,6 +3,9 @@ import { enforceUsageLimit, type UsageCount } from "./limits";
 
 const BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models";
 const MODEL = "gemini-3.5-flash-lite";
+// The report is one call per session and is what the user came for, so it gets a
+// stronger model than the live interviewer, where speed matters most.
+const REPORT_MODEL = process.env.GEMINI_REPORT_MODEL || "gemini-3.8-flash";
 
 interface ChatInput {
   prompt?: string;
@@ -10,6 +13,10 @@ interface ChatInput {
   temperature?: number;
   max_tokens?: number;
   apiKeyOverride?: string;
+  /** "report" uses the stronger model. */
+  tier?: "fast" | "report";
+  /** A Gemini response schema. When given, the reply is JSON in that shape. */
+  schema?: Record<string, unknown>;
 }
 
 interface ChatStreamInput {
@@ -153,6 +160,8 @@ export const geminiChat = createServerFn({ method: "POST" })
       temperature: typeof input.temperature === "number" ? input.temperature : 0.7,
       max_tokens: typeof input.max_tokens === "number" ? input.max_tokens : 1024,
       apiKeyOverride: typeof input.apiKeyOverride === "string" ? input.apiKeyOverride : undefined,
+      tier: input.tier === "report" ? ("report" as const) : ("fast" as const),
+      schema: input.schema && typeof input.schema === "object" ? input.schema : undefined,
     };
   })
   .handler(async ({ data }) => {
@@ -181,19 +190,30 @@ export const geminiChat = createServerFn({ method: "POST" })
           }))
         : [{ role: "user", parts: [{ text: data.prompt }] }];
 
-      const res = await fetch(`${BASE_URL}/${MODEL}:generateContent?key=${apiKey}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          contents,
-          generationConfig: {
-            temperature: data.temperature,
-            maxOutputTokens: data.max_tokens,
+      const request = (model: string) =>
+        fetch(`${BASE_URL}/${model}:generateContent?key=${apiKey}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
           },
-        }),
-      });
+          body: JSON.stringify({
+            contents,
+            generationConfig: {
+              temperature: data.temperature,
+              maxOutputTokens: data.max_tokens,
+              ...(data.schema
+                ? { responseMimeType: "application/json", responseSchema: data.schema }
+                : {}),
+            },
+          }),
+        });
+
+      let res = await request(data.tier === "report" ? REPORT_MODEL : MODEL);
+      // The stronger model is missing, busy or not allowed for this key: the usual one still works.
+      if (!res.ok && data.tier === "report" && REPORT_MODEL !== MODEL) {
+        console.warn(`[Gemini Server] ${REPORT_MODEL} failed (${res.status}), using ${MODEL}`);
+        res = await request(MODEL);
+      }
 
       if (!res.ok) {
         const text = await res.text().catch(() => "");
@@ -201,7 +221,11 @@ export const geminiChat = createServerFn({ method: "POST" })
       }
 
       const json: any = await res.json();
-      const content = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+      // Skip any "thought" parts; the answer is the rest.
+      const content = (json?.candidates?.[0]?.content?.parts ?? [])
+        .filter((p: any) => typeof p?.text === "string" && !p.thought)
+        .map((p: any) => p.text)
+        .join("");
       
       if (!content) {
         console.warn("[Gemini Server] Empty content", { json });

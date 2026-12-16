@@ -14,14 +14,22 @@ import { groqTranscribe } from "@/server/groq.functions";
 import { float32ToWavBase64 } from "./useGroqSTT";
 import { float32ToWavBlob } from "@/voice/wav";
 import { createSpeaker, type Speaker, type SpeakerEngine } from "@/voice/speaker";
+import { findVoicedSpans, summarizeDelivery, talkTime, type VoicedSpan } from "@/voice/delivery";
 import { recordUsage, reportLimitHit } from "@/utils/usage";
 
 /** Timing for one spoken turn, used for speaking metrics and replay. */
 export interface TurnMeta {
   startedAt: number;
   endedAt: number;
-  /** Time actually spent talking, excluding pauses. */
+  /** Time spent talking: sound plus short phrasing pauses, without hesitation pauses. */
   speechMs: number;
+  /** User turns: every pause of 0.3 s or more inside the turn, measured from the recording. */
+  pauses?: number[];
+  /** User turns: how long after the other speaker finished the user began to talk. */
+  startDelayMs?: number;
+  /** User turns: how sure the recogniser was of the words (0 to 1), and over how much speech. */
+  clarity?: number;
+  clarityMs?: number;
   /** Longest silence inside the turn. */
   longestPauseMs: number;
   /** Recordings of the user's speech for this turn (in-memory object URLs). */
@@ -64,7 +72,8 @@ export interface VoiceSession {
   /** What the assistant has said aloud so far in the current reply. */
   assistantDraft: string;
   userSpeaking: boolean;
-  level: number;
+  /** Current microphone loudness, 0 to 1. Read it per animation frame; it is not state. */
+  getLevel: () => number;
   error: string | null;
   voiceEngine: SpeakerEngine;
   /** Begin the session. Call from a click so the browser allows mic and audio. */
@@ -102,19 +111,35 @@ const SENTENCE_END = /([.!?]+["')\]]?)(\s+|$)/;
 const VAD_PRE_PAD_MS = 800;
 
 interface Segment {
-  start: number;
-  end: number;
+  /** Where the user was making sound, on the wall clock. */
+  spans: VoicedSpan[];
   audio: Float32Array;
+  confidence: number | null;
+}
+
+function weightedClarity(a: TurnMeta, b: TurnMeta) {
+  const wa = a.clarity === undefined ? 0 : (a.clarityMs ?? 0);
+  const wb = b.clarity === undefined ? 0 : (b.clarityMs ?? 0);
+  if (wa + wb === 0) return {};
+  return {
+    clarity: ((a.clarity ?? 0) * wa + (b.clarity ?? 0) * wb) / (wa + wb),
+    clarityMs: wa + wb,
+  };
 }
 
 function mergeMeta(a: TurnMeta | undefined, b: TurnMeta | undefined): TurnMeta | undefined {
   if (!a) return b;
   if (!b) return a;
+  const gap = Math.max(0, Math.round(b.startedAt - a.endedAt));
+  const pauses = [...(a.pauses ?? []), gap, ...(b.pauses ?? [])];
   return {
     startedAt: a.startedAt,
     endedAt: b.endedAt,
-    speechMs: a.speechMs + b.speechMs,
-    longestPauseMs: Math.max(a.longestPauseMs, b.longestPauseMs, b.startedAt - a.endedAt),
+    speechMs: talkTime(b.endedAt - a.startedAt, pauses),
+    longestPauseMs: Math.max(a.longestPauseMs, b.longestPauseMs, gap),
+    pauses,
+    startDelayMs: a.startDelayMs,
+    ...weightedClarity(a, b),
     audioUrls: [...(a.audioUrls ?? []), ...(b.audioUrls ?? [])],
     responseDelayMs: a.responseDelayMs ?? b.responseDelayMs,
   };
@@ -144,7 +169,8 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
   const [userDraft, setUserDraft] = useState("");
   const [assistantDraft, setAssistantDraft] = useState("");
   const [userSpeaking, setUserSpeaking] = useState(false);
-  const [level, setLevel] = useState(0);
+  const levelRef = useRef(0);
+  const getLevel = useCallback(() => levelRef.current, []);
   const [error, setError] = useState<string | null>(null);
   const [voiceEngine, setVoiceEngine] = useState<SpeakerEngine>("browser");
 
@@ -167,6 +193,8 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
   const turnSegmentsRef = useRef<Segment[]>([]);
   const audioUrlsRef = useRef<string[]>([]);
   const replyDelayRef = useRef<number | undefined>(undefined);
+  // When the floor was handed to the user, to time how long they take to begin.
+  const floorGivenAtRef = useRef(0);
 
   // Current assistant reply.
   const abortRef = useRef<AbortController | null>(null);
@@ -199,16 +227,31 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
     const segments = turnSegmentsRef.current;
     turnSegmentsRef.current = [];
     if (segments.length === 0) return undefined;
-    let longestPauseMs = 0;
-    for (let i = 1; i < segments.length; i++) {
-      longestPauseMs = Math.max(longestPauseMs, segments[i].start - segments[i - 1].end);
-    }
+    const delivery = summarizeDelivery(segments.flatMap((seg) => seg.spans));
+    if (!delivery) return undefined;
     const meta: TurnMeta = {
-      startedAt: segments[0].start,
-      endedAt: segments[segments.length - 1].end,
-      speechMs: segments.reduce((sum, seg) => sum + (seg.end - seg.start), 0),
-      longestPauseMs,
+      startedAt: delivery.startedAt,
+      endedAt: delivery.endedAt,
+      speechMs: delivery.talkMs,
+      longestPauseMs: delivery.pauses.reduce((max, p) => Math.max(max, p), 0),
+      pauses: delivery.pauses,
     };
+    const floorGivenAt = floorGivenAtRef.current;
+    floorGivenAtRef.current = 0;
+    if (floorGivenAt) meta.startDelayMs = Math.max(0, Math.round(delivery.startedAt - floorGivenAt));
+    // Weight each stretch by how much sound it held.
+    let heardMs = 0;
+    let sum = 0;
+    for (const seg of segments) {
+      if (seg.confidence === null) continue;
+      const ms = seg.spans.reduce((total, span) => total + (span.end - span.start), 0);
+      heardMs += ms;
+      sum += seg.confidence * ms;
+    }
+    if (heardMs > 0) {
+      meta.clarity = sum / heardMs;
+      meta.clarityMs = heardMs;
+    }
     if (optionsRef.current.recordAudio ?? true) {
       try {
         const url = URL.createObjectURL(float32ToWavBlob(segments.map((seg) => seg.audio)));
@@ -262,6 +305,7 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
     pushMessage("assistant", spokenRef.current, assistantMeta());
     spokenRef.current = "";
     setAssistantDraft("");
+    floorGivenAtRef.current = Date.now();
     setPhase("listening");
   }, [pushMessage, setPhase]);
 
@@ -422,8 +466,14 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
   }, [cancelSpeculation, commitTurn, runAssistant]);
 
   const transcribeSegment = useCallback(
-    async (audio: Float32Array, endedAt: number) => {
+    async (audio: Float32Array, receivedAt: number) => {
       if (audio.length < MIN_SEGMENT_SAMPLES) return;
+      // The recording ends at `receivedAt`; place its sound on the wall clock.
+      const audioStart = receivedAt - (audio.length / 16000) * 1000;
+      const spans = findVoicedSpans(audio).map((span) => ({
+        start: audioStart + span.start,
+        end: audioStart + span.end,
+      }));
       pendingSttRef.current++;
       try {
         const out = await groqTranscribe({
@@ -446,8 +496,14 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
           setError(null);
           segmentsRef.current.push(text);
           setUserDraft(segmentsRef.current.join(" "));
-          const speechMs = Math.max(300, (audio.length / 16000) * 1000 - VAD_PRE_PAD_MS);
-          turnSegmentsRef.current.push({ start: endedAt - speechMs, end: endedAt, audio });
+          turnSegmentsRef.current.push({
+            // If loudness alone found nothing, fall back to the detector's own estimate.
+            spans: spans.length
+              ? spans
+              : [{ start: Math.min(audioStart + VAD_PRE_PAD_MS, receivedAt - 300), end: receivedAt }],
+            audio,
+            confidence: typeof out.confidence === "number" ? out.confidence : null,
+          });
         }
       } catch (e: any) {
         console.error("[voice] Transcription error:", e?.message || e);
@@ -470,7 +526,7 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
       const v = (data[i] - 128) / 128;
       sum += v * v;
     }
-    setLevel(Math.min(1, Math.sqrt(sum / data.length) * 3));
+    levelRef.current = Math.min(1, Math.sqrt(sum / data.length) * 3);
     rafRef.current = requestAnimationFrame(tickLevel);
   }, []);
 
@@ -513,6 +569,7 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
       speculativeTextRef.current = null;
       turnSegmentsRef.current = [];
       replyDelayRef.current = undefined;
+      floorGivenAtRef.current = 0;
       // Recordings from the previous session are no longer needed.
       audioUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
       audioUrlsRef.current = [];
@@ -604,7 +661,7 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
             lastSpeechEndRef.current = Date.now();
             // Ignore the assistant's own voice leaking into the mic when interruption is off.
             if (phaseRef.current !== "listening") return;
-            void transcribeSegment(audio, Date.now() - VAD_REDEMPTION_MS);
+            void transcribeSegment(audio, Date.now());
           },
         });
         vad.start();
@@ -681,7 +738,7 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
     setUserSpeaking(false);
     setUserDraft("");
     setAssistantDraft("");
-    setLevel(0);
+    levelRef.current = 0;
     return historyRef.current.filter((m) => m.role !== "system");
   }, [pushMessage, teardown]);
 
@@ -693,7 +750,7 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
     userDraft,
     assistantDraft,
     userSpeaking,
-    level,
+    getLevel,
     error,
     voiceEngine,
     start,

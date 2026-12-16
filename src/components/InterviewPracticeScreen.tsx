@@ -1,4 +1,5 @@
 import { useCallback, useState, type ReactNode } from "react";
+import { SlidersHorizontal } from "lucide-react";
 import { generateJson } from "@/hooks/useGroqAI";
 import { interviewScenarioPrompt, interviewSystemPrompt } from "@/config/prompts";
 import {
@@ -105,9 +106,37 @@ export function InterviewPracticeScreen({
     [apiKey, difficulty, domain, resumeText, setup.targetRole, setup.jobDescription, length.count],
   );
 
+  // What the interview will be built from, said in one line so the form can stay closed.
+  const summary = [
+    setup.targetRole.trim() || "General software role",
+    resume ? "Resume added" : "No resume yet",
+    setup.jobDescription.trim() ? "Job description added" : null,
+    difficulty,
+    length.name,
+    `${persona.name} interviewer`,
+  ].filter(Boolean);
+
   const selectionHeader = (
-    <div className="bg-card border border-border rounded-2xl p-5 md:p-6 mb-6 space-y-6">
-      <Group step="1" title="The job">
+    <details className="group bg-card border border-border rounded-3xl">
+      <summary className="cursor-pointer list-none p-4 sm:p-5 flex items-center gap-4 [&::-webkit-details-marker]:hidden">
+        <span className="shrink-0 w-12 h-12 rounded-full bg-secondary text-warm flex items-center justify-center">
+          <SlidersHorizontal className="w-5 h-5" strokeWidth={1.75} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-base sm:text-lg text-warm font-semibold">
+            Make it about your job
+          </span>
+          <span className="block text-sm text-warm-muted leading-snug mt-0.5">
+            {summary.join(" · ")}
+          </span>
+        </span>
+        <span className="shrink-0 text-sm text-primary font-medium group-open:hidden">Change</span>
+        <span className="shrink-0 text-sm text-primary font-medium hidden group-open:inline">
+          Done
+        </span>
+      </summary>
+      <div className="px-4 sm:px-5 pb-5 pt-1 space-y-6 border-t border-border/60">
+      <Group title="The job">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <label className="block">
             <span className="block text-xs text-warm-muted mb-1.5">
@@ -148,7 +177,7 @@ export function InterviewPracticeScreen({
         </label>
       </Group>
 
-      <Group step="2" title="You">
+      <Group title="You">
         <ResumePanel resume={resume} onChange={onResumeChange} />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
           <Choice label="Your level">
@@ -181,7 +210,7 @@ export function InterviewPracticeScreen({
         </div>
       </Group>
 
-      <Group step="3" title="The interview">
+      <Group title="The interview">
         <Choice label="Length">
           {INTERVIEW_LENGTHS.map((l) => (
             <ChoiceButton
@@ -209,11 +238,8 @@ export function InterviewPracticeScreen({
           </Choice>
         </div>
       </Group>
-
-      <div className="text-xs uppercase tracking-[0.2em] text-warm-muted pt-1">
-        <span className="text-warm-muted/60 mr-2">4</span>Pick the round
       </div>
-    </div>
+    </details>
   );
 
   return (
@@ -223,10 +249,10 @@ export function InterviewPracticeScreen({
       mode="interview"
       userId={userId}
       eyebrow="Mock interview"
-      title="Set up your interview"
+      title="Pick your interview"
       intro={{
-        heading: "Practice the interview, not just the answers",
-        body: "Everything is set here, once. The interviewer asks follow-ups, pushes for specifics, and reports on the whole conversation.",
+        heading: "Which interview do you want to practise?",
+        body: "Pick one. The interviewer asks follow-ups and you get a report at the end.",
       }}
       options={INTERVIEW_TYPES}
       optionRoleLabel="Interviewer"
@@ -255,6 +281,15 @@ export function InterviewPracticeScreen({
       sessionLabel={(s, option) =>
         `[Mock interview - ${option?.name ?? "Interview"}]\nRole: ${s.role}\nRound: ${s.interviewTitle}\nCompetencies: ${s.competencies.join(", ")}`
       }
+      reportNotes={(s) =>
+        [
+          `Candidate level: ${difficulty}`,
+          ...(s.plan ?? []).map(
+            (item, i) =>
+              `Planned question ${i + 1} (${item.competency}): ${item.question}\n  A strong answer contains: ${item.listenFor}`,
+          ),
+        ].join("\n")
+      }
       startLabel="Start interview"
       onExit={onExit}
       onFinish={onFinish}
@@ -262,13 +297,10 @@ export function InterviewPracticeScreen({
   );
 }
 
-function Group({ step, title, children }: { step: string; title: string; children: ReactNode }) {
+function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section>
-      <h3 className="text-xs uppercase tracking-[0.2em] text-warm-muted mb-3">
-        <span className="text-warm-muted/60 mr-2">{step}</span>
-        {title}
-      </h3>
+    <section className="pt-4">
+      <h3 className="text-sm text-warm font-semibold mb-3">{title}</h3>
       {children}
     </section>
   );

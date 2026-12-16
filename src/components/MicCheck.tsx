@@ -1,7 +1,8 @@
 // A microphone check for the briefing screen: asks for access before the session
-// starts, shows the input level, and explains what to do when access is blocked.
+// starts, lets the user see their own voice move the orb, and explains what to do
+// when access is blocked.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MicLevelMeter } from "./MicLevelMeter";
+import { VoiceOrb } from "./VoiceOrb";
 
 type Status = "idle" | "asking" | "ok" | "blocked" | "missing" | "busy" | "error";
 
@@ -32,7 +33,8 @@ export function MicHelp({ message, className = "" }: { message: string; classNam
 
 export function MicCheck() {
   const [status, setStatus] = useState<Status>("idle");
-  const [level, setLevel] = useState(0);
+  const levelRef = useRef(0);
+  const getLevel = useCallback(() => levelRef.current, []);
   const [heard, setHeard] = useState(false);
   const streamRef = useRef<MediaStream | null>(null);
   const ctxRef = useRef<AudioContext | null>(null);
@@ -50,7 +52,7 @@ export function MicCheck() {
   const check = useCallback(async () => {
     release();
     setHeard(false);
-    setLevel(0);
+    levelRef.current = 0;
     if (!navigator.mediaDevices?.getUserMedia) {
       setStatus("error");
       return;
@@ -70,7 +72,7 @@ export function MicCheck() {
         analyser.getByteTimeDomainData(data);
         let peak = 0;
         for (const v of data) peak = Math.max(peak, Math.abs(v - 128) / 128);
-        setLevel(peak);
+        levelRef.current = peak;
         if (peak > HEARD_LEVEL) setHeard(true);
         rafRef.current = requestAnimationFrame(tick);
       };
@@ -115,46 +117,43 @@ export function MicCheck() {
   };
 
   return (
-    <div className="bg-card border border-border rounded-xl p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <div className="text-sm text-warm font-medium">Microphone</div>
-          <p
-            className="text-xs mt-0.5"
-            style={{
-              color: problem[status]
-                ? "var(--color-destructive)"
-                : status === "ok" && heard
-                  ? "var(--color-success)"
-                  : "var(--color-warm-muted)",
-            }}
-            aria-live="polite"
-          >
-            {problem[status] ??
-              (status === "idle"
-                ? "Check it before you start. Your browser will ask for permission."
-                : status === "asking"
-                  ? "Waiting for permission…"
-                  : heard
-                    ? "We can hear you. You're ready."
-                    : "Connected. Say a few words to test the level.")}
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          {status === "ok" && <MicLevelMeter level={level} active />}
-          {status !== "asking" && !(status === "ok" && heard) && (
-            <button
-              type="button"
-              onClick={check}
-              className="text-xs px-3 py-2 rounded-lg bg-secondary text-warm hover:bg-accent transition"
-            >
-              {status === "idle" ? "Check microphone" : "Check again"}
-            </button>
-          )}
-        </div>
-      </div>
+    <div className="flex flex-col items-center text-center">
+      <VoiceOrb
+        mode={status === "ok" ? "you" : "paused"}
+        getLevel={getLevel}
+        className="w-36 h-36 sm:w-44 sm:h-44"
+      />
+      <p
+        className="text-sm min-h-5"
+        style={{
+          color: problem[status]
+            ? "var(--color-destructive)"
+            : status === "ok" && heard
+              ? "var(--color-success)"
+              : "var(--color-warm-muted)",
+        }}
+        aria-live="polite"
+      >
+        {problem[status] ??
+          (status === "idle"
+            ? "Let's check your microphone first."
+            : status === "asking"
+              ? "Waiting for permission…"
+              : heard
+                ? "We can hear you. You're ready."
+                : "Say hello. This should move when you talk.")}
+      </p>
+      {status !== "asking" && status !== "ok" && (
+        <button
+          type="button"
+          onClick={check}
+          className="mt-3 text-sm px-4 py-2 rounded-full bg-secondary text-warm hover:bg-accent transition"
+        >
+          {status === "idle" ? "Check microphone" : "Check again"}
+        </button>
+      )}
       {status === "blocked" && (
-        <ol className="mt-3 space-y-1 text-xs text-warm-muted list-decimal list-inside">
+        <ol className="mt-3 space-y-1 text-xs text-warm-muted list-decimal list-inside text-left">
           <li>Click the lock or microphone icon in your browser's address bar.</li>
           <li>Set Microphone to Allow for this site.</li>
           <li>Press "Check again". You may need to reload the page.</li>

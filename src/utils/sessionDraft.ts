@@ -14,6 +14,8 @@ export interface SessionDraft {
   startedAt: number;
   updatedAt: number;
   turns: TurnRecord[];
+  /** What the session was built to test, for the report. Kept in this browser only. */
+  notes?: string;
 }
 
 const STORAGE_KEY = "voxmind:liveSession";

@@ -270,6 +270,86 @@
   100% { transform: scale(1); }
 }
 
+/* ---- Speaking stage: the live room of a spoken session ----------------- */
+.stage-orb {
+  width: clamp(150px, min(46vw, 30dvh), 280px);
+  aspect-ratio: 1;
+}
+.stage-ring {
+  position: absolute;
+  inset: 18%;
+  border-radius: 50%;
+  border: 2px solid var(--you);
+  pointer-events: none;
+  animation: stage-ring 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes stage-ring {
+  from { opacity: 0.8; transform: scale(0.8); }
+  to { opacity: 0; transform: scale(1.9); }
+}
+
+.stage-words {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.15em 0.32em;
+  font-size: clamp(1.05rem, 2.4vw, 1.45rem);
+  line-height: 1.35;
+  font-weight: 500;
+}
+/* Each word starts at the centre of the orb (--dx, --dy) and lands in its place. */
+.stage-word {
+  display: inline-block;
+  transition: opacity 0.6s ease;
+  animation: stage-word-out 0.65s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: var(--delay, 0ms);
+}
+.stage-word[data-faded] { opacity: 0.45; }
+.stage-word--still { animation: none; }
+@keyframes stage-word-out {
+  from {
+    opacity: 0;
+    transform: translate(var(--dx, 0px), var(--dy, -40px)) scale(0.2);
+    filter: blur(3px);
+  }
+  55% { opacity: 1; filter: blur(0); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+/* A finished answer is drawn back up into the orb. */
+.stage-words--leaving {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  animation: stage-words-in 0.5s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+@keyframes stage-words-in {
+  to { opacity: 0; transform: translateY(-70px) scale(0.5); filter: blur(4px); }
+}
+
+.stage-timer { transition: stroke-dashoffset 1s linear, stroke 0.4s ease; opacity: 0.8; }
+
+.stage-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: background-color 0.4s ease, width 0.4s ease;
+}
+.stage-dot[data-state="done"] { background: var(--success); }
+.stage-dot[data-state="now"] { background: var(--you); width: 22px; }
+
+.stage-nudge { animation: stage-nudge 1.6s ease-in-out infinite; }
+@keyframes stage-nudge {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 45%, transparent); }
+  50% { box-shadow: 0 0 0 10px transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-word, .stage-words--leaving, .stage-ring, .stage-nudge { animation: none; }
+  .stage-words--leaving, .stage-ring { display: none; }
+}
+
 /* ---- Landing page ------------------------------------------------------ */
 .font-serif-display {
   font-family: "Instrument Serif", "Iowan Old Style", Georgia, serif;

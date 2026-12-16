@@ -5,6 +5,8 @@ export interface ModeConfig {
   id: ModeId | string;
   name: string;
   short: string;
+  /** One plain line for the home screen. */
+  tagline?: string;
   description: string;
   difficulty: "Easy" | "Core" | "Challenging";
   /** Key into ModeIcon. */
@@ -128,6 +130,7 @@ export const MODES: ModeConfig[] = [
     id: "extempore",
     name: "Impromptu topic",
     short: "Timed answer",
+    tagline: "Get a random topic. Talk for one minute.",
     description: "Get a random topic and talk about it for a minute. The easiest way to get started.",
     difficulty: "Easy",
     icon: "mic",
@@ -137,6 +140,7 @@ export const MODES: ModeConfig[] = [
     id: "technical",
     name: "Explain a concept",
     short: "Timed answer",
+    tagline: "Explain one tech idea in two minutes.",
     description: "One interview-style technical question. Explain it out loud and get feedback on that answer.",
     difficulty: "Core",
     icon: "code",
@@ -155,6 +159,7 @@ export const MODES: ModeConfig[] = [
     id: "conversation",
     name: "Everyday conversation",
     short: "Two-way conversation",
+    tagline: "A relaxed chat to get comfortable talking.",
     description: "A relaxed spoken chat to build fluency. You get a report on grammar, word choice and pace afterwards.",
     difficulty: "Easy",
     icon: "message-circle",
@@ -164,6 +169,7 @@ export const MODES: ModeConfig[] = [
     id: "devsim",
     name: "Engineering scenarios",
     short: "Two-way conversation",
+    tagline: "Talk through code or a design with a colleague.",
     description: "Talk through a code review, a system design or a debugging session with an AI colleague.",
     difficulty: "Challenging",
     icon: "monitor",
@@ -173,6 +179,7 @@ export const MODES: ModeConfig[] = [
     id: "pitch",
     name: "Pitch practice",
     short: "Two-way conversation",
+    tagline: "Sell an idea to someone hard to convince.",
     description: "Pitch a product, a startup or an idea to a skeptical listener who raises objections.",
     difficulty: "Core",
     icon: "presentation",
@@ -182,6 +189,7 @@ export const MODES: ModeConfig[] = [
     id: "story",
     name: "Tell a story",
     short: "Timed answer",
+    tagline: "Get a prompt. Tell a short story.",
     description: "Get a story prompt and tell it out loud. Practise pacing and holding attention.",
     difficulty: "Easy",
     icon: "book-open",

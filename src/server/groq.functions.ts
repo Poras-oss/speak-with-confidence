@@ -104,6 +104,24 @@ export const groqChat = createServerFn({ method: "POST" })
     }
   });
 
+/**
+ * Average probability (0 to 1) the recogniser gave the words it chose, weighted by
+ * how long each stretch lasted. Low values mean it struggled to make the speech out.
+ * Null when the service did not report it.
+ */
+function recogniserConfidence(json: any): number | null {
+  const segments: any[] = Array.isArray(json?.segments) ? json.segments : [];
+  let weight = 0;
+  let sum = 0;
+  for (const seg of segments) {
+    if (typeof seg?.avg_logprob !== "number") continue;
+    const length = Math.max(0.1, (Number(seg.end) || 0) - (Number(seg.start) || 0));
+    weight += length;
+    sum += Math.exp(Math.min(0, seg.avg_logprob)) * length;
+  }
+  return weight > 0 ? Math.round((sum / weight) * 1000) / 1000 : null;
+}
+
 interface TranscribeInput {
   audioBase64: string;
   apiKeyOverride?: string;
@@ -129,40 +147,42 @@ export const groqTranscribe = createServerFn({ method: "POST" })
       const limitCheck = await enforceUsageLimit("stt");
       usage = limitCheck.usage ?? null;
       if (!limitCheck.ok) {
-        return { ok: false as const, error: limitCheck.error || "Limit exceeded", text: "", usage };
+        return { ok: false as const, error: limitCheck.error || "Limit exceeded", text: "", confidence: null, usage };
       }
       apiKey = process.env.GROQ_API_KEY;
     }
 
     if (!apiKey) {
-      return { ok: false as const, error: "GROQ_API_KEY not configured on server.", text: "", usage };
+      return { ok: false as const, error: "GROQ_API_KEY not configured on server.", text: "", confidence: null, usage };
     }
     try {
       const buffer = Buffer.from(data.audioBase64, "base64");
-      const blob = new Blob([buffer], { type: "audio/wav" });
-      const formData = new FormData();
-      formData.append("file", blob, "audio.wav");
-      formData.append("model", "whisper-large-v3-turbo");
-      formData.append("response_format", "json");
-      formData.append("language", "en");
+      const request = (format: "verbose_json" | "json") => {
+        const formData = new FormData();
+        formData.append("file", new Blob([buffer], { type: "audio/wav" }), "audio.wav");
+        formData.append("model", "whisper-large-v3-turbo");
+        formData.append("response_format", format);
+        formData.append("language", "en");
+        return fetch(`${BASE_URL}/audio/transcriptions`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${apiKey}` },
+          body: formData,
+        });
+      };
 
-      const res = await fetch(`${BASE_URL}/audio/transcriptions`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-        },
-        body: formData,
-      });
+      // The verbose format also says how sure the recogniser was of what it heard.
+      let res = await request("verbose_json");
+      if (res.status === 400) res = await request("json");
 
       if (!res.ok) {
         const text = await res.text().catch(() => "");
-        return { ok: false as const, error: `Groq STT API ${res.status}: ${text.slice(0, 200)}`, text: "", usage };
+        return { ok: false as const, error: `Groq STT API ${res.status}: ${text.slice(0, 200)}`, text: "", confidence: null, usage };
       }
 
       const json: any = await res.json();
       const text: string = json?.text ?? "";
-      return { ok: true as const, text: text.trim(), error: null, usage };
+      return { ok: true as const, text: text.trim(), confidence: recogniserConfidence(json), error: null, usage };
     } catch (e: any) {
-      return { ok: false as const, error: e?.message || "Request failed", text: "", usage };
+      return { ok: false as const, error: e?.message || "Request failed", text: "", confidence: null, usage };
     }
   });

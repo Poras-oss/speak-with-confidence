@@ -26,7 +26,6 @@ export function ConversationScreen({ apiKey, userId, onExit, onFinish }: Props) 
       title="1-on-1 conversation"
       intro={{ heading: "", body: "" }}
       staticScenario={SCENARIO}
-      showTranscriptByDefault
       briefing={() => ({
         title: "Casual conversation",
         context:

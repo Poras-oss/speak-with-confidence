@@ -4,6 +4,8 @@ import { recordUsage, recordUsageFromHeaders, reportLimitHit } from "@/utils/usa
 
 /** Feedback on one answer, tied to the user's own words. */
 export interface AnswerFeedback {
+  /** Which of the user's replies this is about, counting from 1. Absent on older reports. */
+  answer?: number;
   question: string;
   quote: string;
   competency: string;
@@ -56,7 +58,13 @@ async function chat(
   apiKey: string,
   prompt: string | undefined,
   messages: { role: string; content: string }[] | undefined,
-  opts?: { temperature?: number; max_tokens?: number; reasoning_effort?: "low" | "medium" | "high" },
+  opts?: {
+    temperature?: number;
+    max_tokens?: number;
+    reasoning_effort?: "low" | "medium" | "high";
+    tier?: "fast" | "report";
+    schema?: Record<string, unknown>;
+  },
 ) {
   const result = await geminiChat({
     data: {
@@ -65,6 +73,8 @@ async function chat(
       temperature: opts?.temperature ?? 0.7,
       max_tokens: opts?.max_tokens ?? 1024,
       apiKeyOverride: apiKey || undefined,
+      tier: opts?.tier,
+      schema: opts?.schema,
     },
   });
   recordUsage("chat", result.usage);
@@ -149,9 +159,56 @@ export async function generateFeedback(apiKey: string, prompt: string): Promise<
  * the conversation itself is already saved.
  */
 export async function generateReport(apiKey: string, prompt: string): Promise<FeedbackPayload> {
-  const out = await chat(apiKey, prompt, undefined, { temperature: 0.3, max_tokens: 4096 });
+  const out = await chat(apiKey, prompt, undefined, {
+    temperature: 0.3,
+    // Room for a long interview's answers, plus whatever the model spends thinking.
+    max_tokens: 12000,
+    tier: "report",
+    schema: REPORT_SCHEMA,
+  });
   return normalizeFeedback(extractJson(out));
 }
+
+const text = { type: "STRING" };
+const score = { type: "INTEGER" };
+const list = (items: unknown) => ({ type: "ARRAY", items });
+const object = (properties: Record<string, unknown>) => ({
+  type: "OBJECT",
+  properties,
+  required: Object.keys(properties),
+});
+
+/** The shape the report model must answer in, so the reply always parses. */
+const REPORT_SCHEMA = object({
+  scores: object({
+    structure: score,
+    clarity: score,
+    completeness: score,
+    confidence_estimate: score,
+  }),
+  nailed: list(text),
+  improve: list(text),
+  ideal_framework: list(text),
+  improved_response: text,
+  reframe: text,
+  resources: list(object({ title: text, description: text, type: text })),
+  answers: list(
+    object({
+      answer: score,
+      question: text,
+      quote: text,
+      competency: text,
+      score,
+      missing: text,
+      stronger: text,
+    }),
+  ),
+  competencies: list(object({ name: text, score })),
+  drills: list(object({ title: text, focus: text, prompt: text, seconds: score })),
+});
+
+/** Most replies a report gives feedback on. */
+export const MAX_REPORT_ANSWERS = 12;
 
 export async function testApiKey(apiKey: string): Promise<{ ok: boolean; error?: string }> {
   try {
@@ -224,8 +281,9 @@ function normalizeFeedback(obj: any): FeedbackPayload {
       : [],
     answers: Array.isArray(obj?.answers)
       ? obj.answers
-          .slice(0, 6)
+          .slice(0, MAX_REPORT_ANSWERS)
           .map((a: any) => ({
+            answer: Number.isInteger(a?.answer) && a.answer > 0 ? a.answer : undefined,
             question: String(a?.question ?? ""),
             quote: String(a?.quote ?? ""),
             competency: String(a?.competency ?? ""),

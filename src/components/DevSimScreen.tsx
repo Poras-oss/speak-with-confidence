@@ -52,7 +52,6 @@ export function DevSimScreen({ apiKey, userId, difficulty, onExit, onFinish }: P
       options={DEV_SIM_SUBMODES}
       optionRoleLabel="You're talking to"
       loadScenario={loadScenario}
-      showTranscriptByDefault
       briefing={(s) => ({
         title: s.scenarioTitle,
         context: s.context,

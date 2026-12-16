@@ -2,6 +2,8 @@ import { useMemo, type ReactNode } from "react";
 import type { Drill, FeedbackPayload } from "@/hooks/useGroqAI";
 import { ScoreCircle } from "./ScoreCircle";
 import { countFillers, highlightFillers } from "@/utils/fillerWords";
+import { deliverySignals, UNCLEAR_BELOW } from "@/utils/speechMetrics";
+import { normText } from "@/utils/reportEvidence";
 
 interface Props {
   question: string;
@@ -30,13 +32,6 @@ interface Props {
 }
 
 const SESSION_MODES = ["interview", "conversation", "devsim", "pitch"];
-
-const norm = (text: string) =>
-  text
-    .toLowerCase()
-    .replace(/[^a-z0-9 ]+/g, " ")
-    .replace(/ +/g, " ")
-    .trim();
 
 function verdictFor(overall: number) {
   if (overall >= 8) return "Strong. Keep doing what worked.";
@@ -104,8 +99,14 @@ export function FeedbackScreen({
   const answerDetails = useMemo(() => {
     const userTurns = (feedback?.turns ?? []).filter((t) => t.role === "user");
     return (feedback?.answers ?? []).map((answer) => {
-      const quote = norm(answer.quote);
-      const index = quote ? userTurns.findIndex((t) => norm(t.content).includes(quote)) : -1;
+      // Newer reports name the reply; older ones are matched by their quote.
+      const quote = normText(answer.quote);
+      const index =
+        answer.answer && answer.answer <= userTurns.length
+          ? answer.answer - 1
+          : quote
+            ? userTurns.findIndex((t) => normText(t.content).includes(quote))
+            : -1;
       return {
         answer,
         metric: index >= 0 ? metrics?.answers[index] : undefined,
@@ -373,6 +374,15 @@ export function FeedbackScreen({
                             metric.speechSec ? `${Math.round(metric.speechSec)} s` : null,
                             metric.wpm !== null ? `${metric.wpm} words/min` : null,
                             `${metric.fillers} filler${metric.fillers === 1 ? "" : "s"}`,
+                            metric.hesitations
+                              ? `${metric.hesitations} long pause${metric.hesitations === 1 ? "" : "s"}`
+                              : null,
+                            metric.startDelaySec !== undefined && metric.startDelaySec > 3
+                              ? `${metric.startDelaySec} s to start`
+                              : null,
+                            metric.clarity !== undefined && metric.clarity < UNCLEAR_BELOW
+                              ? "hard to make out in places"
+                              : null,
                           ]
                             .filter(Boolean)
                             .join(" · ")}
@@ -450,38 +460,54 @@ export function FeedbackScreen({
             {/* 5. Delivery */}
             {metrics && (
               <Section title="How you spoke">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <Metric
-                    label="Pace"
-                    value={metrics.avgWpm !== null ? `${metrics.avgWpm}` : "n/a"}
-                    unit="words/min"
-                    hint="120 to 160 is easy to follow"
-                  />
-                  <Metric
-                    label="Filler words"
-                    value={
-                      metrics.fillersPerMin !== null
-                        ? `${metrics.fillersPerMin}`
-                        : `${metrics.fillers}`
-                    }
-                    unit={metrics.fillersPerMin !== null ? "per minute" : "total"}
-                    hint={`${metrics.fillers} in total`}
-                  />
-                  <Metric
-                    label="Average answer"
-                    value={
-                      metrics.avgAnswerSec !== null ? `${Math.round(metrics.avgAnswerSec)}` : "n/a"
-                    }
-                    unit="seconds"
-                    hint={`Longest: ${Math.round(metrics.longestAnswerSec)} s`}
-                  />
-                  <Metric
-                    label="Longest pause"
-                    value={`${metrics.longestPauseSec}`}
-                    unit="seconds"
-                    hint="Inside a single answer"
-                  />
-                </div>
+                <p className="text-xs text-warm-muted -mt-1 mb-4">
+                  Measured from your recording{metrics.delivery ? "" : " timing"}. These describe how
+                  you sounded, not how you felt.
+                </p>
+                <ul className="divide-y divide-border/50">
+                  {deliverySignals(metrics).map((signal) => (
+                    <li key={signal.label} className="py-3 flex gap-3">
+                      <span
+                        className="mt-1.5 w-2 h-2 rounded-full shrink-0"
+                        style={{
+                          background:
+                            signal.state === "steady"
+                              ? "var(--color-success)"
+                              : signal.state === "watch"
+                                ? "var(--color-amber-soft)"
+                                : "var(--color-border)",
+                        }}
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline justify-between gap-3">
+                          <span className="text-[15px] text-warm">
+                            {signal.label}
+                            <span className="sr-only">
+                              {signal.state === "watch"
+                                ? " (worth working on)"
+                                : signal.state === "steady"
+                                  ? " (steady)"
+                                  : ""}
+                            </span>
+                          </span>
+                          <span className="text-[15px] text-warm tabular-nums shrink-0">
+                            {signal.value}
+                          </span>
+                        </div>
+                        <p className="text-xs text-warm-muted mt-0.5 leading-relaxed">
+                          {signal.note}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-[11px] text-warm-muted/70 mt-3">
+                  <span style={{ color: "var(--color-success)" }}>●</span> within the usual range ·{" "}
+                  <span style={{ color: "var(--color-amber-soft)" }}>●</span> worth working on
+                  {metrics.avgAnswerSec !== null &&
+                    ` · Average answer ${Math.round(metrics.avgAnswerSec)} s, longest ${Math.round(metrics.longestAnswerSec)} s`}
+                </p>
                 {metrics.avgResponseDelaySec !== null && (
                   <p className="text-[11px] text-warm-muted/70 mt-4">
                     Average wait for a reply after you stopped talking: {metrics.avgResponseDelaySec}{" "}
@@ -601,28 +627,6 @@ function ScoreBar({ label, value, wide }: { label: string; value: number; wide?:
         />
       </div>
       <span className="text-xs text-warm-muted tabular-nums w-10 text-right">{value}/10</span>
-    </div>
-  );
-}
-
-function Metric({
-  label,
-  value,
-  unit,
-  hint,
-}: {
-  label: string;
-  value: string;
-  unit: string;
-  hint: string;
-}) {
-  return (
-    <div>
-      <div className="text-[10px] uppercase tracking-wider text-warm-muted mb-1">{label}</div>
-      <div className="text-2xl text-warm font-light tabular-nums">
-        {value} <span className="text-xs text-warm-muted">{unit}</span>
-      </div>
-      <div className="text-[11px] text-warm-muted/70 mt-0.5">{hint}</div>
     </div>
   );
 }

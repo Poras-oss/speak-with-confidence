@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranscriber } from "@/hooks/useTranscriber";
-import { TranscriptionDisplay } from "./TranscriptionDisplay";
-import { MicLevelMeter } from "./MicLevelMeter";
+import { Check, Mic, RefreshCw, X } from "lucide-react";
 import { MicHelp } from "./MicCheck";
+import { WordStream } from "./SpeakingStage";
+import { VoiceOrb, type OrbMode } from "./VoiceOrb";
 import type { ModeConfig } from "@/config/modes";
 import {
   AlertDialog,
@@ -155,109 +156,152 @@ export function SessionScreen({
   const remaining = Math.max(0, durationSec - elapsed);
   const mins = Math.floor(remaining / 60);
   const secs = remaining % 60;
+  const timeLeft = durationSec > 0 ? remaining / durationSec : 0;
+
+  // The orb reads the microphone level every frame, without waiting for a render.
+  const orbRef = useRef<HTMLDivElement>(null);
+  const levelRef = useRef(0);
+  levelRef.current = sr.level;
+  const getLevel = useCallback(() => levelRef.current, []);
+
+  const orbMode: OrbMode = finishing ? "thinking" : !started ? "idle" : "you";
+  const wordCount = [sr.transcript, sr.interim].join(" ").trim().split(/\s+/).filter(Boolean).length;
+  const downloading = sr.engine === "whisper" && sr.loadStatus?.status === "downloading";
+  const status = questionLoading
+    ? ""
+    : finishing
+      ? "Reading your answer…"
+      : !started
+        ? "Read it, take a breath, then start."
+        : downloading
+          ? `Getting speech recognition ready · ${Math.round((sr.loadStatus?.progress || 0) * 100)}%`
+          : timeUp
+            ? "Time's up. Finish your sentence."
+            : sr.isVoiceActive || wordCount > 0
+              ? "Listening…"
+              : "Go ahead. Just start talking.";
 
   return (
-    <div className="stage min-h-screen flex flex-col">
-      {/* Top — Question */}
-      <div className="pt-10 pb-4 px-6 md:px-10 min-h-[26vh] flex flex-col items-center justify-center">
-        <div className="flex items-center gap-2 mb-5 animate-fade-in">
-          <Badge>{mode.name}</Badge>
-          {difficultyLabel && <Badge>{difficultyLabel}</Badge>}
-          {topicLabel && <Badge>{topicLabel}</Badge>}
-          <div className="flex items-center gap-1.5 ml-2">
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${sr.listening ? "animate-pulse-soft" : "opacity-30"}`}
-              style={{ background: "var(--color-listening)" }}
-            />
-            <span className="text-[10px] uppercase tracking-widest text-warm-muted">
-              {sr.engine === "whisper" && sr.loadStatus?.status === "downloading"
-                ? `Whisper · ${Math.round((sr.loadStatus.progress || 0) * 100)}%`
-                : sr.listening
-                ? `Listening · ${sr.engine === "whisper" ? "Whisper" : "Browser"}`
-                : "Idle"}
-            </span>
-          </div>
-        </div>
-
-        {questionLoading ? (
-          <p className="text-warm-muted text-lg italic animate-pulse">Generating your question…</p>
-        ) : questionError ? (
-          <p className="text-destructive text-base text-center max-w-2xl">{questionError}</p>
-        ) : (
-          <h2
-            className="text-center text-[26px] md:text-[32px] leading-snug font-light max-w-3xl animate-fade-up tracking-tight"
-          >
-            {question}
-          </h2>
-        )}
-      </div>
-
-      {/* Middle — Transcription */}
-      <div className="flex-1 min-h-0 relative">
-        <div className="absolute inset-0">
-          <TranscriptionDisplay transcript={sr.transcript} interim={sr.interim} chunks={sr.chunks} listening={sr.listening} />
-        </div>
-        {sr.error && (
-          <div className="absolute top-2 left-1/2 -translate-x-1/2 w-[min(32rem,calc(100%-2rem))]">
-            <MicHelp message={sr.error} />
-          </div>
-        )}
-      </div>
-
-      {/* Bottom — Controls */}
-      <div className="px-6 md:px-10 pt-6 pb-8 border-t border-border/40">
-        <div className="max-w-4xl mx-auto flex flex-col items-center gap-4">
-          <div className="flex items-center gap-6 text-sm text-warm-muted">
-            <div className="tabular-nums text-warm font-medium text-base">
-              {String(mins).padStart(2, "0")}:{String(secs).padStart(2, "0")}
-            </div>
-            <div className={sr.isVoiceActive ? "mic-active-pulse" : ""}>
-              <MicLevelMeter level={sr.level} active={sr.isVoiceActive || sr.listening} />
-            </div>
-            <span className="text-xs opacity-60">Press Space to stop</span>
-          </div>
-
-          <div className="flex items-center gap-3 flex-wrap justify-center">
+    <div className="stage h-dvh flex flex-col overflow-hidden select-none">
+      <header className="shrink-0 grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:px-8 pt-4 sm:pt-6">
+        <button
+          onClick={requestExit}
+          className="justify-self-start flex items-center gap-2 text-sm text-warm-muted hover:text-warm transition px-3 py-2 rounded-full hover:bg-secondary"
+        >
+          <X className="w-4 h-4" />
+          <span className="hidden sm:inline">Exit</span>
+        </button>
+        <span
+          className={`text-lg font-semibold tabular-nums ${
+            started && remaining <= 10 ? "text-amber-soft" : "text-warm"
+          }`}
+          role="timer"
+          aria-label={`${mins} minutes ${secs} seconds left`}
+        >
+          {mins}:{String(secs).padStart(2, "0")}
+        </span>
+        <div className="justify-self-end">
+          {!started && mode.id !== "drill" && (
             <button
               onClick={onSkip}
-              className="text-sm text-warm-muted hover:text-warm transition px-4 py-2 rounded-lg hover:bg-accent/40"
+              disabled={questionLoading}
+              className="flex items-center gap-2 text-sm text-warm-muted hover:text-warm transition px-3 py-2 rounded-full hover:bg-secondary disabled:opacity-40"
             >
-              Skip / New question
+              <RefreshCw className="w-4 h-4" />
+              <span className="hidden sm:inline">New question</span>
             </button>
-            {!started ? (
-              <div className="flex flex-col items-center gap-3 animate-fade-in">
-                <span className="text-sm text-warm-muted">Click below to start your timer</span>
-                <button
-                  onClick={startRecording}
-                  disabled={questionLoading || !question}
-                  className="bg-primary text-primary-foreground px-10 py-4 rounded-xl font-semibold text-lg transition-opacity hover:opacity-90 disabled:opacity-50 disabled:hover:shadow-none"
-                >
-                  Begin speaking
-                </button>
-              </div>
-            ) : (
-              <button
-                onClick={handleFinish}
-                disabled={!started || finishing}
-                className="px-8 py-3.5 rounded-xl font-medium text-base transition-all disabled:opacity-50"
-                style={{
-                  background: "color-mix(in oklab, var(--color-destructive) 85%, black)",
-                  color: "var(--color-destructive-foreground)",
-                  boxShadow: "0 0 0 1px color-mix(in oklab, var(--color-destructive) 50%, transparent), 0 8px 32px -12px color-mix(in oklab, var(--color-destructive) 60%, transparent)",
-                }}
-              >
-                {finishing ? "FINISHING..." : timeUp ? "FINISHING SENTENCE..." : "STOP & GET FEEDBACK"}
-              </button>
-            )}
-            <button
-              onClick={requestExit}
-              className="text-sm text-warm-muted hover:text-warm transition px-4 py-2 rounded-lg hover:bg-accent/40"
-            >
-              Exit
-            </button>
-          </div>
+          )}
         </div>
-      </div>
+      </header>
+
+      <main className="flex-1 min-h-0 flex flex-col items-center px-6 text-center">
+        <section className="flex-1 min-h-0 w-full max-w-3xl flex flex-col justify-center py-3">
+          <div className="max-h-full overflow-y-auto select-text">
+            <p className="text-[11px] uppercase tracking-[0.22em] text-interviewer mb-2">
+              {[mode.name, difficultyLabel, topicLabel].filter(Boolean).join(" · ")}
+            </p>
+            {questionLoading ? (
+              <p className="text-warm-muted text-lg animate-pulse">Finding you a question…</p>
+            ) : questionError ? (
+              <p className="text-destructive text-base">{questionError}</p>
+            ) : (
+              <h1
+                className={`text-warm font-medium leading-snug text-balance animate-fade-up ${
+                  question.length > 240
+                    ? "text-base sm:text-lg"
+                    : question.length > 120
+                      ? "text-lg sm:text-2xl"
+                      : "text-xl sm:text-3xl"
+                }`}
+              >
+                {question}
+              </h1>
+            )}
+          </div>
+        </section>
+
+        <div ref={orbRef} className="relative shrink-0 stage-orb">
+          <VoiceOrb mode={orbMode} getLevel={getLevel} className="w-full h-full" />
+          {/* The ring empties as the time runs out. */}
+          {started && (
+            <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90" aria-hidden="true">
+              <circle
+                cx="50"
+                cy="50"
+                r="46"
+                fill="none"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                pathLength={100}
+                strokeDasharray={100}
+                strokeDashoffset={100 - timeLeft * 100}
+                className="stage-timer"
+                style={{ stroke: remaining <= 10 ? "var(--amber-soft)" : "var(--you)" }}
+              />
+            </svg>
+          )}
+        </div>
+
+        <div className="shrink-0 min-h-6 w-full max-w-lg text-sm text-warm-muted" aria-live="polite">
+          {sr.error ? <MicHelp message={sr.error} /> : status}
+        </div>
+
+        <section className="relative flex-1 min-h-0 w-full max-w-2xl pt-3">
+          <WordStream confirmedText={sr.transcript} previewText={sr.interim} orbRef={orbRef} />
+        </section>
+      </main>
+
+      <footer className="shrink-0 flex flex-col items-center gap-3 px-6 pb-5 sm:pb-7">
+        {!started ? (
+          <button
+            onClick={startRecording}
+            disabled={questionLoading || !question}
+            className="h-14 px-9 rounded-full bg-you text-canvas text-base font-semibold flex items-center gap-2.5 transition hover:opacity-90 disabled:opacity-30"
+          >
+            <Mic className="w-5 h-5" />
+            Start talking
+          </button>
+        ) : (
+          <button
+            onClick={handleFinish}
+            disabled={finishing}
+            className="h-14 px-9 rounded-full bg-you text-canvas text-base font-semibold flex items-center gap-2.5 transition hover:opacity-90 disabled:opacity-40"
+          >
+            <Check className="w-5 h-5" strokeWidth={3} />
+            {finishing ? "One moment…" : "I'm done"}
+          </button>
+        )}
+        <p className="text-xs text-warm-muted">
+          {!started ? (
+            `You get ${durationSec >= 60 ? `${Math.round(durationSec / 6) / 10} minute${durationSec === 60 ? "" : "s"}` : `${durationSec} seconds`}. The clock starts when you do.`
+          ) : (
+            <>
+              <span className="text-warm tabular-nums">{wordCount}</span> word
+              {wordCount === 1 ? "" : "s"} spoken
+            </>
+          )}
+        </p>
+      </footer>
 
       <AlertDialog open={confirmExit} onOpenChange={setConfirmExit}>
         <AlertDialogContent>
@@ -275,13 +319,5 @@ export function SessionScreen({
         </AlertDialogContent>
       </AlertDialog>
     </div>
-  );
-}
-
-function Badge({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-md bg-secondary/80 text-warm-muted border border-border/60">
-      {children}
-    </span>
   );
 }

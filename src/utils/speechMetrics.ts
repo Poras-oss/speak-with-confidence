@@ -2,6 +2,7 @@
 // so these numbers are free to produce and are the same every time.
 import { countFillers } from "./fillerWords";
 import type { VoiceMessage } from "@/hooks/useVoiceSession";
+import { HESITATION_MS } from "@/voice/delivery";
 
 /** One spoken turn in a form that is safe to store (no audio). */
 export interface TurnRecord {
@@ -10,6 +11,12 @@ export interface TurnRecord {
   speechMs?: number;
   longestPauseMs?: number;
   responseDelayMs?: number;
+  /** Pauses of 0.3 s or more inside the turn, measured from the recording. */
+  pauses?: number[];
+  /** How long the speaker took to begin after the question ended. */
+  startDelayMs?: number;
+  /** How sure the speech recogniser was of the words, 0 to 1. */
+  clarity?: number;
 }
 
 export interface AnswerMetric {
@@ -19,6 +26,11 @@ export interface AnswerMetric {
   fillers: number;
   speechSec: number;
   longestPauseSec: number;
+  /** The fields below are absent on reports saved before they were measured. */
+  /** Pauses of 1.5 s or more inside the answer. */
+  hesitations?: number;
+  startDelaySec?: number;
+  clarity?: number;
 }
 
 export interface SessionMetrics {
@@ -35,7 +47,24 @@ export interface SessionMetrics {
   talkShare: number;
   /** Average wait between the user finishing and hearing the reply. */
   avgResponseDelaySec: number | null;
+  /** Delivery measured from the recording. Absent on reports saved before it existed. */
+  delivery?: {
+    /** Pauses of 1.5 s or more, across all answers. */
+    hesitations: number;
+    hesitationsPerMin: number | null;
+    /** Share of answering time spent in those pauses, 0 to 1. */
+    stalledShare: number | null;
+    /** Average time taken to begin an answer. */
+    avgStartDelaySec: number | null;
+    /** Recogniser confidence across the session, 0 to 1. Null when not reported. */
+    clarity: number | null;
+    /** Answers the recogniser struggled with (1-based positions among the user's turns). */
+    unclearAnswers: number[];
+  };
 }
+
+/** Below this the recogniser was guessing at a good share of the words. */
+export const UNCLEAR_BELOW = 0.65;
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 const wordCount = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
@@ -49,6 +78,9 @@ export function toTurnRecords(messages: VoiceMessage[]): TurnRecord[] {
       speechMs: m.meta?.speechMs || undefined,
       longestPauseMs: m.meta?.longestPauseMs || undefined,
       responseDelayMs: m.meta?.responseDelayMs,
+      pauses: m.meta?.pauses,
+      startDelayMs: m.meta?.startDelayMs,
+      clarity: m.meta?.clarity === undefined ? undefined : Math.round(m.meta.clarity * 1000) / 1000,
     }));
 }
 
@@ -65,6 +97,9 @@ export function computeMetrics(turns: TurnRecord[]): SessionMetrics {
       fillers: countFillers(t.content),
       speechSec: round1(speechSec),
       longestPauseSec: round1((t.longestPauseMs ?? 0) / 1000),
+      hesitations: t.pauses?.filter((p) => p >= HESITATION_MS).length,
+      startDelaySec: t.startDelayMs === undefined ? undefined : round1(t.startDelayMs / 1000),
+      clarity: t.clarity,
     };
   });
 
@@ -80,8 +115,41 @@ export function computeMetrics(turns: TurnRecord[]): SessionMetrics {
     .map((t) => t.responseDelayMs)
     .filter((d): d is number => typeof d === "number" && d >= 0);
 
+  const measured = userTurns.filter((t) => t.pauses);
+  const stalledMs = measured
+    .flatMap((t) => t.pauses ?? [])
+    .filter((p) => p >= HESITATION_MS)
+    .reduce((sum, p) => sum + p, 0);
+  const measuredTalkMs = measured.reduce((sum, t) => sum + (t.speechMs ?? 0), 0);
+  const hesitations = answers.reduce((sum, a) => sum + (a.hesitations ?? 0), 0);
+  const starts = answers
+    .map((a) => a.startDelaySec)
+    .filter((d): d is number => typeof d === "number");
+  // Weight clarity by how long each answer was, so a one-word reply cannot swing it.
+  const heard = answers.filter((a) => typeof a.clarity === "number" && a.speechSec > 0);
+  const heardSec = heard.reduce((sum, a) => sum + a.speechSec, 0);
+  const delivery: SessionMetrics["delivery"] = measured.length
+    ? {
+        hesitations,
+        hesitationsPerMin:
+          measuredTalkMs >= 10000 ? round1(hesitations / (measuredTalkMs / 60000)) : null,
+        stalledShare:
+          measuredTalkMs + stalledMs > 0 ? stalledMs / (measuredTalkMs + stalledMs) : null,
+        avgStartDelaySec: starts.length
+          ? round1(starts.reduce((sum, d) => sum + d, 0) / starts.length)
+          : null,
+        clarity: heardSec
+          ? heard.reduce((sum, a) => sum + (a.clarity ?? 0) * a.speechSec, 0) / heardSec
+          : null,
+        unclearAnswers: answers
+          .map((a, i) => (typeof a.clarity === "number" && a.clarity < UNCLEAR_BELOW ? i + 1 : 0))
+          .filter(Boolean),
+      }
+    : undefined;
+
   return {
     answers,
+    delivery,
     totalWords,
     avgWpm: timedSec >= 10 ? Math.round(timedWords / (timedSec / 60)) : null,
     fillers,
@@ -111,7 +179,89 @@ export function describeMetrics(m: SessionMetrics): string {
     );
   }
   if (m.longestPauseSec >= 2) lines.push(`Longest mid-answer pause: ${m.longestPauseSec} seconds.`);
+  const d = m.delivery;
+  if (d) {
+    lines.push(
+      `Hesitation pauses (1.5 seconds or longer, mid-answer): ${d.hesitations}` +
+        (d.hesitationsPerMin !== null ? `, ${d.hesitationsPerMin} per minute of speech.` : "."),
+    );
+    if (d.stalledShare !== null && d.stalledShare >= 0.05)
+      lines.push(`${Math.round(d.stalledShare * 100)}% of answering time was spent in those pauses.`);
+    if (d.avgStartDelaySec !== null)
+      lines.push(`Average time to begin answering after a question: ${d.avgStartDelaySec} seconds.`);
+    if (d.clarity !== null) {
+      lines.push(
+        `Speech recogniser confidence: ${Math.round(d.clarity * 100)}% (below ${Math.round(UNCLEAR_BELOW * 100)}% means the words were hard to make out: mumbling, trailing off or rushing).` +
+          (d.unclearAnswers.length
+            ? ` Hard to make out in answer ${d.unclearAnswers.join(", ")}.`
+            : ""),
+      );
+    }
+  }
   if (m.totalWords > 0)
     lines.push(`The speaker said ${Math.round(m.talkShare * 100)}% of all words.`);
   return lines.join("\n");
+}
+
+export interface DeliverySignal {
+  label: string;
+  value: string;
+  /** "steady" and "watch" come from fixed thresholds; "na" means it was not measured. */
+  state: "steady" | "watch" | "na";
+  note: string;
+}
+
+/**
+ * The measured delivery, each number judged against a fixed, stated threshold.
+ * These describe how the speaker sounded. They are not a reading of how they felt.
+ */
+export function deliverySignals(m: SessionMetrics): DeliverySignal[] {
+  const d = m.delivery;
+  const signals: DeliverySignal[] = [];
+  const add = (label: string, value: string | null, watch: boolean, note: string) =>
+    signals.push({
+      label,
+      value: value ?? "Not measured",
+      state: value === null ? "na" : watch ? "watch" : "steady",
+      note,
+    });
+
+  add(
+    "Pace",
+    m.avgWpm !== null ? `${m.avgWpm} words/min` : null,
+    m.avgWpm !== null && (m.avgWpm < 110 || m.avgWpm > 170),
+    m.avgWpm !== null && m.avgWpm > 170
+      ? "Fast. Over 170 is hard to follow."
+      : m.avgWpm !== null && m.avgWpm < 110
+        ? "Slow. Under 110 can sound unsure."
+        : "110 to 170 is easy to follow.",
+  );
+  add(
+    "Filler words",
+    m.fillersPerMin !== null ? `${m.fillersPerMin} per minute` : `${m.fillers} in total`,
+    (m.fillersPerMin ?? 0) > 4,
+    "Counted from the transcript, which can miss quiet ums. Over 4 a minute is noticeable.",
+  );
+  if (!d) return signals;
+  add(
+    "Long pauses",
+    d.hesitationsPerMin !== null ? `${d.hesitationsPerMin} per minute` : `${d.hesitations}`,
+    (d.hesitationsPerMin ?? 0) > 2,
+    `${d.hesitations} pause${d.hesitations === 1 ? "" : "s"} of 1.5 s or more; the longest was ${m.longestPauseSec} s. Short pauses are fine and are not counted.`,
+  );
+  add(
+    "Time to start answering",
+    d.avgStartDelaySec !== null ? `${d.avgStartDelaySec} s` : null,
+    (d.avgStartDelaySec ?? 0) > 3,
+    "From the end of the question to your first word. A second or two of thought is normal.",
+  );
+  add(
+    "Clear speech",
+    d.clarity !== null ? `${Math.round(d.clarity * 100)}%` : null,
+    d.clarity !== null && (d.clarity < UNCLEAR_BELOW || d.unclearAnswers.length > 0),
+    d.unclearAnswers.length
+      ? `How sure the speech recogniser was of your words. It struggled in answer ${d.unclearAnswers.join(", ")}: usually mumbling, trailing off or rushing.`
+      : "How sure the speech recogniser was of your words. Mumbling, trailing off and rushing pull it down.",
+  );
+  return signals;
 }

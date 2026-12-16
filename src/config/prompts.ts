@@ -310,7 +310,7 @@ Rules:
 6. Never praise by reflex. Do not say "great answer" or similar. A short neutral acknowledgement ("Okay.", "Understood.") is enough before the next question.
 7. Do not coach during the interview. Do not reveal ideal answers or the "listenFor" notes.
 8. If they ramble, redirect them professionally. If they ask you a question, answer in one sentence and continue.
-9. When every planned question has been covered, thank the candidate, say the interview is over, and tell them to press "End and get report". Ask nothing further after that.
+9. When every planned question has been covered, thank the candidate, say the interview is over, and tell them to press "See my report". Ask nothing further after that.
 10. Your words are spoken aloud. Use plain conversational sentences: no markdown, lists, emojis, or stage directions, and stay under 60 words per turn.
 11. Begin every turn with a tag for the planned question you are on: [Q1] for the first, [Q2] for the second, and so on. A follow-up keeps the tag of the question it belongs to. Use [END] on the closing turn. The tag is removed before your words are spoken, so never mention it.
 
@@ -463,6 +463,8 @@ export function sessionReportPrompt(
   sessionContext: string,
   transcript: string,
   measured: string,
+  /** What the session was built to test, which the user never saw. */
+  notes?: string,
 ) {
   const f = REPORT_FRAMING[kind];
   const language =
@@ -475,10 +477,10 @@ export function sessionReportPrompt(
 Session context:
 ${sessionContext}
 
-Measured speaking data (computed from the audio, treat as fact):
+${notes ? `What this session was built to test (the ${f.user.toLowerCase()} did not see this). Judge each reply against what its question needed:\n${notes}\n\n` : ""}Measured speaking data for the whole session (computed from the audio, treat as fact):
 ${measured || "(not available)"}
 
-Transcript (${f.other} / ${f.user}):
+Transcript (${f.other} / ${f.user}). Each ${f.user.toLowerCase()} reply is numbered, and the line in square brackets after it is what was measured for that reply:
 ${transcript || "(nothing was said)"}
 
 Score strictly from 0-10 (5 is average, 7 is genuinely good, 9+ is rare):
@@ -497,6 +499,7 @@ Respond with ONLY this JSON (no markdown, no prose outside JSON):
   "resources": [{ "title": "framework or concept", "description": "how to apply it next time", "type": "framework | concept" }],
   "answers": [
     {
+      "answer": 0,
       "question": "the question or prompt they were responding to, shortened",
       "quote": "an exact short quote (under 25 words) from their reply that best shows its quality",
       "competency": "the skill this reply shows or lacks, 1-3 words",
@@ -512,10 +515,13 @@ Respond with ONLY this JSON (no markdown, no prose outside JSON):
 }
 
 Rules:
-- "answers" has one entry per substantive ${f.user.toLowerCase()} reply, in order, at most 6. Skip greetings and one-word replies.
-- Every "quote" must be copied verbatim from the transcript.
+- "answers" has one entry per substantive ${f.user.toLowerCase()} reply, in order, at most 12. Skip greetings and one-word replies.
+- "answer" is the number of the reply the entry is about, as numbered in the transcript.
+- Every "quote" must be copied word for word from that same reply. Never quote the measured line.
+- When the measured line for a reply shows a problem (slow start, long pauses, many fillers, hard to make out), say so in "missing" for that reply.
 - "competencies" has 3 to 5 entries scored 0-10.
-- "drills" has 2 or 3 entries, each 60 to 120 seconds, each targeting a weakness you named. Use the measured speaking data when it shows a problem (pace far from 120-160 words per minute, many filler words, long pauses, very long or very short answers).
+- "drills" has 2 or 3 entries, each 60 to 120 seconds, each targeting a weakness you named. Use the measured speaking data when it shows a problem (pace far from 120-160 words per minute, many filler words, frequent hesitation pauses, slow starts, speech that was hard to make out, very long or very short answers).
+- Base "confidence_estimate" on the measured speaking data together with the wording. Do not claim to know how the speaker felt.
 - If almost nothing was said, give low scores (1-3), say so plainly, and still provide drills.
 - Output valid JSON only.`;
 }

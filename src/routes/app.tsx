@@ -41,6 +41,7 @@ import {
   sessionReportPrompt,
 } from "@/config/prompts";
 import { computeMetrics, describeMetrics } from "@/utils/speechMetrics";
+import { groundAnswers, reportTranscript } from "@/utils/reportEvidence";
 import { clearDraft, draftToTranscript, loadDraft, type SessionDraft } from "@/utils/sessionDraft";
 import { allowanceFrom, onLimitHit, useUsage } from "@/utils/usage";
 import { GuestOnly, SignInTrigger } from "@/components/AuthButton";
@@ -304,9 +305,22 @@ function PracticeApp() {
         const metrics = computeMetrics(result.turns);
         const fb = await generateReport(
           geminiApiKey,
-          sessionReportPrompt(result.kind, label, t, describeMetrics(metrics)),
+          sessionReportPrompt(
+            result.kind,
+            label,
+            // Numbered and measured reply by reply; the saved transcript stays plain.
+            reportTranscript(result.turns, reportSpeakerLabels(result.kind), metrics),
+            describeMetrics(metrics),
+            result.notes,
+          ),
         );
-        const full: FeedbackPayload = { ...fb, metrics, turns: result.turns };
+        const full: FeedbackPayload = {
+          ...fb,
+          // Feedback is shown only against words the user really said.
+          answers: fb.answers && groundAnswers(fb.answers, result.turns),
+          metrics,
+          turns: result.turns,
+        };
         const id = crypto.randomUUID();
         bump();
         addSession({
@@ -414,7 +428,7 @@ function PracticeApp() {
     const session = {
       durationSec,
       label: draft.label,
-      result: { kind: draft.kind, turns: draft.turns, audioUrls: [] },
+      result: { kind: draft.kind, turns: draft.turns, audioUrls: [], notes: draft.notes },
     };
     setActiveMode(mode);
     setTranscript(t);
