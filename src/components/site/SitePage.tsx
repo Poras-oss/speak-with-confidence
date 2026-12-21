@@ -16,6 +16,7 @@ import {
 } from "@/content/pages";
 import type { Block, Inline, UiStrings } from "@/content/types";
 import { FillerCounter } from "./FillerCounter";
+import { StarChecker } from "./StarChecker";
 import "../landing/landing.css";
 import "./site.css";
 
@@ -165,7 +166,11 @@ function BlockView({ block, locale, ui }: { block: Block; locale: Locale; ui: Ui
         </div>
       );
     case "tool":
-      return <FillerCounter s={ui.counter} />;
+      return block.id === "star-checker" ? (
+        <StarChecker s={ui.star} />
+      ) : (
+        <FillerCounter s={ui.counter} />
+      );
   }
 }
 

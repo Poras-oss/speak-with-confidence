@@ -84,6 +84,37 @@ export const PAGES: SitePage[] = [
     type: "guide",
     publishDate: "2027-01-08",
   },
+  {
+    id: "final-round-ai",
+    path: "/alternatives/final-round-ai",
+    type: "alternative",
+    publishDate: "2027-01-11",
+  },
+  {
+    id: "agentic-ai-interview-questions",
+    path: "/questions/agentic-ai-interview-questions",
+    type: "guide",
+    publishDate: "2027-01-13",
+  },
+  {
+    id: "gen-ai-interview-questions",
+    path: "/questions/gen-ai-interview-questions",
+    type: "guide",
+    publishDate: "2027-01-15",
+  },
+  {
+    id: "behavioral-interview-questions",
+    path: "/guides/behavioral-interview-questions",
+    type: "guide",
+    publishDate: "2027-01-18",
+  },
+  { id: "star-method", path: "/guides/star-method", type: "guide", publishDate: "2027-01-20" },
+  {
+    id: "star-answer-checker",
+    path: "/tools/star-answer-checker",
+    type: "tool",
+    publishDate: "2027-01-22",
+  },
 ];
 
 /* ---- Languages ------------------------------------------------------------ */

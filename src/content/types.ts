@@ -24,7 +24,7 @@ export type Block =
   | { t: "table"; head: string[]; rows: string[][] }
   | { t: "faq"; items: { q: string; a: string }[] }
   /** An interactive tool, placed where it should appear. */
-  | { t: "tool"; id: "filler-counter" };
+  | { t: "tool"; id: "filler-counter" | "star-checker" };
 
 export interface Source {
   /** Who wrote or published it, with the year. */
@@ -88,5 +88,28 @@ export interface UiStrings {
     maybe: string;
     found: string;
     marked: string;
+  };
+  star: {
+    label: string;
+    placeholder: string;
+    trySample: string;
+    clear: string;
+    note: string;
+    /** An English sample answer for the "try a sample" button. Keep it in English in every language. */
+    sample: string;
+    words: string;
+    time: string;
+    actionShare: string;
+    checklist: string;
+    labelled: string;
+    situation: string;
+    task: string;
+    action: string;
+    result: string;
+    checkParts: string;
+    checkAction: string;
+    checkNumber: string;
+    checkFirst: string;
+    checkLength: string;
   };
 }

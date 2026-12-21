@@ -29,6 +29,12 @@ const ui: UiStrings = {
     "how-to-stop-saying-um": 'Como parar de dizer "um"',
     "mock-interview-questions": "Perguntas de entrevista de emprego",
     "what-is-a-mock-interview": "O que é uma simulação de entrevista",
+    "final-round-ai": "Alternativa ao Final Round AI",
+    "agentic-ai-interview-questions": "Perguntas de entrevista sobre IA agêntica",
+    "gen-ai-interview-questions": "Perguntas de entrevista sobre IA generativa",
+    "behavioral-interview-questions": "Perguntas de entrevista comportamental",
+    "star-method": "Método STAR",
+    "star-answer-checker": "Verificador de respostas STAR",
   },
   counter: {
     label: "Texto para verificar as palavras de preenchimento",
@@ -50,6 +56,30 @@ const ui: UiStrings = {
     maybe: "Vale conferir",
     found: "O que foi encontrado",
     marked: "Seu texto, marcado",
+  },
+  star: {
+    label: "Resposta de entrevista para verificar",
+    placeholder:
+      "Cole aqui, em inglês, a sua resposta a uma pergunta de entrevista comportamental.",
+    trySample: "Testar com um exemplo de resposta",
+    clear: "Limpar",
+    note: "Nada do que você inserir aqui é enviado por esta página.",
+    sample:
+      "At my last company, in early 2026, our release process took a full day and failed about one time in four. I owned the deployment pipeline and was asked to make releases safer before the next quarter. First I timed each stage for two weeks and found that manual database checks took 5 of the 8 hours. I wrote scripts for the three checks we ran every time and tested them against the last ten releases. Then I added them to the pipeline and kept one manual review for schema changes. I also wrote a short runbook, walked the other four engineers through it, and paired with each of them on their first automated release. When one script flagged a false alarm, I fixed the check the same day so the team kept trusting it. As a result, releases dropped from 8 hours to 90 minutes and failures fell from 25% to about 5%. Since then I measure a process before I change it.",
+    words: "Palavras",
+    time: "Tempo para dizer",
+    actionShare: "Parcela de ação",
+    checklist: "Lista de verificação",
+    labelled: "Sua resposta, frase por frase",
+    situation: "Situação",
+    task: "Tarefa",
+    action: "Ação",
+    result: "Resultado",
+    checkParts: "Tem situação, tarefa, ação e resultado",
+    checkAction: "Pelo menos metade das palavras descreve as suas ações",
+    checkNumber: "O resultado inclui um número",
+    checkFirst: 'Você diz "I" pelo menos tantas vezes quanto "we"',
+    checkLength: "De 150 a 300 palavras (de um a dois minutos falando)",
   },
 };
 

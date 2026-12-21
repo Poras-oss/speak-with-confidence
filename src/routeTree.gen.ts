@@ -16,14 +16,20 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as VoiceMockInterviewRouteImport } from './routes/voice-mock-interview'
 import { Route as LocaleIndexRouteImport } from './routes/$locale/index'
 import { Route as LocaleSplatRouteImport } from './routes/$locale/$'
+import { Route as AlternativesFinalRoundAiRouteImport } from './routes/alternatives/final-round-ai'
 import { Route as AlternativesGoogleInterviewWarmupRouteImport } from './routes/alternatives/google-interview-warmup'
+import { Route as GuidesBehavioralInterviewQuestionsRouteImport } from './routes/guides/behavioral-interview-questions'
 import { Route as GuidesFillerWordsRouteImport } from './routes/guides/filler-words'
 import { Route as GuidesHowToStopSayingUmRouteImport } from './routes/guides/how-to-stop-saying-um'
 import { Route as GuidesHrInterviewQuestionsRouteImport } from './routes/guides/hr-interview-questions'
 import { Route as GuidesMockInterviewQuestionsRouteImport } from './routes/guides/mock-interview-questions'
+import { Route as GuidesStarMethodRouteImport } from './routes/guides/star-method'
 import { Route as GuidesTellMeAboutYourselfRouteImport } from './routes/guides/tell-me-about-yourself'
 import { Route as GuidesWhatIsAMockInterviewRouteImport } from './routes/guides/what-is-a-mock-interview'
+import { Route as QuestionsAgenticAiInterviewQuestionsRouteImport } from './routes/questions/agentic-ai-interview-questions'
+import { Route as QuestionsGenAiInterviewQuestionsRouteImport } from './routes/questions/gen-ai-interview-questions'
 import { Route as ToolsFillerWordCounterRouteImport } from './routes/tools/filler-word-counter'
+import { Route as ToolsStarAnswerCheckerRouteImport } from './routes/tools/star-answer-checker'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -61,10 +67,22 @@ const LocaleSplatRoute = LocaleSplatRouteImport.update({
   path: '/$locale/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AlternativesFinalRoundAiRoute =
+  AlternativesFinalRoundAiRouteImport.update({
+    id: '/alternatives/final-round-ai',
+    path: '/alternatives/final-round-ai',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AlternativesGoogleInterviewWarmupRoute =
   AlternativesGoogleInterviewWarmupRouteImport.update({
     id: '/alternatives/google-interview-warmup',
     path: '/alternatives/google-interview-warmup',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const GuidesBehavioralInterviewQuestionsRoute =
+  GuidesBehavioralInterviewQuestionsRouteImport.update({
+    id: '/guides/behavioral-interview-questions',
+    path: '/guides/behavioral-interview-questions',
     getParentRoute: () => rootRouteImport,
   } as any)
 const GuidesFillerWordsRoute = GuidesFillerWordsRouteImport.update({
@@ -89,6 +107,11 @@ const GuidesMockInterviewQuestionsRoute =
     path: '/guides/mock-interview-questions',
     getParentRoute: () => rootRouteImport,
   } as any)
+const GuidesStarMethodRoute = GuidesStarMethodRouteImport.update({
+  id: '/guides/star-method',
+  path: '/guides/star-method',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GuidesTellMeAboutYourselfRoute =
   GuidesTellMeAboutYourselfRouteImport.update({
     id: '/guides/tell-me-about-yourself',
@@ -101,9 +124,26 @@ const GuidesWhatIsAMockInterviewRoute =
     path: '/guides/what-is-a-mock-interview',
     getParentRoute: () => rootRouteImport,
   } as any)
+const QuestionsAgenticAiInterviewQuestionsRoute =
+  QuestionsAgenticAiInterviewQuestionsRouteImport.update({
+    id: '/questions/agentic-ai-interview-questions',
+    path: '/questions/agentic-ai-interview-questions',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const QuestionsGenAiInterviewQuestionsRoute =
+  QuestionsGenAiInterviewQuestionsRouteImport.update({
+    id: '/questions/gen-ai-interview-questions',
+    path: '/questions/gen-ai-interview-questions',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ToolsFillerWordCounterRoute = ToolsFillerWordCounterRouteImport.update({
   id: '/tools/filler-word-counter',
   path: '/tools/filler-word-counter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsStarAnswerCheckerRoute = ToolsStarAnswerCheckerRouteImport.update({
+  id: '/tools/star-answer-checker',
+  path: '/tools/star-answer-checker',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -114,14 +154,20 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/voice-mock-interview': typeof VoiceMockInterviewRoute
   '/$locale/$': typeof LocaleSplatRoute
+  '/alternatives/final-round-ai': typeof AlternativesFinalRoundAiRoute
   '/alternatives/google-interview-warmup': typeof AlternativesGoogleInterviewWarmupRoute
+  '/guides/behavioral-interview-questions': typeof GuidesBehavioralInterviewQuestionsRoute
   '/guides/filler-words': typeof GuidesFillerWordsRoute
   '/guides/how-to-stop-saying-um': typeof GuidesHowToStopSayingUmRoute
   '/guides/hr-interview-questions': typeof GuidesHrInterviewQuestionsRoute
   '/guides/mock-interview-questions': typeof GuidesMockInterviewQuestionsRoute
+  '/guides/star-method': typeof GuidesStarMethodRoute
   '/guides/tell-me-about-yourself': typeof GuidesTellMeAboutYourselfRoute
   '/guides/what-is-a-mock-interview': typeof GuidesWhatIsAMockInterviewRoute
+  '/questions/agentic-ai-interview-questions': typeof QuestionsAgenticAiInterviewQuestionsRoute
+  '/questions/gen-ai-interview-questions': typeof QuestionsGenAiInterviewQuestionsRoute
   '/tools/filler-word-counter': typeof ToolsFillerWordCounterRoute
+  '/tools/star-answer-checker': typeof ToolsStarAnswerCheckerRoute
   '/$locale/': typeof LocaleIndexRoute
 }
 export interface FileRoutesByTo {
@@ -131,14 +177,20 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/voice-mock-interview': typeof VoiceMockInterviewRoute
   '/$locale/$': typeof LocaleSplatRoute
+  '/alternatives/final-round-ai': typeof AlternativesFinalRoundAiRoute
   '/alternatives/google-interview-warmup': typeof AlternativesGoogleInterviewWarmupRoute
+  '/guides/behavioral-interview-questions': typeof GuidesBehavioralInterviewQuestionsRoute
   '/guides/filler-words': typeof GuidesFillerWordsRoute
   '/guides/how-to-stop-saying-um': typeof GuidesHowToStopSayingUmRoute
   '/guides/hr-interview-questions': typeof GuidesHrInterviewQuestionsRoute
   '/guides/mock-interview-questions': typeof GuidesMockInterviewQuestionsRoute
+  '/guides/star-method': typeof GuidesStarMethodRoute
   '/guides/tell-me-about-yourself': typeof GuidesTellMeAboutYourselfRoute
   '/guides/what-is-a-mock-interview': typeof GuidesWhatIsAMockInterviewRoute
+  '/questions/agentic-ai-interview-questions': typeof QuestionsAgenticAiInterviewQuestionsRoute
+  '/questions/gen-ai-interview-questions': typeof QuestionsGenAiInterviewQuestionsRoute
   '/tools/filler-word-counter': typeof ToolsFillerWordCounterRoute
+  '/tools/star-answer-checker': typeof ToolsStarAnswerCheckerRoute
   '/$locale': typeof LocaleIndexRoute
 }
 export interface FileRoutesById {
@@ -149,14 +201,20 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/voice-mock-interview': typeof VoiceMockInterviewRoute
   '/$locale/$': typeof LocaleSplatRoute
+  '/alternatives/final-round-ai': typeof AlternativesFinalRoundAiRoute
   '/alternatives/google-interview-warmup': typeof AlternativesGoogleInterviewWarmupRoute
+  '/guides/behavioral-interview-questions': typeof GuidesBehavioralInterviewQuestionsRoute
   '/guides/filler-words': typeof GuidesFillerWordsRoute
   '/guides/how-to-stop-saying-um': typeof GuidesHowToStopSayingUmRoute
   '/guides/hr-interview-questions': typeof GuidesHrInterviewQuestionsRoute
   '/guides/mock-interview-questions': typeof GuidesMockInterviewQuestionsRoute
+  '/guides/star-method': typeof GuidesStarMethodRoute
   '/guides/tell-me-about-yourself': typeof GuidesTellMeAboutYourselfRoute
   '/guides/what-is-a-mock-interview': typeof GuidesWhatIsAMockInterviewRoute
+  '/questions/agentic-ai-interview-questions': typeof QuestionsAgenticAiInterviewQuestionsRoute
+  '/questions/gen-ai-interview-questions': typeof QuestionsGenAiInterviewQuestionsRoute
   '/tools/filler-word-counter': typeof ToolsFillerWordCounterRoute
+  '/tools/star-answer-checker': typeof ToolsStarAnswerCheckerRoute
   '/$locale/': typeof LocaleIndexRoute
 }
 export interface FileRouteTypes {
@@ -168,14 +226,20 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/voice-mock-interview'
     | '/$locale/$'
+    | '/alternatives/final-round-ai'
     | '/alternatives/google-interview-warmup'
+    | '/guides/behavioral-interview-questions'
     | '/guides/filler-words'
     | '/guides/how-to-stop-saying-um'
     | '/guides/hr-interview-questions'
     | '/guides/mock-interview-questions'
+    | '/guides/star-method'
     | '/guides/tell-me-about-yourself'
     | '/guides/what-is-a-mock-interview'
+    | '/questions/agentic-ai-interview-questions'
+    | '/questions/gen-ai-interview-questions'
     | '/tools/filler-word-counter'
+    | '/tools/star-answer-checker'
     | '/$locale/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -185,14 +249,20 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/voice-mock-interview'
     | '/$locale/$'
+    | '/alternatives/final-round-ai'
     | '/alternatives/google-interview-warmup'
+    | '/guides/behavioral-interview-questions'
     | '/guides/filler-words'
     | '/guides/how-to-stop-saying-um'
     | '/guides/hr-interview-questions'
     | '/guides/mock-interview-questions'
+    | '/guides/star-method'
     | '/guides/tell-me-about-yourself'
     | '/guides/what-is-a-mock-interview'
+    | '/questions/agentic-ai-interview-questions'
+    | '/questions/gen-ai-interview-questions'
     | '/tools/filler-word-counter'
+    | '/tools/star-answer-checker'
     | '/$locale'
   id:
     | '__root__'
@@ -202,14 +272,20 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/voice-mock-interview'
     | '/$locale/$'
+    | '/alternatives/final-round-ai'
     | '/alternatives/google-interview-warmup'
+    | '/guides/behavioral-interview-questions'
     | '/guides/filler-words'
     | '/guides/how-to-stop-saying-um'
     | '/guides/hr-interview-questions'
     | '/guides/mock-interview-questions'
+    | '/guides/star-method'
     | '/guides/tell-me-about-yourself'
     | '/guides/what-is-a-mock-interview'
+    | '/questions/agentic-ai-interview-questions'
+    | '/questions/gen-ai-interview-questions'
     | '/tools/filler-word-counter'
+    | '/tools/star-answer-checker'
     | '/$locale/'
   fileRoutesById: FileRoutesById
 }
@@ -220,14 +296,20 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   VoiceMockInterviewRoute: typeof VoiceMockInterviewRoute
   LocaleSplatRoute: typeof LocaleSplatRoute
+  AlternativesFinalRoundAiRoute: typeof AlternativesFinalRoundAiRoute
   AlternativesGoogleInterviewWarmupRoute: typeof AlternativesGoogleInterviewWarmupRoute
+  GuidesBehavioralInterviewQuestionsRoute: typeof GuidesBehavioralInterviewQuestionsRoute
   GuidesFillerWordsRoute: typeof GuidesFillerWordsRoute
   GuidesHowToStopSayingUmRoute: typeof GuidesHowToStopSayingUmRoute
   GuidesHrInterviewQuestionsRoute: typeof GuidesHrInterviewQuestionsRoute
   GuidesMockInterviewQuestionsRoute: typeof GuidesMockInterviewQuestionsRoute
+  GuidesStarMethodRoute: typeof GuidesStarMethodRoute
   GuidesTellMeAboutYourselfRoute: typeof GuidesTellMeAboutYourselfRoute
   GuidesWhatIsAMockInterviewRoute: typeof GuidesWhatIsAMockInterviewRoute
+  QuestionsAgenticAiInterviewQuestionsRoute: typeof QuestionsAgenticAiInterviewQuestionsRoute
+  QuestionsGenAiInterviewQuestionsRoute: typeof QuestionsGenAiInterviewQuestionsRoute
   ToolsFillerWordCounterRoute: typeof ToolsFillerWordCounterRoute
+  ToolsStarAnswerCheckerRoute: typeof ToolsStarAnswerCheckerRoute
   LocaleIndexRoute: typeof LocaleIndexRoute
 }
 
@@ -282,11 +364,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/alternatives/final-round-ai': {
+      id: '/alternatives/final-round-ai'
+      path: '/alternatives/final-round-ai'
+      fullPath: '/alternatives/final-round-ai'
+      preLoaderRoute: typeof AlternativesFinalRoundAiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/alternatives/google-interview-warmup': {
       id: '/alternatives/google-interview-warmup'
       path: '/alternatives/google-interview-warmup'
       fullPath: '/alternatives/google-interview-warmup'
       preLoaderRoute: typeof AlternativesGoogleInterviewWarmupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/behavioral-interview-questions': {
+      id: '/guides/behavioral-interview-questions'
+      path: '/guides/behavioral-interview-questions'
+      fullPath: '/guides/behavioral-interview-questions'
+      preLoaderRoute: typeof GuidesBehavioralInterviewQuestionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/guides/filler-words': {
@@ -317,6 +413,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuidesMockInterviewQuestionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guides/star-method': {
+      id: '/guides/star-method'
+      path: '/guides/star-method'
+      fullPath: '/guides/star-method'
+      preLoaderRoute: typeof GuidesStarMethodRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guides/tell-me-about-yourself': {
       id: '/guides/tell-me-about-yourself'
       path: '/guides/tell-me-about-yourself'
@@ -331,11 +434,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuidesWhatIsAMockInterviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/questions/agentic-ai-interview-questions': {
+      id: '/questions/agentic-ai-interview-questions'
+      path: '/questions/agentic-ai-interview-questions'
+      fullPath: '/questions/agentic-ai-interview-questions'
+      preLoaderRoute: typeof QuestionsAgenticAiInterviewQuestionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/questions/gen-ai-interview-questions': {
+      id: '/questions/gen-ai-interview-questions'
+      path: '/questions/gen-ai-interview-questions'
+      fullPath: '/questions/gen-ai-interview-questions'
+      preLoaderRoute: typeof QuestionsGenAiInterviewQuestionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tools/filler-word-counter': {
       id: '/tools/filler-word-counter'
       path: '/tools/filler-word-counter'
       fullPath: '/tools/filler-word-counter'
       preLoaderRoute: typeof ToolsFillerWordCounterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/star-answer-checker': {
+      id: '/tools/star-answer-checker'
+      path: '/tools/star-answer-checker'
+      fullPath: '/tools/star-answer-checker'
+      preLoaderRoute: typeof ToolsStarAnswerCheckerRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -348,15 +472,23 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   VoiceMockInterviewRoute: VoiceMockInterviewRoute,
   LocaleSplatRoute: LocaleSplatRoute,
+  AlternativesFinalRoundAiRoute: AlternativesFinalRoundAiRoute,
   AlternativesGoogleInterviewWarmupRoute:
     AlternativesGoogleInterviewWarmupRoute,
+  GuidesBehavioralInterviewQuestionsRoute:
+    GuidesBehavioralInterviewQuestionsRoute,
   GuidesFillerWordsRoute: GuidesFillerWordsRoute,
   GuidesHowToStopSayingUmRoute: GuidesHowToStopSayingUmRoute,
   GuidesHrInterviewQuestionsRoute: GuidesHrInterviewQuestionsRoute,
   GuidesMockInterviewQuestionsRoute: GuidesMockInterviewQuestionsRoute,
+  GuidesStarMethodRoute: GuidesStarMethodRoute,
   GuidesTellMeAboutYourselfRoute: GuidesTellMeAboutYourselfRoute,
   GuidesWhatIsAMockInterviewRoute: GuidesWhatIsAMockInterviewRoute,
+  QuestionsAgenticAiInterviewQuestionsRoute:
+    QuestionsAgenticAiInterviewQuestionsRoute,
+  QuestionsGenAiInterviewQuestionsRoute: QuestionsGenAiInterviewQuestionsRoute,
   ToolsFillerWordCounterRoute: ToolsFillerWordCounterRoute,
+  ToolsStarAnswerCheckerRoute: ToolsStarAnswerCheckerRoute,
   LocaleIndexRoute: LocaleIndexRoute,
 }
 export const routeTree = rootRouteImport
