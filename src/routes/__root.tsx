@@ -11,6 +11,8 @@ import { ClerkProvider } from "@clerk/clerk-react";
 import appCss from "../styles.css?url";
 import { APP_NAME, APP_DESCRIPTION, SITE_URL, isIndexableHost } from "@/config/brand";
 import { requestHost } from "@/server/host.functions";
+import { startAnalytics } from "@/utils/analytics";
+import { useEffect } from "react";
 import { HREFLANG, isLocale } from "@/content/pages";
 
 const CLERK_PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
@@ -93,18 +95,18 @@ function RootShell({ children }: { children: React.ReactNode }) {
     <html lang={isLocale(locale) ? HREFLANG[locale] : "en"}>
       <head>
         <HeadContent />
-        {/* Google Analytics */}
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-6KKEZHE9C0" />
+        {/* Google Tag Manager. The first script queues the start event the container waits for. */}
         <script
           dangerouslySetInnerHTML={{
             __html: `
               window.dataLayer = window.dataLayer || [];
+              window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
               function gtag(){dataLayer.push(arguments);}
               gtag('js', new Date());
-              gtag('config', 'G-6KKEZHE9C0');
             `,
           }}
         />
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K7GSVQV7" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -133,6 +135,9 @@ function RootShell({ children }: { children: React.ReactNode }) {
 }
 
 function RootComponent() {
+  useEffect(() => {
+    void startAnalytics();
+  }, []);
   // If no Clerk key is configured, render the app without auth (graceful fallback).
   if (!CLERK_PUBLISHABLE_KEY || CLERK_PUBLISHABLE_KEY.includes("REPLACE_ME")) {
     if (typeof window !== "undefined") {
