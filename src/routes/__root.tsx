@@ -9,7 +9,8 @@ import {
 import { ClerkProvider } from "@clerk/clerk-react";
 
 import appCss from "../styles.css?url";
-import { APP_NAME, APP_DESCRIPTION, SITE_URL } from "@/config/brand";
+import { APP_NAME, APP_DESCRIPTION, SITE_URL, isIndexableHost } from "@/config/brand";
+import { requestHost } from "@/server/host.functions";
 import { HREFLANG, isLocale } from "@/content/pages";
 
 const CLERK_PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
@@ -37,8 +38,20 @@ function NotFoundComponent() {
 }
 
 export const Route = createRootRoute({
-  head: () => ({
+  // Which address the page was asked for. Known from the request on the server
+  // and from the address bar in the browser, so it costs no extra request.
+  loader: async () => ({
+    indexable: isIndexableHost(
+      typeof window === "undefined" ? await requestHost() : window.location.host,
+    ),
+  }),
+  staleTime: Infinity,
+  head: ({ loaderData }) => ({
     meta: [
+      // Every address other than the canonical one asks not to be indexed.
+      ...(loaderData && !loaderData.indexable
+        ? [{ name: "robots", content: "noindex, nofollow" }]
+        : []),
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: `${APP_NAME}: voice-first AI mock interviews` },
