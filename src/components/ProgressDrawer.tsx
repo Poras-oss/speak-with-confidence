@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import type { SessionRecord } from "@/hooks/useSessionStore";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
+import { useT } from "@/i18n";
 
 interface Props {
   open: boolean;
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export function ProgressDrawer({ open, sessions, onClose }: Props) {
+  const t = useT();
   // We need to reverse sessions so they are chronological (oldest first)
   const chronologicalSessions = useMemo(() => [...sessions].reverse(), [sessions]);
 
@@ -52,7 +54,7 @@ export function ProgressDrawer({ open, sessions, onClose }: Props) {
     return chronologicalSessions.map((s, index) => {
       const { structure, clarity, completeness, confidence_estimate } = s.feedback.scores;
       return {
-        name: `Rep ${index + 1}`,
+        name: t("Rep {number}", { number: index + 1 }),
         Structure: structure,
         Clarity: clarity,
         Completeness: completeness,
@@ -60,13 +62,13 @@ export function ProgressDrawer({ open, sessions, onClose }: Props) {
         Overall: (structure + clarity + completeness + confidence_estimate) / 4,
       };
     });
-  }, [chronologicalSessions]);
+  }, [chronologicalSessions, t]);
 
   const metrics = [
-    { key: "structure" as const, label: "Structure" },
-    { key: "clarity" as const, label: "Clarity" },
-    { key: "completeness" as const, label: "Completeness" },
-    { key: "confidence_estimate" as const, label: "Confidence" },
+    { key: "structure" as const, label: t("Structure") },
+    { key: "clarity" as const, label: t("Clarity") },
+    { key: "completeness" as const, label: t("Completeness") },
+    { key: "confidence_estimate" as const, label: t("Confidence") },
   ];
 
   // Competency scores come from spoken-session reports. Names are free text from
@@ -120,11 +122,11 @@ export function ProgressDrawer({ open, sessions, onClose }: Props) {
         className="w-full sm:max-w-3xl p-0 gap-0 overflow-y-auto bg-card border-border [&>button]:hidden"
       >
         <div className="p-6 border-b border-border flex items-center justify-between sticky top-0 bg-card z-10">
-          <SheetTitle className="text-warm text-lg font-medium">Your progress</SheetTitle>
-          <SheetDescription className="sr-only">How your scores have changed across sessions.</SheetDescription>
+          <SheetTitle className="text-warm text-lg font-medium">{t("Your progress")}</SheetTitle>
+          <SheetDescription className="sr-only">{t("How your scores have changed across sessions.")}</SheetDescription>
           <button
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("Close")}
             className="text-warm-muted hover:text-warm transition text-xl"
           >
             ×
@@ -134,21 +136,21 @@ export function ProgressDrawer({ open, sessions, onClose }: Props) {
         <div className="p-6">
           {sessions.length < 2 ? (
             <div className="text-center py-20">
-              <p className="text-warm-muted text-sm italic mb-2">Not enough data to generate a report.</p>
-              <p className="text-warm-muted/70 text-xs">Complete at least 2 sessions to see your progress.</p>
+              <p className="text-warm-muted text-sm italic mb-2">{t("Not enough data to generate a report.")}</p>
+              <p className="text-warm-muted/70 text-xs">{t("Complete at least 2 sessions to see your progress.")}</p>
             </div>
           ) : (
             <>
               {/* Summary Section */}
               <div className="mb-8">
-                <h3 className="text-sm uppercase tracking-widest text-warm-muted mb-4">Overall Trajectory</h3>
+                <h3 className="text-sm uppercase tracking-widest text-warm-muted mb-4">{t("Overall Trajectory")}</h3>
                 <div className="bg-secondary/30 border border-border rounded-xl p-5 flex items-center justify-between">
                   <div>
-                    <div className="text-xs text-warm-muted uppercase tracking-wider mb-1">Baseline (First {baselineCount})</div>
+                    <div className="text-xs text-warm-muted uppercase tracking-wider mb-1">{t("Baseline (First {count})", { count: baselineCount })}</div>
                     <div className="text-3xl font-light text-warm">{overallBaseline.toFixed(1)}</div>
                   </div>
                   <div className="flex flex-col items-center justify-center">
-                    <span className="text-[10px] text-warm-muted uppercase tracking-widest mb-1">Improvement</span>
+                    <span className="text-[10px] text-warm-muted uppercase tracking-widest mb-1">{t("Improvement")}</span>
                     <span 
                       className="text-xl font-medium px-3 py-1 rounded-md"
                       style={{ 
@@ -160,7 +162,7 @@ export function ProgressDrawer({ open, sessions, onClose }: Props) {
                     </span>
                   </div>
                   <div className="text-right">
-                    <div className="text-xs text-warm-muted uppercase tracking-wider mb-1">Recent (Last {baselineCount})</div>
+                    <div className="text-xs text-warm-muted uppercase tracking-wider mb-1">{t("Recent (Last {count})", { count: baselineCount })}</div>
                     <div className="text-3xl font-light text-warm">{overallRecent.toFixed(1)}</div>
                   </div>
                 </div>
@@ -168,7 +170,7 @@ export function ProgressDrawer({ open, sessions, onClose }: Props) {
 
               {/* Detailed Metrics */}
               <div className="mb-10">
-                <h3 className="text-sm uppercase tracking-widest text-warm-muted mb-4">Metrics Breakdown</h3>
+                <h3 className="text-sm uppercase tracking-widest text-warm-muted mb-4">{t("Metrics Breakdown")}</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {metrics.map(({ key, label }) => {
                     const base = calcAvg(baselineSessions, key);
@@ -178,7 +180,7 @@ export function ProgressDrawer({ open, sessions, onClose }: Props) {
                         <div className="text-xs text-warm-muted uppercase tracking-wider mb-3">{label}</div>
                         <div className="flex items-end justify-between mt-auto">
                           <div>
-                            <div className="text-[10px] text-warm-muted/60 mb-0.5">Now</div>
+                            <div className="text-[10px] text-warm-muted/60 mb-0.5">{t("Now")}</div>
                             <div className="text-xl text-warm font-medium">{recent.toFixed(1)}</div>
                           </div>
                           <div 
@@ -196,7 +198,7 @@ export function ProgressDrawer({ open, sessions, onClose }: Props) {
 
               {competencyTrends.length > 0 && (
                 <div className="mb-10">
-                  <h3 className="text-sm uppercase tracking-widest text-warm-muted mb-4">Competencies</h3>
+                  <h3 className="text-sm uppercase tracking-widest text-warm-muted mb-4">{t("Competencies")}</h3>
                   <div className="bg-card border border-border rounded-xl p-5 space-y-3">
                     {competencyTrends.map((c) => (
                       <div key={c.name} className="flex items-center gap-3">
@@ -210,8 +212,11 @@ export function ProgressDrawer({ open, sessions, onClose }: Props) {
                           style={{ color: c.count > 1 ? getDeltaColor(c.first, c.latest) : "var(--color-warm-muted)" }}
                         >
                           {c.count > 1
-                            ? `${c.latest - c.first >= 0 ? "+" : ""}${c.latest - c.first} over ${c.count}`
-                            : "1 session"}
+                            ? t("{change} over {count}", {
+                                change: `${c.latest - c.first >= 0 ? "+" : ""}${c.latest - c.first}`,
+                                count: c.count,
+                              })
+                            : t("1 session")}
                         </span>
                       </div>
                     ))}
@@ -221,14 +226,14 @@ export function ProgressDrawer({ open, sessions, onClose }: Props) {
 
               {speakingTrend.length > 0 && (
                 <div className="mb-10">
-                  <h3 className="text-sm uppercase tracking-widest text-warm-muted mb-4">Speaking, last sessions</h3>
+                  <h3 className="text-sm uppercase tracking-widest text-warm-muted mb-4">{t("Speaking, last sessions")}</h3>
                   <div className="bg-card border border-border rounded-xl p-5">
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="text-left text-xs text-warm-muted uppercase tracking-wider">
-                          <th className="font-normal pb-2">Date</th>
-                          <th className="font-normal pb-2 text-right">Pace (words/min)</th>
-                          <th className="font-normal pb-2 text-right">Fillers per minute</th>
+                          <th className="font-normal pb-2">{t("Date")}</th>
+                          <th className="font-normal pb-2 text-right">{t("Pace (words/min)")}</th>
+                          <th className="font-normal pb-2 text-right">{t("Fillers per minute")}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -236,7 +241,7 @@ export function ProgressDrawer({ open, sessions, onClose }: Props) {
                           <tr key={i} className="border-t border-border/40 text-warm">
                             <td className="py-2">{row.date}</td>
                             <td className="py-2 text-right tabular-nums">{row.wpm}</td>
-                            <td className="py-2 text-right tabular-nums">{row.fillers ?? "n/a"}</td>
+                            <td className="py-2 text-right tabular-nums">{row.fillers ?? t("n/a")}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -247,7 +252,7 @@ export function ProgressDrawer({ open, sessions, onClose }: Props) {
 
               {/* Chart */}
               <div>
-                <h3 className="text-sm uppercase tracking-widest text-warm-muted mb-4">Performance Over Time</h3>
+                <h3 className="text-sm uppercase tracking-widest text-warm-muted mb-4">{t("Performance Over Time")}</h3>
                 <div className="bg-card border border-border rounded-xl p-5 h-[400px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={chartData} margin={{ top: 5, right: 20, bottom: 5, left: -20 }}>
@@ -265,11 +270,11 @@ export function ProgressDrawer({ open, sessions, onClose }: Props) {
                         labelStyle={{ color: "var(--color-warm-muted)", marginBottom: "4px" }}
                       />
                       <Legend iconType="circle" wrapperStyle={{ paddingTop: "20px", fontSize: "12px", color: "var(--color-warm-muted)" }} />
-                      <Line type="monotone" dataKey="Overall" stroke="var(--color-primary)" strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 6 }} />
-                      <Line type="monotone" dataKey="Structure" stroke="var(--color-you)" strokeWidth={2} strokeOpacity={0.6} dot={false} />
-                      <Line type="monotone" dataKey="Clarity" stroke="var(--color-success)" strokeWidth={2} strokeOpacity={0.6} dot={false} />
-                      <Line type="monotone" dataKey="Completeness" stroke="var(--color-amber-soft)" strokeWidth={2} strokeOpacity={0.6} dot={false} />
-                      <Line type="monotone" dataKey="Confidence" stroke="var(--color-warm-muted)" strokeWidth={2} strokeOpacity={0.6} dot={false} />
+                      <Line type="monotone" dataKey="Overall" name={t("Overall")} stroke="var(--color-primary)" strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 6 }} />
+                      <Line type="monotone" dataKey="Structure" name={t("Structure")} stroke="var(--color-you)" strokeWidth={2} strokeOpacity={0.6} dot={false} />
+                      <Line type="monotone" dataKey="Clarity" name={t("Clarity")} stroke="var(--color-success)" strokeWidth={2} strokeOpacity={0.6} dot={false} />
+                      <Line type="monotone" dataKey="Completeness" name={t("Completeness")} stroke="var(--color-amber-soft)" strokeWidth={2} strokeOpacity={0.6} dot={false} />
+                      <Line type="monotone" dataKey="Confidence" name={t("Confidence")} stroke="var(--color-warm-muted)" strokeWidth={2} strokeOpacity={0.6} dot={false} />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>

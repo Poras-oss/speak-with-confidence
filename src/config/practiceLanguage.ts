@@ -28,7 +28,7 @@ export const PRACTICE_LANGUAGES: PracticeLanguage[] = [
 
 export const PRACTICE_LANGUAGE_CODES = PRACTICE_LANGUAGES.map((l) => l.code);
 
-const SETTINGS_KEY = "voxmind:settings";
+const SETTINGS_KEY = "mockaloud:settings";
 
 export function findPracticeLanguage(code: string | undefined): PracticeLanguage {
   return PRACTICE_LANGUAGES.find((l) => l.code === code) ?? PRACTICE_LANGUAGES[0];

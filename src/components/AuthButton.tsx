@@ -1,5 +1,6 @@
 import { SignedIn, SignedOut, SignInButton, UserButton, useClerk } from "@clerk/clerk-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { useT } from "@/i18n";
 
 const CLERK_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
 /** False when no Clerk key is configured; the app then runs without accounts. */
@@ -16,6 +17,7 @@ function useMounted() {
  * Returns null gracefully if no key is set, so the app stays usable.
  */
 export function AuthButton() {
+  const t = useT();
   const mounted = useMounted();
   if (!clerkEnabled || !mounted) return null;
 
@@ -24,7 +26,7 @@ export function AuthButton() {
       <SignedOut>
         <SignInButton mode="modal">
           <button className="text-xs text-warm-muted hover:text-warm transition px-3 py-1.5 rounded-lg hover:bg-accent/40">
-            Sign in
+            {t("Sign in")}
           </button>
         </SignInButton>
       </SignedOut>

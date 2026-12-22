@@ -46,6 +46,7 @@ import { clearDraft, draftToTranscript, loadDraft, type SessionDraft } from "@/u
 import { allowanceFrom, onLimitHit, useUsage } from "@/utils/usage";
 import { GuestOnly, SignInTrigger } from "@/components/AuthButton";
 import { PracticeLanguageNotice } from "@/components/site/PracticeLanguageNotice";
+import { tx, useT } from "@/i18n";
 
 /** Rough sense of where the user is, from the browser's time zone. No location prompt. */
 function regionHint(): string | undefined {
@@ -87,9 +88,11 @@ const VOICE_MODES: ModeId[] = ["interview", "conversation", "devsim", "pitch"];
 const isVoiceMode = (mode: ModeId | string | null) =>
   !!mode && VOICE_MODES.includes(mode as ModeId);
 
-const LIMIT_MESSAGE = "You've reached today's free limit. Upgrade or come back tomorrow.";
+// Messages are kept in English in state and translated where they are shown.
+const LIMIT_MESSAGE = tx("You've reached today's free limit. Upgrade or come back tomorrow.");
 
 function PracticeApp() {
+  const t = useT();
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => {
     setHydrated(true);
@@ -170,7 +173,7 @@ function PracticeApp() {
       setModelStatus({
         status: "error",
         progress: 0,
-        message: e?.message || "Failed to load model",
+        message: e?.message || tx("Failed to load model"),
       });
     });
   }, [settings.sttEngine, settings.whisperModel]);
@@ -228,14 +231,14 @@ function PracticeApp() {
         } else prompt = gdTopicPrompt();
         const q = await generateText(geminiApiKey, prompt);
         if (!q) {
-          setQuestionError("Empty response from AI. Try again.");
+          setQuestionError(tx("Empty response from AI. Try again."));
           return;
         }
         setQuestion(q);
       } catch (e: any) {
         console.error("[fetchQuestion]", e?.message);
         setQuestionError(
-          handleLimit(e) ? LIMIT_MESSAGE : e?.message || "Couldn't fetch a question. Try again.",
+          handleLimit(e) ? LIMIT_MESSAGE : e?.message || tx("Couldn't fetch a question. Try again."),
         );
       } finally {
         setQuestionLoading(false);
@@ -345,7 +348,9 @@ function PracticeApp() {
         setFeedbackError(
           handleLimit(e)
             ? LIMIT_MESSAGE
-            : "We couldn't build your report this time. Your conversation is saved, so you can try again.",
+            : tx(
+                "We couldn't build your report this time. Your conversation is saved, so you can try again.",
+              ),
         );
         setFeedbackLoading(false);
       }
@@ -384,7 +389,7 @@ function PracticeApp() {
       openReport(id);
     } catch (e) {
       setFeedbackError(
-        handleLimit(e) ? LIMIT_MESSAGE : "We couldn't generate feedback this time. Try again.",
+        handleLimit(e) ? LIMIT_MESSAGE : tx("We couldn't generate feedback this time. Try again."),
       );
       setFeedbackLoading(false);
     }
@@ -523,7 +528,7 @@ function PracticeApp() {
           topicLabel={activeMode === "technical" ? settings.domain : undefined}
           question={question}
           questionLoading={questionLoading}
-          questionError={questionError}
+          questionError={questionError ? t(questionError) : null}
           durationSec={activeMode === "drill" ? drillSeconds : settings.duration}
           onFinish={finishSession}
           onSkip={skipQuestion}
@@ -579,7 +584,7 @@ function PracticeApp() {
           transcript={transcript}
           feedback={null}
           loading={feedbackLoading}
-          error={feedbackError}
+          error={feedbackError ? t(feedbackError) : null}
           showFillers={settings.showFillers}
           mode={activeMode || undefined}
           onRetry={retryFeedback}
@@ -614,11 +619,13 @@ function PracticeApp() {
             <GuestOnly>
               <div className="bg-card border border-primary/40 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <p className="text-sm text-warm-muted">
-                  <span className="text-warm font-medium">This report is only saved in this browser.</span>{" "}
-                  Sign in to keep it in your account and open it on any device.
+                  <span className="text-warm font-medium">
+                    {t("This report is only saved in this browser.")}
+                  </span>{" "}
+                  {t("Sign in to keep it in your account and open it on any device.")}
                 </p>
                 <SignInTrigger className="shrink-0 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition">
-                  Sign in to save it
+                  {t("Sign in to save it")}
                 </SignInTrigger>
               </div>
             </GuestOnly>

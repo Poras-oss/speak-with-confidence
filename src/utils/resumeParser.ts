@@ -1,4 +1,5 @@
 // Browser-side resume text extraction. Supports PDF (via pdfjs-dist) and plain text.
+import { tx } from "@/i18n";
 import * as pdfjsLib from "pdfjs-dist";
 // Vite-friendly worker import
 // @ts-ignore
@@ -17,7 +18,7 @@ export async function extractResumeText(file: File): Promise<string> {
   if (name.endsWith(".pdf") || file.type === "application/pdf") {
     return await extractPdfText(file);
   }
-  throw new Error("Unsupported file type. Please upload a PDF or TXT resume.");
+  throw new Error(tx("Unsupported file type. Please upload a PDF or TXT resume."));
 }
 
 async function extractPdfText(file: File): Promise<string> {

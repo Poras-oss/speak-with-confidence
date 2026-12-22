@@ -5,6 +5,7 @@ import { MicHelp } from "./MicCheck";
 import { WordStream } from "./SpeakingStage";
 import { VoiceOrb, type OrbMode } from "./VoiceOrb";
 import type { ModeConfig } from "@/config/modes";
+import { useT } from "@/i18n";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -41,6 +42,7 @@ export function SessionScreen({
   onSkip,
   onExit,
 }: Props) {
+  const t = useT();
   const sr = useTranscriber();
   const [elapsed, setElapsed] = useState(0);
   const [started, setStarted] = useState(false);
@@ -109,7 +111,7 @@ export function SessionScreen({
   // Timer
   useEffect(() => {
     if (!started) return;
-    const t = setInterval(() => {
+    const timer = setInterval(() => {
       setElapsed((e) => {
         const next = e + 1;
         if (next >= latestDurationRef.current && !finishedRef.current) {
@@ -118,7 +120,7 @@ export function SessionScreen({
         return next;
       });
     }, 1000);
-    return () => clearInterval(t);
+    return () => clearInterval(timer);
   }, [started]);
 
   // Auto finish when time is up AND they stop speaking
@@ -170,16 +172,18 @@ export function SessionScreen({
   const status = questionLoading
     ? ""
     : finishing
-      ? "Reading your answer…"
+      ? t("Reading your answer…")
       : !started
-        ? "Read it, take a breath, then start."
+        ? t("Read it, take a breath, then start.")
         : downloading
-          ? `Getting speech recognition ready · ${Math.round((sr.loadStatus?.progress || 0) * 100)}%`
+          ? t("Getting speech recognition ready · {percent}%", {
+              percent: Math.round((sr.loadStatus?.progress || 0) * 100),
+            })
           : timeUp
-            ? "Time's up. Finish your sentence."
+            ? t("Time's up. Finish your sentence.")
             : sr.isVoiceActive || wordCount > 0
-              ? "Listening…"
-              : "Go ahead. Just start talking.";
+              ? t("Listening…")
+              : t("Go ahead. Just start talking.");
 
   return (
     <div className="stage h-dvh flex flex-col overflow-hidden select-none">
@@ -189,14 +193,14 @@ export function SessionScreen({
           className="justify-self-start flex items-center gap-2 text-sm text-warm-muted hover:text-warm transition px-3 py-2 rounded-full hover:bg-secondary"
         >
           <X className="w-4 h-4" />
-          <span className="hidden sm:inline">Exit</span>
+          <span className="hidden sm:inline">{t("Exit")}</span>
         </button>
         <span
           className={`text-lg font-semibold tabular-nums ${
             started && remaining <= 10 ? "text-amber-soft" : "text-warm"
           }`}
           role="timer"
-          aria-label={`${mins} minutes ${secs} seconds left`}
+          aria-label={t("{mins} minutes {secs} seconds left", { mins, secs })}
         >
           {mins}:{String(secs).padStart(2, "0")}
         </span>
@@ -208,7 +212,7 @@ export function SessionScreen({
               className="flex items-center gap-2 text-sm text-warm-muted hover:text-warm transition px-3 py-2 rounded-full hover:bg-secondary disabled:opacity-40"
             >
               <RefreshCw className="w-4 h-4" />
-              <span className="hidden sm:inline">New question</span>
+              <span className="hidden sm:inline">{t("New question")}</span>
             </button>
           )}
         </div>
@@ -218,10 +222,12 @@ export function SessionScreen({
         <section className="flex-1 min-h-0 w-full max-w-3xl flex flex-col justify-center py-3">
           <div className="max-h-full overflow-y-auto select-text">
             <p className="text-[11px] uppercase tracking-[0.22em] text-interviewer mb-2">
-              {[mode.name, difficultyLabel, topicLabel].filter(Boolean).join(" · ")}
+              {[t(mode.name), difficultyLabel && t(difficultyLabel), topicLabel && t(topicLabel)]
+                .filter(Boolean)
+                .join(" · ")}
             </p>
             {questionLoading ? (
-              <p className="text-warm-muted text-lg animate-pulse">Finding you a question…</p>
+              <p className="text-warm-muted text-lg animate-pulse">{t("Finding you a question…")}</p>
             ) : questionError ? (
               <p className="text-destructive text-base">{questionError}</p>
             ) : (
@@ -279,7 +285,7 @@ export function SessionScreen({
             className="h-14 px-9 rounded-full bg-you text-canvas text-base font-semibold flex items-center gap-2.5 transition hover:opacity-90 disabled:opacity-30"
           >
             <Mic className="w-5 h-5" />
-            Start talking
+            {t("Start talking")}
           </button>
         ) : (
           <button
@@ -288,16 +294,24 @@ export function SessionScreen({
             className="h-14 px-9 rounded-full bg-you text-canvas text-base font-semibold flex items-center gap-2.5 transition hover:opacity-90 disabled:opacity-40"
           >
             <Check className="w-5 h-5" strokeWidth={3} />
-            {finishing ? "One moment…" : "I'm done"}
+            {finishing ? t("One moment…") : t("I'm done")}
           </button>
         )}
         <p className="text-xs text-warm-muted">
           {!started ? (
-            `You get ${durationSec >= 60 ? `${Math.round(durationSec / 6) / 10} minute${durationSec === 60 ? "" : "s"}` : `${durationSec} seconds`}. The clock starts when you do.`
+            durationSec === 60 ? (
+              t("You get 1 minute. The clock starts when you do.")
+            ) : durationSec > 60 ? (
+              t("You get {count} minutes. The clock starts when you do.", {
+                count: Math.round(durationSec / 6) / 10,
+              })
+            ) : (
+              t("You get {count} seconds. The clock starts when you do.", { count: durationSec })
+            )
           ) : (
             <>
-              <span className="text-warm tabular-nums">{wordCount}</span> word
-              {wordCount === 1 ? "" : "s"} spoken
+              <span className="text-warm tabular-nums">{wordCount}</span>{" "}
+              {wordCount === 1 ? t("word spoken") : t("words spoken")}
             </>
           )}
         </p>
@@ -306,15 +320,16 @@ export function SessionScreen({
       <AlertDialog open={confirmExit} onOpenChange={setConfirmExit}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Leave without feedback?</AlertDialogTitle>
+            <AlertDialogTitle>{t("Leave without feedback?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              You're still recording. If you leave now, this answer is discarded. The timer keeps
-              running while you decide.
+              {t(
+                "You're still recording. If you leave now, this answer is discarded. The timer keeps running while you decide.",
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep recording</AlertDialogCancel>
-            <AlertDialogAction onClick={onExit}>Leave</AlertDialogAction>
+            <AlertDialogCancel>{t("Keep recording")}</AlertDialogCancel>
+            <AlertDialogAction onClick={onExit}>{t("Leave")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

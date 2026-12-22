@@ -12,6 +12,7 @@ import { AuthButton } from "./AuthButton";
 import { ArrowRight, BarChart3, Clock, Flame, History, Mic, Settings } from "lucide-react";
 import { ModeIcon } from "./ModeIcon";
 import { VoiceOrb } from "./VoiceOrb";
+import { useT } from "@/i18n";
 
 interface Props {
   onPick: (mode: ModeId) => void;
@@ -69,6 +70,7 @@ export function HomeScreen({
   allowance,
   onUpgrade,
 }: Props) {
+  const t = useT();
   const [daysLeft, setDaysLeft] = useState<number | null>(null);
   useEffect(() => {
     setDaysLeft(daysUntilInterview(loadInterviewSetup().interviewDate));
@@ -81,10 +83,12 @@ export function HomeScreen({
   const minutes = Math.round(sessions.reduce((sum, x) => sum + (x.durationSec || 0), 0) / 60);
   const interviewLine =
     daysLeft === null
-      ? "Talk to an interviewer that listens, asks follow-ups and tells you how you did."
+      ? t("Talk to an interviewer that listens, asks follow-ups and tells you how you did.")
       : daysLeft === 0
-        ? "Your interview is today. One more run-through?"
-        : `${daysLeft} day${daysLeft === 1 ? "" : "s"} until your interview. Let's get a round in.`;
+        ? t("Your interview is today. One more run-through?")
+        : daysLeft === 1
+          ? t("{count} day until your interview. Let's get a round in.", { count: daysLeft })
+          : t("{count} days until your interview. Let's get a round in.", { count: daysLeft });
 
   return (
     <div className="min-h-screen flex flex-col bg-canvas">
@@ -94,9 +98,9 @@ export function HomeScreen({
         </div>
         <nav className="flex items-center gap-1">
           {[
-            { label: "Progress", onClick: onOpenProgress, Icon: BarChart3 },
-            { label: "History", onClick: onOpenHistory, Icon: History },
-            { label: "Settings", onClick: onOpenSettings, Icon: Settings },
+            { label: t("Progress"), onClick: onOpenProgress, Icon: BarChart3 },
+            { label: t("History"), onClick: onOpenHistory, Icon: History },
+            { label: t("Settings"), onClick: onOpenSettings, Icon: Settings },
           ].map(({ label, onClick, Icon }) => (
             <button
               key={label}
@@ -119,7 +123,7 @@ export function HomeScreen({
           <section className="flex flex-col items-center text-center animate-fade-up">
             <VoiceOrb mode="idle" getLevel={restLevel} className="w-40 h-40 sm:w-48 sm:h-48" />
             <h1 className="text-3xl sm:text-5xl text-warm font-semibold tracking-tight leading-[1.05] text-balance -mt-2">
-              {sessions.length > 0 ? "Ready for another round?" : "Say it out loud."}
+              {sessions.length > 0 ? t("Ready for another round?") : t("Say it out loud.")}
             </h1>
             <p className="text-warm-muted text-base sm:text-lg leading-relaxed mt-3 max-w-md text-balance">
               {interviewLine}
@@ -130,7 +134,7 @@ export function HomeScreen({
               className="mt-6 h-14 px-8 rounded-full bg-primary text-primary-foreground text-base font-semibold flex items-center gap-2.5 hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Mic className="w-5 h-5" />
-              Start a mock interview
+              {t("Start a mock interview")}
             </button>
 
             {isPremium ? (
@@ -138,7 +142,7 @@ export function HomeScreen({
                 onClick={onUpgrade}
                 className="mt-4 text-xs text-primary hover:underline underline-offset-4"
               >
-                Premium · no daily limit
+                {t("Premium · no daily limit")}
               </button>
             ) : (
               allowance && (
@@ -151,17 +155,23 @@ export function HomeScreen({
                     }
                   >
                     {allowance.exhausted
-                      ? "Today's free limit is reached"
+                      ? t("Today's free limit is reached")
                       : allowance.sessionsLeft === 0
-                        ? "Less than one free interview left today"
-                        : `About ${allowance.sessionsLeft} free interview${allowance.sessionsLeft === 1 ? "" : "s"} left today`}
+                        ? t("Less than one free interview left today")
+                        : allowance.sessionsLeft === 1
+                          ? t("About {count} free interview left today", {
+                              count: allowance.sessionsLeft,
+                            })
+                          : t("About {count} free interviews left today", {
+                              count: allowance.sessionsLeft,
+                            })}
                   </span>
                   {" · "}
                   <button
                     onClick={onUpgrade}
                     className="text-warm underline underline-offset-4 decoration-border hover:decoration-warm transition"
                   >
-                    Upgrade
+                    {t("Upgrade")}
                   </button>
                 </p>
               )
@@ -170,10 +180,10 @@ export function HomeScreen({
 
           {/* What the user has already earned: real counts only */}
           {sessions.length > 0 && (
-            <section className="grid grid-cols-3 gap-3 animate-fade-up" aria-label="Your practice so far">
-              <Stat Icon={Flame} value={streakDays} label={`day${streakDays === 1 ? "" : "s"} in a row`} lit={streakDays > 0} />
-              <Stat Icon={Mic} value={sessions.length} label={`session${sessions.length === 1 ? "" : "s"} done`} />
-              <Stat Icon={Clock} value={minutes} label={`minute${minutes === 1 ? "" : "s"} practised`} />
+            <section className="grid grid-cols-3 gap-3 animate-fade-up" aria-label={t("Your practice so far")}>
+              <Stat Icon={Flame} value={streakDays} label={streakDays === 1 ? t("day in a row") : t("days in a row")} lit={streakDays > 0} />
+              <Stat Icon={Mic} value={sessions.length} label={sessions.length === 1 ? t("session done") : t("sessions done")} />
+              <Stat Icon={Clock} value={minutes} label={minutes === 1 ? t("minute practised") : t("minutes practised")} />
             </section>
           )}
 
@@ -183,10 +193,17 @@ export function HomeScreen({
               className="bg-card border border-primary/40 rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in"
             >
               <div>
-                <div className="text-warm font-medium">You have a session without a report</div>
+                <div className="text-warm font-medium">{t("You have a session without a report")}</div>
                 <p className="text-sm text-warm-muted mt-0.5">
-                  {answersInDraft} answer{answersInDraft === 1 ? "" : "s"} saved from{" "}
-                  {new Date(draft.updatedAt).toLocaleString()}.
+                  {answersInDraft === 1
+                    ? t("{count} answer saved from {date}.", {
+                        count: answersInDraft,
+                        date: new Date(draft.updatedAt).toLocaleString(),
+                      })
+                    : t("{count} answers saved from {date}.", {
+                        count: answersInDraft,
+                        date: new Date(draft.updatedAt).toLocaleString(),
+                      })}
                 </p>
               </div>
               <div className="flex gap-2 shrink-0">
@@ -194,13 +211,13 @@ export function HomeScreen({
                   onClick={onDiscardDraft}
                   className="px-4 py-2.5 rounded-full text-sm text-warm-muted hover:text-warm hover:bg-secondary transition"
                 >
-                  Discard
+                  {t("Discard")}
                 </button>
                 <button
                   onClick={onRecoverDraft}
                   className="px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition"
                 >
-                  Get the report
+                  {t("Get the report")}
                 </button>
               </div>
             </div>
@@ -210,20 +227,30 @@ export function HomeScreen({
           {next && (
             <section className="bg-card border border-border rounded-3xl p-6 animate-fade-up">
               <h2 className="text-[11px] uppercase tracking-[0.22em] text-warm-muted mb-2">
-                Work on this next
+                {t("Work on this next")}
               </h2>
               <p className="text-lg text-warm leading-snug">
                 <span className="font-semibold" style={{ color: "var(--color-amber-soft)" }}>
                   {next.area}
                 </span>{" "}
                 <span className="text-warm-muted text-sm tabular-nums">
-                  {next.score}/10 over your last {next.sessionCount} session
-                  {next.sessionCount === 1 ? "" : "s"}
+                  {next.sessionCount === 1
+                    ? t("{score}/10 over your last {count} session", {
+                        score: next.score,
+                        count: next.sessionCount,
+                      })
+                    : t("{score}/10 over your last {count} sessions", {
+                        score: next.score,
+                        count: next.sessionCount,
+                      })}
                 </span>
               </p>
               {next.drill && (
                 <p className="text-sm text-warm-muted mt-1.5 leading-relaxed">
-                  {next.drill.drill.seconds}-second drill: {next.drill.drill.prompt}
+                  {t("{seconds}-second drill: {prompt}", {
+                    seconds: next.drill.drill.seconds,
+                    prompt: next.drill.drill.prompt,
+                  })}
                 </p>
               )}
               <div className="flex flex-wrap gap-2 mt-4">
@@ -233,14 +260,14 @@ export function HomeScreen({
                     disabled={!modelReady}
                     className="px-5 py-2.5 rounded-full text-sm font-medium bg-primary text-primary-foreground hover:opacity-90 transition disabled:opacity-50"
                   >
-                    Do the drill
+                    {t("Do the drill")}
                   </button>
                 )}
                 <button
                   onClick={() => onOpenReport(next.latestReportId)}
                   className="px-5 py-2.5 rounded-full text-sm bg-secondary text-warm hover:bg-accent transition"
                 >
-                  Open last report
+                  {t("Open last report")}
                 </button>
               </div>
             </section>
@@ -248,7 +275,7 @@ export function HomeScreen({
 
           {/* Everything else */}
           <section>
-            <h2 className="text-center text-sm text-warm-muted mb-4">Or try something else</h2>
+            <h2 className="text-center text-sm text-warm-muted mb-4">{t("Or try something else")}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {byId(["conversation", "extempore", "story", "technical", "devsim", "pitch"]).map(
                 (m, i) => (
@@ -269,14 +296,14 @@ export function HomeScreen({
               <div className="bg-card border border-border rounded-xl p-4">
                 <div className="flex items-center gap-3 mb-2">
                   {modelStatus.status === "error" ? (
-                    <span className="text-destructive text-sm">{modelStatus.message}</span>
+                    <span className="text-destructive text-sm">{t(modelStatus.message)}</span>
                   ) : (
                     <>
                       <div className="w-4 h-4 rounded-full border-2 border-primary border-t-transparent animate-spin" />
                       <span className="text-warm text-sm">
                         {modelStatus.status === "idle"
-                          ? "Preparing speech recognition…"
-                          : modelStatus.message || "Downloading model…"}
+                          ? t("Preparing speech recognition…")
+                          : modelStatus.message || t("Downloading model…")}
                       </span>
                     </>
                   )}
@@ -288,7 +315,7 @@ export function HomeScreen({
                   />
                 </div>
                 <p className="text-[11px] text-warm-muted/60 mt-2">
-                  One-time download, stored for future sessions
+                  {t("One-time download, stored for future sessions")}
                 </p>
               </div>
             </div>
@@ -339,6 +366,7 @@ function ModeCard({
   delay: number;
   disabled?: boolean;
 }) {
+  const t = useT();
   return (
     <button
       onClick={onClick}
@@ -352,8 +380,10 @@ function ModeCard({
         <ModeIcon name={mode.icon} className="w-5 h-5" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-base text-warm font-semibold">{mode.name}</span>
-        <span className="block text-sm text-warm-muted leading-snug mt-0.5">{mode.tagline}</span>
+        <span className="block text-base text-warm font-semibold">{t(mode.name)}</span>
+        <span className="block text-sm text-warm-muted leading-snug mt-0.5">
+          {mode.tagline ? t(mode.tagline) : null}
+        </span>
       </span>
       <ArrowRight
         className="shrink-0 w-4 h-4 text-warm-muted/50 group-hover:text-primary group-hover:translate-x-0.5 transition"

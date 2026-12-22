@@ -2,6 +2,7 @@
 // so these numbers are free to produce and are the same every time.
 import { countFillers } from "./fillerWords";
 import { getPracticeLanguage } from "@/config/practiceLanguage";
+import { tx } from "@/i18n";
 import type { VoiceMessage } from "@/hooks/useVoiceSession";
 import { HESITATION_MS } from "@/voice/delivery";
 
@@ -208,13 +209,20 @@ export function describeMetrics(m: SessionMetrics): string {
   return lines.join("\n");
 }
 
+type Vars = Record<string, string | number>;
+/** English text with {placeholders}, and the values to put in them. Shown with t(text, vars). */
+type Phrase = [text: string, vars?: Vars];
+
 export interface DeliverySignal {
   label: string;
   value: string;
+  valueVars?: Vars;
   /** "steady" and "watch" come from fixed thresholds; "na" means it was not measured. */
   state: "steady" | "watch" | "na";
   note: string;
+  noteVars?: Vars;
 }
+
 
 /**
  * The measured delivery, each number judged against a fixed, stated threshold.
@@ -223,50 +231,74 @@ export interface DeliverySignal {
 export function deliverySignals(m: SessionMetrics): DeliverySignal[] {
   const d = m.delivery;
   const signals: DeliverySignal[] = [];
-  const add = (label: string, value: string | null, watch: boolean, note: string) =>
+  const add = (label: string, value: Phrase | null, watch: boolean, note: Phrase) =>
     signals.push({
       label,
-      value: value ?? "Not measured",
+      value: value ? value[0] : tx("Not measured"),
+      valueVars: value?.[1],
       state: value === null ? "na" : watch ? "watch" : "steady",
-      note,
+      note: note[0],
+      noteVars: note[1],
     });
 
   add(
-    "Pace",
-    m.avgWpm !== null ? `${m.avgWpm} words/min` : null,
+    tx("Pace"),
+    m.avgWpm !== null ? [tx("{wpm} words/min"), { wpm: m.avgWpm }] : null,
     m.avgWpm !== null && (m.avgWpm < 110 || m.avgWpm > 170),
     m.avgWpm !== null && m.avgWpm > 170
-      ? "Fast. Over 170 is hard to follow."
+      ? [tx("Fast. Over 170 is hard to follow.")]
       : m.avgWpm !== null && m.avgWpm < 110
-        ? "Slow. Under 110 can sound unsure."
-        : "110 to 170 is easy to follow.",
+        ? [tx("Slow. Under 110 can sound unsure.")]
+        : [tx("110 to 170 is easy to follow.")],
   );
   add(
-    "Filler words",
-    m.fillersPerMin !== null ? `${m.fillersPerMin} per minute` : `${m.fillers} in total`,
+    tx("Filler words"),
+    m.fillersPerMin !== null
+      ? [tx("{count} per minute"), { count: m.fillersPerMin }]
+      : [tx("{count} in total"), { count: m.fillers }],
     (m.fillersPerMin ?? 0) > 4,
-    "Counted from the transcript, which can miss quiet ums. Over 4 a minute is noticeable.",
+    [tx("Counted from the transcript, which can miss quiet ums. Over 4 a minute is noticeable.")],
   );
   if (!d) return signals;
   add(
-    "Long pauses",
-    d.hesitationsPerMin !== null ? `${d.hesitationsPerMin} per minute` : `${d.hesitations}`,
+    tx("Long pauses"),
+    d.hesitationsPerMin !== null
+      ? [tx("{count} per minute"), { count: d.hesitationsPerMin }]
+      : ["{count}", { count: d.hesitations }],
     (d.hesitationsPerMin ?? 0) > 2,
-    `${d.hesitations} pause${d.hesitations === 1 ? "" : "s"} of 1.5 s or more; the longest was ${m.longestPauseSec} s. Short pauses are fine and are not counted.`,
+    [
+      d.hesitations === 1
+        ? tx(
+            "{count} pause of 1.5 s or more; the longest was {longest} s. Short pauses are fine and are not counted.",
+          )
+        : tx(
+            "{count} pauses of 1.5 s or more; the longest was {longest} s. Short pauses are fine and are not counted.",
+          ),
+      { count: d.hesitations, longest: m.longestPauseSec },
+    ],
   );
   add(
-    "Time to start answering",
-    d.avgStartDelaySec !== null ? `${d.avgStartDelaySec} s` : null,
+    tx("Time to start answering"),
+    d.avgStartDelaySec !== null ? [tx("{seconds} s"), { seconds: d.avgStartDelaySec }] : null,
     (d.avgStartDelaySec ?? 0) > 3,
-    "From the end of the question to your first word. A second or two of thought is normal.",
+    [tx("From the end of the question to your first word. A second or two of thought is normal.")],
   );
   add(
-    "Clear speech",
-    d.clarity !== null ? `${Math.round(d.clarity * 100)}%` : null,
+    tx("Clear speech"),
+    d.clarity !== null ? ["{percent}%", { percent: Math.round(d.clarity * 100) }] : null,
     d.clarity !== null && (d.clarity < UNCLEAR_BELOW || d.unclearAnswers.length > 0),
     d.unclearAnswers.length
-      ? `How sure the speech recogniser was of your words. It struggled in answer ${d.unclearAnswers.join(", ")}: usually mumbling, trailing off or rushing.`
-      : "How sure the speech recogniser was of your words. Mumbling, trailing off and rushing pull it down.",
+      ? [
+          tx(
+            "How sure the speech recogniser was of your words. It struggled in answer {answers}: usually mumbling, trailing off or rushing.",
+          ),
+          { answers: d.unclearAnswers.join(", ") },
+        ]
+      : [
+          tx(
+            "How sure the speech recogniser was of your words. Mumbling, trailing off and rushing pull it down.",
+          ),
+        ],
   );
   return signals;
 }

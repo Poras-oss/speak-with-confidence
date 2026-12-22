@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "re
 import { Check, NotebookText, Pause, Play } from "lucide-react";
 import { VoiceOrb, type OrbMode } from "./VoiceOrb";
 import type { VoicePhase } from "@/hooks/useVoiceSession";
+import { useT } from "@/i18n";
 
 interface Props {
   phase: VoicePhase;
@@ -83,6 +84,7 @@ export function WordStream({
   previewText: string;
   orbRef: RefObject<HTMLDivElement | null>;
 }) {
+  const t = useT();
   const all = [...splitWords(confirmedText), ...splitWords(previewText)];
   // Drop older words half a window at a time, so the lines do not shuffle on every word.
   const half = WINDOW / 2;
@@ -111,7 +113,7 @@ export function WordStream({
 
   return (
     <>
-      <p className="stage-words text-warm" aria-label="What you have said in this answer">
+      <p className="stage-words text-warm" aria-label={t("What you have said in this answer")}>
         {hidden > 0 && <span className="stage-word text-warm-muted/60">…</span>}
         {visible.map((word, i) => {
           const index = hidden + i;
@@ -141,6 +143,7 @@ export function WordStream({
 
 export function SpeakingStage(props: Props) {
   const { phase, paused, finished, progress, question } = props;
+  const t = useT();
   const orbRef = useRef<HTMLDivElement>(null);
 
   const confirmed = splitWords(props.confirmedText);
@@ -156,18 +159,18 @@ export function SpeakingStage(props: Props) {
           : "you";
 
   const status = props.error
-    ? props.error
+    ? t(props.error)
     : paused
-      ? "Paused. Nothing is being recorded."
+      ? t("Paused. Nothing is being recorded.")
       : finished && phase === "listening"
-        ? "All done. Tap “See my report”."
+        ? t("All done. Tap “See my report”.")
         : phase === "speaking"
-          ? `${props.otherLabel} is talking. You can jump in any time.`
+          ? t("{name} is talking. You can jump in any time.", { name: t(props.otherLabel) })
           : phase === "thinking"
-            ? "Thinking…"
+            ? t("Thinking…")
             : props.userSpeaking || all.length > 0
-              ? "Listening…"
-              : "Your turn. Just start talking.";
+              ? t("Listening…")
+              : t("Your turn. Just start talking.");
 
   const liveWords = props.words + confirmed.length;
   const canFinishTurn = !paused && phase === "listening" && (all.length > 0 || props.userSpeaking);
@@ -182,7 +185,7 @@ export function SpeakingStage(props: Props) {
               className="flex items-center gap-2 text-sm text-warm-muted hover:text-warm transition px-3 py-2 rounded-full hover:bg-secondary"
             >
               <NotebookText className="w-4 h-4" />
-              <span className="hidden sm:inline">{props.notesLabel ?? "Notes"}</span>
+              <span className="hidden sm:inline">{props.notesLabel ?? t("Notes")}</span>
             </button>
           )}
         </div>
@@ -192,7 +195,10 @@ export function SpeakingStage(props: Props) {
             <div
               className="flex items-center gap-1.5"
               role="img"
-              aria-label={`Question ${progress.current} of ${progress.total}`}
+              aria-label={t("Question {current} of {total}", {
+                current: progress.current,
+                total: progress.total,
+              })}
             >
               {Array.from({ length: progress.total }, (_, i) => (
                 <span
@@ -220,7 +226,7 @@ export function SpeakingStage(props: Props) {
               : "bg-secondary text-warm hover:bg-accent"
           }`}
         >
-          {finished ? "See my report" : "Finish"}
+          {finished ? t("See my report") : t("Finish")}
         </button>
       </header>
 
@@ -230,7 +236,7 @@ export function SpeakingStage(props: Props) {
             {question ? (
               <>
                 <p className="text-[11px] uppercase tracking-[0.22em] text-interviewer mb-2">
-                  {props.otherLabel}
+                  {t(props.otherLabel)}
                 </p>
                 <p
                   className={`text-warm font-medium leading-snug text-balance ${
@@ -245,7 +251,7 @@ export function SpeakingStage(props: Props) {
                 </p>
               </>
             ) : (
-              <p className="text-warm-muted text-lg">Getting ready…</p>
+              <p className="text-warm-muted text-lg">{t("Getting ready…")}</p>
             )}
           </div>
         </section>
@@ -278,8 +284,8 @@ export function SpeakingStage(props: Props) {
             onClick={props.onTogglePause}
             disabled={!paused && phase !== "listening"}
             aria-pressed={paused}
-            aria-label={paused ? "Resume" : "Pause"}
-            title={paused ? "Resume" : "Pause"}
+            aria-label={paused ? t("Resume") : t("Pause")}
+            title={paused ? t("Resume") : t("Pause")}
             className="w-12 h-12 rounded-full bg-secondary text-warm hover:bg-accent transition flex items-center justify-center disabled:opacity-40"
           >
             {paused ? <Play className="w-4 h-4 fill-current" /> : <Pause className="w-4 h-4 fill-current" />}
@@ -290,24 +296,24 @@ export function SpeakingStage(props: Props) {
             className="h-12 px-7 rounded-full bg-you text-canvas font-semibold flex items-center gap-2 transition hover:opacity-90 disabled:opacity-30"
           >
             <Check className="w-4 h-4" strokeWidth={3} />
-            I'm done
+            {t("I'm done")}
           </button>
         </div>
         <p className="text-xs text-warm-muted">
           {liveWords > 0 ? (
             <>
-              <span className="text-warm tabular-nums">{liveWords}</span> word
-              {liveWords === 1 ? "" : "s"} spoken
+              <span className="text-warm tabular-nums">{liveWords}</span>{" "}
+              {liveWords === 1 ? t("word spoken") : t("words spoken")}
               {props.answers > 0 && (
                 <>
                   {" · "}
-                  <span className="text-warm tabular-nums">{props.answers}</span> answer
-                  {props.answers === 1 ? "" : "s"} given
+                  <span className="text-warm tabular-nums">{props.answers}</span>{" "}
+                  {props.answers === 1 ? t("answer given") : t("answers given")}
                 </>
               )}
             </>
           ) : (
-            "Stop talking for a moment and it moves on by itself."
+            t("Stop talking for a moment and it moves on by itself.")
           )}
         </p>
       </footer>

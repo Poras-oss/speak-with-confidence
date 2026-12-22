@@ -4,6 +4,7 @@ import { ScoreCircle } from "./ScoreCircle";
 import { countFillers, highlightFillers } from "@/utils/fillerWords";
 import { deliverySignals, UNCLEAR_BELOW } from "@/utils/speechMetrics";
 import { normText } from "@/utils/reportEvidence";
+import { tx, useT } from "@/i18n";
 
 interface Props {
   question: string;
@@ -34,39 +35,39 @@ interface Props {
 const SESSION_MODES = ["interview", "conversation", "devsim", "pitch"];
 
 function verdictFor(overall: number) {
-  if (overall >= 8) return "Strong. Keep doing what worked.";
-  if (overall >= 6.5) return "Solid, with a few clear things to tighten.";
-  if (overall >= 5) return "Mixed. The basics are there; the fixes below will move it most.";
-  return "Needs work. Start with the fixes below, one at a time.";
+  if (overall >= 8) return tx("Strong. Keep doing what worked.");
+  if (overall >= 6.5) return tx("Solid, with a few clear things to tighten.");
+  if (overall >= 5) return tx("Mixed. The basics are there; the fixes below will move it most.");
+  return tx("Needs work. Start with the fixes below, one at a time.");
 }
 
 function scoreLabels(mode?: string) {
   if (mode === "story")
     return {
-      structure: "Narrative arc",
-      clarity: "Engagement",
-      completeness: "Pacing",
-      confidence: "Delivery",
+      structure: tx("Narrative arc"),
+      clarity: tx("Engagement"),
+      completeness: tx("Pacing"),
+      confidence: tx("Delivery"),
     };
   if (mode === "devsim")
     return {
-      structure: "Structure",
-      clarity: "Tech clarity",
-      completeness: "Coverage",
-      confidence: "Collaboration",
+      structure: tx("Structure"),
+      clarity: tx("Tech clarity"),
+      completeness: tx("Coverage"),
+      confidence: tx("Collaboration"),
     };
   if (mode === "pitch")
     return {
-      structure: "Pitch flow",
-      clarity: "Persuasion",
-      completeness: "Objection handling",
-      confidence: "Delivery",
+      structure: tx("Pitch flow"),
+      clarity: tx("Persuasion"),
+      completeness: tx("Objection handling"),
+      confidence: tx("Delivery"),
     };
   return {
-    structure: "Structure",
-    clarity: "Clarity",
-    completeness: "Completeness",
-    confidence: "Confidence",
+    structure: tx("Structure"),
+    clarity: tx("Clarity"),
+    completeness: tx("Completeness"),
+    confidence: tx("Confidence"),
   };
 }
 
@@ -89,6 +90,7 @@ export function FeedbackScreen({
   onBackToReport,
   notice,
 }: Props) {
+  const t = useT();
   // Spoken two-way modes get a whole-session report; known before the report arrives.
   const isSessionReport =
     !!feedback?.answers?.length || !!feedback?.metrics || SESSION_MODES.includes(mode ?? "");
@@ -97,7 +99,7 @@ export function FeedbackScreen({
 
   // Tie each piece of answer feedback back to the turn it quotes, for replay and timing.
   const answerDetails = useMemo(() => {
-    const userTurns = (feedback?.turns ?? []).filter((t) => t.role === "user");
+    const userTurns = (feedback?.turns ?? []).filter((turn) => turn.role === "user");
     return (feedback?.answers ?? []).map((answer) => {
       // Newer reports name the reply; older ones are matched by their quote.
       const quote = normText(answer.quote);
@@ -105,7 +107,7 @@ export function FeedbackScreen({
         answer.answer && answer.answer <= userTurns.length
           ? answer.answer - 1
           : quote
-            ? userTurns.findIndex((t) => normText(t.content).includes(quote))
+            ? userTurns.findIndex((turn) => normText(turn.content).includes(quote))
             : -1;
       return {
         answer,
@@ -136,19 +138,19 @@ export function FeedbackScreen({
       open={!isSessionReport || !feedback}
     >
       <summary className="cursor-pointer select-none p-6 flex items-center justify-between gap-4 text-xs uppercase tracking-widest text-warm-muted">
-        <span>{isSessionReport ? "Full transcript" : "Your answer"}</span>
+        <span>{isSessionReport ? t("Full transcript") : t("Your answer")}</span>
         <span className="normal-case tracking-normal text-warm-muted/70 group-open:hidden">
-          Show
+          {t("Show")}
         </span>
         <span className="normal-case tracking-normal text-warm-muted/70 hidden group-open:inline">
-          Hide
+          {t("Hide")}
         </span>
       </summary>
       <div className="px-6 pb-6 leading-relaxed text-[15px]">
         {transcript ? (
           <p className="text-warm whitespace-pre-line">
-            {tokens.map((t, i) =>
-              t.filler && showFillers ? (
+            {tokens.map((token, i) =>
+              token.filler && showFillers ? (
                 <span
                   key={i}
                   className="rounded px-1"
@@ -157,19 +159,19 @@ export function FeedbackScreen({
                     color: "var(--color-amber-soft)",
                   }}
                 >
-                  {t.text}
+                  {token.text}
                 </span>
               ) : (
-                <span key={i}>{t.text}</span>
+                <span key={i}>{token.text}</span>
               ),
             )}
           </p>
         ) : (
-          <p className="text-warm-muted italic">No words were captured this round.</p>
+          <p className="text-warm-muted italic">{t("No words were captured this round.")}</p>
         )}
         {showFillers && !!transcript && (
           <p className="text-xs text-warm-muted mt-4">
-            Filler words detected: <span className="text-warm font-medium">{fillerCount}</span>
+            {t("Filler words detected:")} <span className="text-warm font-medium">{fillerCount}</span>
           </p>
         )}
       </div>
@@ -180,7 +182,7 @@ export function FeedbackScreen({
   const extras = feedback && (
     <>
       {framework.length > 0 && (
-        <Section title="A structure for this answer">
+        <Section title={t("A structure for this answer")}>
           <ol className="space-y-2">
             {framework.map((p, i) => (
               <li key={i} className="flex gap-3 text-warm">
@@ -194,14 +196,14 @@ export function FeedbackScreen({
         </Section>
       )}
       {feedback.improved_response && (
-        <Section title="A stronger version" tone="success">
+        <Section title={t("A stronger version")} tone="success">
           <p className="text-[15px] leading-relaxed text-warm italic">
             "{feedback.improved_response}"
           </p>
         </Section>
       )}
       {resources.length > 0 && (
-        <Section title="Resources to learn more">
+        <Section title={t("Resources to learn more")}>
           <div className="space-y-3">
             {resources.map((r, i) => (
               <div key={i} className="flex flex-col gap-1 border-l-2 border-primary/30 pl-3">
@@ -224,7 +226,7 @@ export function FeedbackScreen({
       <header className="px-6 md:px-10 py-5 border-b border-border/40 flex items-center justify-between gap-4">
         <div className="min-w-0">
           <div className="text-warm-muted text-sm tracking-[0.25em] uppercase">
-            {isSessionReport ? "Session report" : "Feedback"}
+            {isSessionReport ? t("Session report") : t("Feedback")}
           </div>
           {date && (
             <div className="text-[11px] text-warm-muted/70 mt-0.5">
@@ -236,7 +238,7 @@ export function FeedbackScreen({
           onClick={onEnd}
           className="shrink-0 text-xs text-warm-muted hover:text-warm transition px-3 py-1.5 rounded-lg hover:bg-accent/40"
         >
-          Back to home
+          {t("Back to home")}
         </button>
       </header>
 
@@ -248,12 +250,12 @@ export function FeedbackScreen({
           >
             <div className="mx-auto mb-5 w-6 h-6 rounded-full border-2 border-primary border-t-transparent animate-spin" />
             <div className="text-warm text-lg mb-2">
-              {isSessionReport ? "Reviewing your session…" : "Reading your answer…"}
+              {isSessionReport ? t("Reviewing your session…") : t("Reading your answer…")}
             </div>
             <div className="text-warm-muted text-sm">
               {isSessionReport
-                ? "Going through every answer to build your report. This can take up to a minute."
-                : "Building feedback for you."}
+                ? t("Going through every answer to build your report. This can take up to a minute.")
+                : t("Building feedback for you.")}
             </div>
           </div>
         )}
@@ -264,7 +266,9 @@ export function FeedbackScreen({
             role="alert"
           >
             <div className="text-warm mb-3">
-              {isSessionReport ? "The report didn't come through." : "The feedback didn't come through."}
+              {isSessionReport
+                ? t("The report didn't come through.")
+                : t("The feedback didn't come through.")}
             </div>
             <p className="text-warm-muted text-sm mb-5">{error}</p>
             <div className="flex flex-wrap gap-3">
@@ -273,14 +277,14 @@ export function FeedbackScreen({
                   onClick={onRetry}
                   className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-medium hover:opacity-90 transition"
                 >
-                  Try again
+                  {t("Try again")}
                 </button>
               )}
               <button
                 onClick={onEnd}
                 className="px-5 py-2.5 rounded-xl text-warm-muted hover:text-warm transition"
               >
-                Back to home
+                {t("Back to home")}
               </button>
             </div>
           </div>
@@ -294,11 +298,11 @@ export function FeedbackScreen({
             <div className="bg-card border border-border rounded-2xl p-6 md:p-8">
               <div className="flex flex-col sm:flex-row sm:items-center gap-6">
                 <div className="shrink-0 self-center">
-                  <ScoreCircle value={overall} label="Overall" />
+                  <ScoreCircle value={overall} label={t("Overall")} />
                 </div>
                 <div className="min-w-0 flex-1">
                   <h1 className="text-xl md:text-2xl text-warm font-light leading-snug">
-                    {verdictFor(overall)}
+                    {t(verdictFor(overall))}
                   </h1>
                   <p className="text-sm text-warm-muted mt-2 leading-relaxed whitespace-pre-line">
                     {question}
@@ -306,10 +310,10 @@ export function FeedbackScreen({
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 mt-6 pt-6 border-t border-border/50">
-                <ScoreBar label={labels.structure} value={scores.structure} />
-                <ScoreBar label={labels.clarity} value={scores.clarity} />
-                <ScoreBar label={labels.completeness} value={scores.completeness} />
-                <ScoreBar label={labels.confidence} value={scores.confidence_estimate} />
+                <ScoreBar label={t(labels.structure)} value={scores.structure} />
+                <ScoreBar label={t(labels.clarity)} value={scores.clarity} />
+                <ScoreBar label={t(labels.completeness)} value={scores.completeness} />
+                <ScoreBar label={t(labels.confidence)} value={scores.confidence_estimate} />
               </div>
             </div>
 
@@ -317,7 +321,7 @@ export function FeedbackScreen({
 
             {/* 2. What to change first */}
             {topFixes.length > 0 && (
-              <Section title="Fix these first" tone="amber">
+              <Section title={t("Fix these first")} tone="amber">
                 <ol className="space-y-3">
                   {topFixes.map((p, i) => (
                     <li key={i} className="flex gap-3 text-warm">
@@ -350,7 +354,7 @@ export function FeedbackScreen({
 
             {/* 3. The evidence */}
             {answerDetails.length > 0 && (
-              <Section title="Answer by answer">
+              <Section title={t("Answer by answer")}>
                 <div className="space-y-5">
                   {answerDetails.map(({ answer, metric, audio }, i) => (
                     <div key={i} className="border-l-2 border-primary/30 pl-4 space-y-2">
@@ -366,22 +370,32 @@ export function FeedbackScreen({
                         </span>
                       </div>
                       {answer.quote && (
-                        <p className="text-[14px] text-warm/80 italic">You said: "{answer.quote}"</p>
+                        <p className="text-[14px] text-warm/80 italic">
+                          {t('You said: "{quote}"', { quote: answer.quote })}
+                        </p>
                       )}
                       {metric && (metric.wpm !== null || metric.fillers > 0) && (
                         <p className="text-[11px] text-warm-muted">
                           {[
-                            metric.speechSec ? `${Math.round(metric.speechSec)} s` : null,
-                            metric.wpm !== null ? `${metric.wpm} words/min` : null,
-                            `${metric.fillers} filler${metric.fillers === 1 ? "" : "s"}`,
+                            metric.speechSec
+                              ? t("{seconds} s", { seconds: Math.round(metric.speechSec) })
+                              : null,
+                            metric.wpm !== null
+                              ? t("{wpm} words/min", { wpm: metric.wpm })
+                              : null,
+                            metric.fillers === 1
+                              ? t("{count} filler", { count: metric.fillers })
+                              : t("{count} fillers", { count: metric.fillers }),
                             metric.hesitations
-                              ? `${metric.hesitations} long pause${metric.hesitations === 1 ? "" : "s"}`
+                              ? metric.hesitations === 1
+                                ? t("{count} long pause", { count: metric.hesitations })
+                                : t("{count} long pauses", { count: metric.hesitations })
                               : null,
                             metric.startDelaySec !== undefined && metric.startDelaySec > 3
-                              ? `${metric.startDelaySec} s to start`
+                              ? t("{seconds} s to start", { seconds: metric.startDelaySec })
                               : null,
                             metric.clarity !== undefined && metric.clarity < UNCLEAR_BELOW
-                              ? "hard to make out in places"
+                              ? t("hard to make out in places")
                               : null,
                           ]
                             .filter(Boolean)
@@ -401,13 +415,13 @@ export function FeedbackScreen({
                       ))}
                       {answer.missing && (
                         <p className="text-[14px] text-warm leading-relaxed">
-                          <span style={{ color: "var(--color-amber-soft)" }}>Missing: </span>
+                          <span style={{ color: "var(--color-amber-soft)" }}>{t("Missing:")} </span>
                           {answer.missing}
                         </p>
                       )}
                       {answer.stronger && (
                         <p className="text-[14px] text-warm leading-relaxed bg-card/50 p-3 rounded-xl border border-border/50">
-                          <span style={{ color: "var(--color-success)" }}>Stronger: </span>
+                          <span style={{ color: "var(--color-success)" }}>{t("Stronger:")} </span>
                           {answer.stronger}
                         </p>
                       )}
@@ -419,9 +433,9 @@ export function FeedbackScreen({
 
             {/* 4. What to do about it */}
             {drills.length > 0 && onStartDrill && (
-              <Section title="Drills for your weak spots" tone="amber">
+              <Section title={t("Drills for your weak spots")} tone="amber">
                 <p className="text-xs text-warm-muted -mt-1 mb-4">
-                  Each drill is a short timed answer. You come back to this report afterwards.
+                  {t("Each drill is a short timed answer. You come back to this report afterwards.")}
                 </p>
                 <div className="space-y-3">
                   {drills.map((drill, i) => (
@@ -433,12 +447,12 @@ export function FeedbackScreen({
                         <div className="text-warm font-medium text-[15px]">
                           {drill.title}{" "}
                           <span className="text-xs text-warm-muted font-normal">
-                            · {drill.seconds} s
+                            · {t("{seconds} s", { seconds: drill.seconds })}
                           </span>
                         </div>
                         {drill.focus && (
                           <div className="text-xs text-warm-muted mt-0.5">
-                            Targets: {drill.focus}
+                            {t("Targets: {focus}", { focus: drill.focus })}
                           </div>
                         )}
                         <p className="text-[14px] text-warm/85 leading-relaxed mt-1.5">
@@ -449,7 +463,7 @@ export function FeedbackScreen({
                         onClick={() => onStartDrill(drill)}
                         className="shrink-0 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition"
                       >
-                        Do this drill
+                        {t("Do this drill")}
                       </button>
                     </div>
                   ))}
@@ -459,10 +473,15 @@ export function FeedbackScreen({
 
             {/* 5. Delivery */}
             {metrics && (
-              <Section title="How you spoke">
+              <Section title={t("How you spoke")}>
                 <p className="text-xs text-warm-muted -mt-1 mb-4">
-                  Measured from your recording{metrics.delivery ? "" : " timing"}. These describe how
-                  you sounded, not how you felt.
+                  {metrics.delivery
+                    ? t(
+                        "Measured from your recording. These describe how you sounded, not how you felt.",
+                      )
+                    : t(
+                        "Measured from your recording timing. These describe how you sounded, not how you felt.",
+                      )}
                 </p>
                 <ul className="divide-y divide-border/50">
                   {deliverySignals(metrics).map((signal) => (
@@ -482,43 +501,49 @@ export function FeedbackScreen({
                       <div className="min-w-0 flex-1">
                         <div className="flex items-baseline justify-between gap-3">
                           <span className="text-[15px] text-warm">
-                            {signal.label}
+                            {t(signal.label)}
                             <span className="sr-only">
                               {signal.state === "watch"
-                                ? " (worth working on)"
+                                ? ` ${t("(worth working on)")}`
                                 : signal.state === "steady"
-                                  ? " (steady)"
+                                  ? ` ${t("(steady)")}`
                                   : ""}
                             </span>
                           </span>
                           <span className="text-[15px] text-warm tabular-nums shrink-0">
-                            {signal.value}
+                            {t(signal.value, signal.valueVars)}
                           </span>
                         </div>
                         <p className="text-xs text-warm-muted mt-0.5 leading-relaxed">
-                          {signal.note}
+                          {t(signal.note, signal.noteVars)}
                         </p>
                       </div>
                     </li>
                   ))}
                 </ul>
                 <p className="text-[11px] text-warm-muted/70 mt-3">
-                  <span style={{ color: "var(--color-success)" }}>●</span> within the usual range ·{" "}
-                  <span style={{ color: "var(--color-amber-soft)" }}>●</span> worth working on
+                  <span style={{ color: "var(--color-success)" }}>●</span>{" "}
+                  {t("within the usual range")} ·{" "}
+                  <span style={{ color: "var(--color-amber-soft)" }}>●</span>{" "}
+                  {t("worth working on")}
                   {metrics.avgAnswerSec !== null &&
-                    ` · Average answer ${Math.round(metrics.avgAnswerSec)} s, longest ${Math.round(metrics.longestAnswerSec)} s`}
+                    ` · ${t("Average answer {average} s, longest {longest} s", {
+                      average: Math.round(metrics.avgAnswerSec),
+                      longest: Math.round(metrics.longestAnswerSec),
+                    })}`}
                 </p>
                 {metrics.avgResponseDelaySec !== null && (
                   <p className="text-[11px] text-warm-muted/70 mt-4">
-                    Average wait for a reply after you stopped talking: {metrics.avgResponseDelaySec}{" "}
-                    s.
+                    {t("Average wait for a reply after you stopped talking: {seconds} s.", {
+                      seconds: metrics.avgResponseDelaySec,
+                    })}
                   </p>
                 )}
               </Section>
             )}
 
             {!!feedback.competencies?.length && (
-              <Section title="Competencies">
+              <Section title={t("Competencies")}>
                 <div className="space-y-2.5">
                   {feedback.competencies.map((c) => (
                     <ScoreBar key={c.name} label={c.name} value={c.score} wide />
@@ -528,7 +553,7 @@ export function FeedbackScreen({
             )}
 
             {nailed.length > 0 && (
-              <Section title="What you did well" tone="success">
+              <Section title={t("What you did well")} tone="success">
                 <ul className="space-y-2">
                   {nailed.map((p, i) => (
                     <li key={i} className="flex gap-3 text-warm">
@@ -546,9 +571,9 @@ export function FeedbackScreen({
                 <details className="group">
                   <summary className="cursor-pointer select-none text-xs uppercase tracking-widest text-warm-muted px-1 py-2">
                     <span className="group-open:hidden">
-                      Show answer structure, a stronger version and resources
+                      {t("Show answer structure, a stronger version and resources")}
                     </span>
-                    <span className="hidden group-open:inline">Hide reference material</span>
+                    <span className="hidden group-open:inline">{t("Hide reference material")}</span>
                   </summary>
                   <div className="space-y-6 mt-4">{extras}</div>
                 </details>
@@ -558,7 +583,7 @@ export function FeedbackScreen({
 
             {feedback.reframe && (
               <p className="text-warm-muted text-[15px] leading-relaxed italic px-1">
-                One thought to keep: "{feedback.reframe}"
+                {t('One thought to keep: "{thought}"', { thought: feedback.reframe })}
               </p>
             )}
 
@@ -568,7 +593,7 @@ export function FeedbackScreen({
             <div className="flex flex-wrap items-center gap-3 pt-2">
               {onBackToReport && (
                 <button onClick={onBackToReport} className={primaryBtn}>
-                  Back to your report
+                  {t("Back to your report")}
                 </button>
               )}
               {onPracticeAgain && (
@@ -576,24 +601,24 @@ export function FeedbackScreen({
                   onClick={onPracticeAgain}
                   className={onBackToReport ? secondaryBtn : primaryBtn}
                 >
-                  Start another round
+                  {t("Start another round")}
                 </button>
               )}
               {onNext && (
                 <button onClick={onNext} className={onBackToReport ? secondaryBtn : primaryBtn}>
-                  Next question
+                  {t("Next question")}
                 </button>
               )}
               {onTryAgain && (
                 <button onClick={onTryAgain} className={secondaryBtn}>
-                  Try again (same question)
+                  {t("Try again (same question)")}
                 </button>
               )}
               <button
                 onClick={onEnd}
                 className="px-5 py-3 rounded-xl text-warm-muted hover:text-warm transition"
               >
-                Back to home
+                {t("Back to home")}
               </button>
             </div>
           </div>

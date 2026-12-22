@@ -17,6 +17,7 @@ import {
   type InterviewSetup,
 } from "@/config/interview";
 import type { ResumeState } from "@/hooks/useSessionStore";
+import { useT } from "@/i18n";
 import { ResumePanel } from "./ResumePanel";
 import { VoiceSessionScreen, type VoiceSessionResult } from "./VoiceSessionScreen";
 
@@ -68,6 +69,7 @@ export function InterviewPracticeScreen({
   onExit,
   onFinish,
 }: Props) {
+  const t = useT();
   const [setup, setSetupState] = useState<InterviewSetup>(() => loadInterviewSetup());
   const setSetup = (patch: Partial<InterviewSetup>) => {
     setSetupState((prev) => {
@@ -108,12 +110,12 @@ export function InterviewPracticeScreen({
 
   // What the interview will be built from, said in one line so the form can stay closed.
   const summary = [
-    setup.targetRole.trim() || "General software role",
-    resume ? "Resume added" : "No resume yet",
-    setup.jobDescription.trim() ? "Job description added" : null,
-    difficulty,
-    length.name,
-    `${persona.name} interviewer`,
+    setup.targetRole.trim() || t("General software role"),
+    resume ? t("Resume added") : t("No resume yet"),
+    setup.jobDescription.trim() ? t("Job description added") : null,
+    t(difficulty),
+    t(length.name),
+    t("{style} interviewer", { style: t(persona.name) }),
   ].filter(Boolean);
 
   const selectionHeader = (
@@ -124,37 +126,37 @@ export function InterviewPracticeScreen({
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-base sm:text-lg text-warm font-semibold">
-            Make it about your job
+            {t("Make it about your job")}
           </span>
           <span className="block text-sm text-warm-muted leading-snug mt-0.5">
             {summary.join(" · ")}
           </span>
         </span>
-        <span className="shrink-0 text-sm text-primary font-medium group-open:hidden">Change</span>
+        <span className="shrink-0 text-sm text-primary font-medium group-open:hidden">{t("Change")}</span>
         <span className="shrink-0 text-sm text-primary font-medium hidden group-open:inline">
-          Done
+          {t("Done")}
         </span>
       </summary>
       <div className="px-4 sm:px-5 pb-5 pt-1 space-y-6 border-t border-border/60">
-      <Group title="The job">
+      <Group title={t("The job")}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <label className="block">
             <span className="block text-xs text-warm-muted mb-1.5">
-              Role you're interviewing for
+              {t("Role you're interviewing for")}
             </span>
             <input
               className={fieldClass}
               value={setup.targetRole}
               onChange={(e) => setSetup({ targetRole: e.target.value })}
-              placeholder="e.g. Backend engineer, fintech startup"
+              placeholder={t("e.g. Backend engineer, fintech startup")}
               maxLength={120}
             />
             <span className="block text-[11px] text-warm-muted/70 mt-1.5">
-              Leave empty for a general software role.
+              {t("Leave empty for a general software role.")}
             </span>
           </label>
           <label className="block">
-            <span className="block text-xs text-warm-muted mb-1.5">Interview date (optional)</span>
+            <span className="block text-xs text-warm-muted mb-1.5">{t("Interview date (optional)")}</span>
             <input
               type="date"
               className={fieldClass}
@@ -165,35 +167,35 @@ export function InterviewPracticeScreen({
         </div>
         <label className="block mt-4">
           <span className="block text-xs text-warm-muted mb-1.5">
-            Job description (optional, paste it for questions based on the actual role)
+            {t("Job description (optional, paste it for questions based on the actual role)")}
           </span>
           <textarea
             className={`${fieldClass} min-h-24 resize-y`}
             value={setup.jobDescription}
             onChange={(e) => setSetup({ jobDescription: e.target.value })}
-            placeholder="Paste the job description here"
+            placeholder={t("Paste the job description here")}
             maxLength={6000}
           />
         </label>
       </Group>
 
-      <Group title="You">
+      <Group title={t("You")}>
         <ResumePanel resume={resume} onChange={onResumeChange} />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-          <Choice label="Your level">
+          <Choice label={t("Your level")}>
             {DIFFICULTIES.map((d) => (
               <ChoiceButton
                 key={d}
                 active={difficulty === d}
                 onClick={() => onSettingsChange({ difficulty: d })}
               >
-                {d}
+                {t(d)}
               </ChoiceButton>
             ))}
           </Choice>
           <label className="block">
             <span className="block text-xs text-warm-muted mb-1.5">
-              Focus area (used in the technical round)
+              {t("Focus area (used in the technical round)")}
             </span>
             <select
               className={fieldClass}
@@ -202,7 +204,7 @@ export function InterviewPracticeScreen({
             >
               {DOMAINS.map((d) => (
                 <option key={d} value={d}>
-                  {d}
+                  {t(d)}
                 </option>
               ))}
             </select>
@@ -210,29 +212,29 @@ export function InterviewPracticeScreen({
         </div>
       </Group>
 
-      <Group title="The interview">
-        <Choice label="Length">
+      <Group title={t("The interview")}>
+        <Choice label={t("Length")}>
           {INTERVIEW_LENGTHS.map((l) => (
             <ChoiceButton
               key={l.count}
               active={length.count === l.count}
               onClick={() => setSetup({ questionCount: l.count })}
-              detail={l.detail}
+              detail={t(l.detail)}
             >
-              {l.name}
+              {t(l.name)}
             </ChoiceButton>
           ))}
         </Choice>
         <div className="mt-4">
-          <Choice label="Interviewer style">
+          <Choice label={t("Interviewer style")}>
             {PERSONAS.map((p) => (
               <ChoiceButton
                 key={p.id}
                 active={setup.persona === p.id}
                 onClick={() => setSetup({ persona: p.id })}
-                detail={p.description}
+                detail={t(p.description)}
               >
-                {p.name}
+                {t(p.name)}
               </ChoiceButton>
             ))}
           </Choice>
@@ -248,25 +250,28 @@ export function InterviewPracticeScreen({
       kind="interview"
       mode="interview"
       userId={userId}
-      eyebrow="Mock interview"
-      title="Pick your interview"
+      eyebrow={t("Mock interview")}
+      title={t("Pick your interview")}
       intro={{
-        heading: "Which interview do you want to practise?",
-        body: "Pick one. The interviewer asks follow-ups and you get a report at the end.",
+        heading: t("Which interview do you want to practise?"),
+        body: t("Pick one. The interviewer asks follow-ups and you get a report at the end."),
       }}
       options={INTERVIEW_TYPES}
-      optionRoleLabel="Interviewer"
+      optionRoleLabel={t("Interviewer")}
       selectionHeader={selectionHeader}
-      continueLabel="Prepare my interview"
+      continueLabel={t("Prepare my interview")}
       plannedQuestions={(s) => s.plan?.length || length.count}
       loadScenario={loadScenario}
       briefing={(s) => ({
         title: s.interviewTitle,
-        subtitle: `Role: ${s.role} · ${s.plan?.length || length.count} questions plus follow-ups · Interviewer style: ${persona.name}`,
+        subtitle: t(
+          "Role: {role} · {count} questions plus follow-ups · Interviewer style: {style}",
+          { role: s.role, count: s.plan?.length || length.count, style: t(persona.name) },
+        ),
         context: s.context,
-        highlightLabel: "Opening question",
+        highlightLabel: t("Opening question"),
         highlight: `"${s.openingQuestion}"`,
-        chipsLabel: "You'll be evaluated on",
+        chipsLabel: t("You'll be evaluated on"),
         chips: s.competencies,
       })}
       systemPrompt={(s, option) =>
@@ -290,7 +295,7 @@ export function InterviewPracticeScreen({
           ),
         ].join("\n")
       }
-      startLabel="Start interview"
+      startLabel={t("Start interview")}
       onExit={onExit}
       onFinish={onFinish}
     />

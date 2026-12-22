@@ -18,7 +18,7 @@ export interface SessionDraft {
   notes?: string;
 }
 
-const STORAGE_KEY = "voxmind:liveSession";
+const STORAGE_KEY = "mockaloud:liveSession";
 const hasSupabase = !!import.meta.env.VITE_SUPABASE_URL;
 
 let remoteTimer: ReturnType<typeof setTimeout> | null = null;

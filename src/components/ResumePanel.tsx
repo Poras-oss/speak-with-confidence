@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import type { ResumeState } from "@/hooks/useSessionStore";
+import { useT } from "@/i18n";
 
 interface Props {
   resume: ResumeState | null;
@@ -7,6 +8,7 @@ interface Props {
 }
 
 export function ResumePanel({ resume, onChange }: Props) {
+  const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -19,11 +21,11 @@ export function ResumePanel({ resume, onChange }: Props) {
       const { extractResumeText } = await import("@/utils/resumeParser");
       const text = await extractResumeText(file);
       if (!text || text.length < 30) {
-        throw new Error("Couldn't read meaningful text from that file.");
+        throw new Error(t("Couldn't read meaningful text from that file."));
       }
       onChange({ text, fileName: file.name, updatedAt: Date.now() });
     } catch (e: any) {
-      setError(e?.message || "Failed to read resume.");
+      setError(e?.message ? t(e.message) : t("Failed to read resume."));
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -34,11 +36,15 @@ export function ResumePanel({ resume, onChange }: Props) {
     <div className="w-full">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <div className="text-sm text-warm font-medium">Your resume</div>
+          <div className="text-sm text-warm font-medium">{t("Your resume")}</div>
           <div className="text-xs text-warm-muted mt-1">
             {resume
-              ? `Loaded: ${resume.fileName}. Interview questions will draw on your actual experience.`
-              : "Upload your resume (PDF or TXT) so interview questions dig into your real projects."}
+              ? t("Loaded: {fileName}. Interview questions will draw on your actual experience.", {
+                  fileName: resume.fileName,
+                })
+              : t(
+                  "Upload your resume (PDF or TXT) so interview questions dig into your real projects.",
+                )}
           </div>
           {error && <div className="text-xs text-destructive mt-2">{error}</div>}
         </div>
@@ -58,14 +64,14 @@ export function ResumePanel({ resume, onChange }: Props) {
             disabled={busy}
             className="text-xs px-3 py-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition disabled:opacity-50"
           >
-            {busy ? "Reading…" : resume ? "Replace" : "Upload resume"}
+            {busy ? t("Reading…") : resume ? t("Replace") : t("Upload resume")}
           </button>
           {resume && (
             <button
               onClick={() => onChange(null)}
               className="text-xs px-3 py-2 rounded-lg bg-secondary text-warm-muted hover:text-warm transition"
             >
-              Remove
+              {t("Remove")}
             </button>
           )}
         </div>

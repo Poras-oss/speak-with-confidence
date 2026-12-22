@@ -1,6 +1,6 @@
 # SEO plan
 
-Written 16 December 2026 from the research in [voxmind/](voxmind/START_HERE.md). `{Brand}` stands for the new name until a domain is bought.
+Written 16 December 2026 from the research in [research/](research/START_HERE.md). The product is MockAloud, at mockaloud.com.
 
 ## Where the site stands
 
@@ -114,9 +114,9 @@ Before writing any page, look at the live Google top 10 in the target country. T
 
 ## Technical work before the first page ships
 
-1. Buy the domain, set `SITE_URL` and `APP_NAME` in [src/config/brand.ts](src/config/brand.ts), and 301 `voxmind.space/` to the new homepage. Let the old `/blog/*` URLs return 410.
+1. Point `mockaloud.com` at the deployment and 301 the old domain's homepage to it. Let the old `/blog/*` URLs return 410.
 2. Build the content registry, the date check and a sitemap route generated from the registry. Update `robots.txt` to the new sitemap URL.
-3. Per-page `<title>`, meta description, canonical and Open Graph image from the registry. Title formulas from the teardown: `Free AI Mock Interview Practice | {Brand}` for landing pages, `STAR Method Interview Guide: Examples and Template` for guides.
+3. Per-page `<title>`, meta description, canonical and Open Graph image from the registry. Title formulas from the teardown: `Free AI Mock Interview Practice | MockAloud` for landing pages, `STAR Method Interview Guide: Examples and Template` for guides.
 4. Schema: Organization and WebSite on the homepage, SoftwareApplication on product pages, Article and BreadcrumbList on guides. Google retired FAQ rich results in May 2026, so add FAQ markup only where a visible FAQ exists and expect no rich result from it.
 5. Confirm guide pages are server-rendered HTML with the text in the first response, and that the 13 MB speech model loads only on `/app` and the tools.
 6. Verify the new domain in Search Console and Bing Webmaster Tools. Bing matters here because Copilot and ChatGPT search draw on its index.

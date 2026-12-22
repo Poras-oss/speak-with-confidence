@@ -1,3 +1,4 @@
+import "@/utils/legacyStorage";
 import { useCallback, useEffect, useState } from "react";
 import { useUser } from "@clerk/clerk-react";
 import { getUserProfile, incrementExtemporeCount, type UserProfile, fetchSessionHistory, insertSessionRecord, deleteSessionHistory } from "@/utils/supabase";
@@ -5,12 +6,12 @@ import type { FeedbackPayload } from "./useGroqAI";
 import type { Difficulty, Domain, ModeId } from "@/config/modes";
 
 const KEYS = {
-  apiKey: "voxmind:apiKey",
-  geminiApiKey: "voxmind:geminiApiKey",
-  settings: "voxmind:settings",
-  sessions: "voxmind:sessions",
-  streak: "voxmind:streak",
-  resume: "voxmind:resume",
+  apiKey: "mockaloud:apiKey",
+  geminiApiKey: "mockaloud:geminiApiKey",
+  settings: "mockaloud:settings",
+  sessions: "mockaloud:sessions",
+  streak: "mockaloud:streak",
+  resume: "mockaloud:resume",
 } as const;
 
 export interface ResumeState {
@@ -237,11 +238,11 @@ export function useUserProfile() {
   useEffect(() => {
     if (!isLoaded) return;
     if (!user) {
-      const localId = read<string>("voxmind:anonId", "");
+      const localId = read<string>("mockaloud:anonId", "");
       let activeId = localId;
       if (!activeId && typeof window !== "undefined") {
         activeId = crypto.randomUUID();
-        localStorage.setItem("voxmind:anonId", JSON.stringify(activeId));
+        localStorage.setItem("mockaloud:anonId", JSON.stringify(activeId));
       }
       getUserProfile(activeId).then((p) => {
         setProfile(p);
@@ -257,14 +258,14 @@ export function useUserProfile() {
   }, [user, isLoaded]);
 
   const incrementUsage = useCallback(async () => {
-    const id = user?.id || read<string>("voxmind:anonId", "");
+    const id = user?.id || read<string>("mockaloud:anonId", "");
     if (!id) return;
     const p = await incrementExtemporeCount(id);
     setProfile(p);
   }, [user]);
 
   const refreshProfile = useCallback(async () => {
-    const id = user?.id || read<string>("voxmind:anonId", "");
+    const id = user?.id || read<string>("mockaloud:anonId", "");
     if (!id) return null;
     const p = await getUserProfile(id);
     setProfile(p);

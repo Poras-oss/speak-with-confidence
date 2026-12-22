@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { TranscriptChunk } from "@/hooks/useTranscriber";
+import { useT } from "@/i18n";
 
 interface Props {
   transcript: string;
@@ -42,6 +43,7 @@ function GhostChunkView({ chunk }: { chunk: TranscriptChunk }) {
  * Auto-scrolls to the latest line.
  */
 export function TranscriptionDisplay({ transcript, interim, chunks, listening = true }: Props) {
+  const t = useT();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const words = useMemo(() => {
@@ -78,7 +80,7 @@ export function TranscriptionDisplay({ transcript, interim, chunks, listening = 
       <div className="mx-auto max-w-4xl py-8 leading-[1.8] text-[22px] md:text-[26px] tracking-[-0.005em]">
         {isEmpty ? (
           <p className="text-warm-muted/60 italic text-center mt-16 text-lg">
-            Begin speaking — your words will appear here…
+            {t("Begin speaking — your words will appear here…")}
           </p>
         ) : (
           <>

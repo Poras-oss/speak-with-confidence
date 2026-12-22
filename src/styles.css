@@ -229,7 +229,7 @@
   }
 }
 
-/* Custom utilities for VoxMind */
+/* Custom utilities */
 @utility text-warm {
   color: var(--color-warm);
 }

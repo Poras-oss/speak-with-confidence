@@ -16,6 +16,7 @@ import { MicCheck, MicHelp } from "./MicCheck";
 import { SpeakingStage } from "./SpeakingStage";
 import { useLiveCaption } from "@/hooks/useLiveCaption";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useT } from "@/i18n";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
   AlertDialog,
@@ -111,6 +112,7 @@ function formatTime(sec: number) {
 
 export function VoiceSessionScreen<S>(props: Props<S>) {
   const { apiKey, kind, mode, userId, options, onExit, onFinish } = props;
+  const t = useT();
   const labels = reportSpeakerLabels(kind);
   const needsChoice = !!options?.length;
 
@@ -201,7 +203,7 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
       setScenario(await props.loadScenario(id));
     } catch (err) {
       console.error(err);
-      setLoadError("Couldn't set up this session. Please try again.");
+      setLoadError(t("Couldn't set up this session. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -279,7 +281,7 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
         className="flex items-center gap-2 text-sm text-warm-muted hover:text-warm transition px-3 py-2 rounded-full hover:bg-secondary"
       >
         <ArrowLeft className="w-4 h-4" />
-        Back
+        {t("Back")}
       </button>
     </header>
   );
@@ -328,13 +330,13 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-base sm:text-lg text-warm font-semibold">
-                      {o.name}
+                      {t(o.name)}
                     </span>
                     <span className="block text-sm text-warm-muted leading-snug mt-0.5">
-                      {o.description}
+                      {t(o.description)}
                     </span>
                     <span className="block text-xs text-warm-muted/70 mt-1.5">
-                      {props.optionRoleLabel ?? "You talk to"}: {o.aiRole}
+                      {props.optionRoleLabel ?? t("You talk to")}: {t(o.aiRole)}
                     </span>
                   </span>
                 </button>
@@ -352,7 +354,7 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
                 {props.continueLabel}
               </button>
               {!pickedId && (
-                <p className="text-xs text-warm-muted">Pick one above to continue.</p>
+                <p className="text-xs text-warm-muted">{t("Pick one above to continue.")}</p>
               )}
             </div>
           )}
@@ -368,8 +370,8 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
         role="status"
       >
         <VoiceOrb mode="thinking" getLevel={() => 0} className="w-44 h-44" />
-        <h2 className="text-xl text-warm font-semibold">Getting your session ready…</h2>
-        <p className="text-warm-muted text-sm mt-1.5">Writing the scenario and the questions.</p>
+        <h2 className="text-xl text-warm font-semibold">{t("Getting your session ready…")}</h2>
+        <p className="text-warm-muted text-sm mt-1.5">{t("Writing the scenario and the questions.")}</p>
       </div>
     );
   }
@@ -378,20 +380,20 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
     return (
       <div className="min-h-screen bg-canvas flex flex-col items-center justify-center p-6 text-center">
         <AlertCircle className="w-10 h-10 text-destructive mb-4" />
-        <h2 className="text-xl text-warm font-semibold">That didn't work</h2>
-        <p className="text-warm-muted text-sm mt-1.5 mb-6">{loadError || "No scenario available."}</p>
+        <h2 className="text-xl text-warm font-semibold">{t("That didn't work")}</h2>
+        <p className="text-warm-muted text-sm mt-1.5 mb-6">{loadError || t("No scenario available.")}</p>
         <div className="flex gap-3">
           <button
             onClick={() => (needsChoice ? setOptionId(null) : onExit())}
             className="px-5 py-2.5 rounded-full bg-secondary text-warm text-sm hover:bg-accent transition"
           >
-            Go back
+            {t("Go back")}
           </button>
           <button
             onClick={() => choose(optionId)}
             className="px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition"
           >
-            Try again
+            {t("Try again")}
           </button>
         </div>
       </div>
@@ -407,7 +409,7 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
         {backButton(() => (needsChoice ? setOptionId(null) : onExit()))}
         <main className="flex-1 max-w-2xl mx-auto w-full px-6 pb-10 flex flex-col items-center [justify-content:safe_center] text-center">
           <p className="text-[11px] uppercase tracking-[0.22em] text-interviewer mb-3">
-            {option?.name ?? props.eyebrow}
+            {option ? t(option.name) : props.eyebrow}
           </p>
           <h1 className="text-3xl sm:text-4xl text-warm font-semibold tracking-tight text-balance">
             {brief.title}
@@ -452,7 +454,7 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
             <Mic className="w-5 h-5" /> {props.startLabel}
           </button>
           <p className="mt-4 text-xs text-warm-muted max-w-sm text-balance">
-            You talk, it listens and answers when you pause. Headphones work best.
+            {t("You talk, it listens and answers when you pause. Headphones work best.")}
           </p>
         </main>
       </div>
@@ -475,7 +477,7 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
     <>
       <div>
         <h3 className="text-xs uppercase tracking-wider text-warm-muted mb-2 font-medium">
-          Context
+          {t("Context")}
         </h3>
         <p className="text-[12px] text-warm-muted/95 leading-relaxed bg-secondary p-3 rounded-lg border border-border select-text">
           {brief.context}
@@ -533,7 +535,7 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
         finished={!!progress.end}
         time={formatTime(duration)}
         error={voice.error}
-        notesLabel={brief.code ? "Notes and code" : "Notes"}
+        notesLabel={brief.code ? t("Notes and code") : t("Notes")}
         onShowNotes={() => setShowContext(true)}
         onFinishTurn={finishTurn}
         onTogglePause={() => voice.setPaused(!voice.paused)}
@@ -547,7 +549,7 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
         >
           <SheetHeader className="p-0">
             <SheetTitle className="text-warm">{brief.title}</SheetTitle>
-            <SheetDescription className="sr-only">Session context</SheetDescription>
+            <SheetDescription className="sr-only">{t("Session context")}</SheetDescription>
           </SheetHeader>
           {contextPanel}
         </SheetContent>
@@ -556,15 +558,16 @@ export function VoiceSessionScreen<S>(props: Props<S>) {
       <AlertDialog open={confirmLeave} onOpenChange={setConfirmLeave}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>You haven't answered yet</AlertDialogTitle>
+            <AlertDialogTitle>{t("You haven't answered yet")}</AlertDialogTitle>
             <AlertDialogDescription>
-              There is nothing to build a report from. You can keep going, or leave this session
-              without a report.
+              {t(
+                "There is nothing to build a report from. You can keep going, or leave this session without a report.",
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep going</AlertDialogCancel>
-            <AlertDialogAction onClick={leaveWithoutReport}>Leave session</AlertDialogAction>
+            <AlertDialogCancel>{t("Keep going")}</AlertDialogCancel>
+            <AlertDialogAction onClick={leaveWithoutReport}>{t("Leave session")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

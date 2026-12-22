@@ -17,6 +17,7 @@ import { createSpeaker, type Speaker, type SpeakerEngine } from "@/voice/speaker
 import { findVoicedSpans, summarizeDelivery, talkTime, type VoicedSpan } from "@/voice/delivery";
 import { recordUsage, reportLimitHit } from "@/utils/usage";
 import { getPracticeLanguage, practisingEnglish } from "@/config/practiceLanguage";
+import { tx } from "@/i18n";
 
 /** Timing for one spoken turn, used for speaking metrics and replay. */
 export interface TurnMeta {
@@ -148,13 +149,13 @@ function mergeMeta(a: TurnMeta | undefined, b: TurnMeta | undefined): TurnMeta |
 
 function micErrorMessage(err: any): string {
   if (err?.name === "NotAllowedError" || err?.name === "PermissionDeniedError") {
-    return "Microphone access was blocked. Allow it in your browser to begin.";
+    return tx("Microphone access was blocked. Allow it in your browser to begin.");
   }
   if (err?.name === "NotFoundError" || err?.name === "DevicesNotFoundError") {
-    return "No microphone found. Please connect a microphone and try again.";
+    return tx("No microphone found. Please connect a microphone and try again.");
   }
   if (err?.name === "NotReadableError" || err?.name === "TrackStartError") {
-    return "Microphone is already in use by another application or cannot be accessed.";
+    return tx("Microphone is already in use by another application or cannot be accessed.");
   }
   return "Microphone error: " + (err?.message || err?.name || "unknown error");
 }
@@ -490,7 +491,7 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
           console.error("[voice] Transcription failed:", out.error);
           const limited = /limit reached/i.test(out.error || "");
           if (limited) reportLimitHit();
-          setError(limited ? out.error : "Couldn't transcribe that. Please say it again.");
+          setError(limited ? out.error : tx("Couldn't transcribe that. Please say it again."));
           return;
         }
         const text = (out.text || "").trim();
@@ -509,7 +510,7 @@ export function useVoiceSession(options: VoiceSessionOptions): VoiceSession {
         }
       } catch (e: any) {
         console.error("[voice] Transcription error:", e?.message || e);
-        setError("Couldn't transcribe that. Please say it again.");
+        setError(tx("Couldn't transcribe that. Please say it again."));
       } finally {
         pendingSttRef.current = Math.max(0, pendingSttRef.current - 1);
         scheduleTurnEnd();

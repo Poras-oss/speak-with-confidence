@@ -6,12 +6,13 @@ import { useApiKey, useGeminiApiKey, type SessionRecord, type WhisperModelId } f
 import { testApiKey } from "@/hooks/useGroqAI";
 import { loadWhisper, type WhisperLoadProgress } from "@/hooks/useWhisperSTT";
 import { APP_NAME } from "@/config/brand";
+import { UI_LANGUAGES, tx, useT, useUiLanguage } from "@/i18n";
 
-const PRESET_INTERESTS = [
-  "Philosophy", "Technology", "Current Affairs", "Science", "Sports",
-  "Business", "History", "Psychology", "Cinema", "Health",
-  "Career", "Politics", "Space", "Environment", "Art",
-  "Economics", "Literature", "Travel",
+const PRESET_INTERESTS: string[] = [
+  tx("Philosophy"), tx("Technology"), tx("Current Affairs"), tx("Science"), tx("Sports"),
+  tx("Business"), tx("History"), tx("Psychology"), tx("Cinema"), tx("Health"),
+  tx("Career"), tx("Politics"), tx("Space"), tx("Environment"), tx("Art"),
+  tx("Economics"), tx("Literature"), tx("Travel"),
 ];
 
 import type { Settings } from "@/hooks/useSessionStore";
@@ -36,6 +37,8 @@ export function SettingsDrawer({
   onClearSessions,
   signedIn,
 }: Props) {
+  const t = useT();
+  const [uiLanguage, setUiLanguage] = useUiLanguage();
   const { apiKey, setApiKey } = useApiKey();
   const { geminiApiKey, setGeminiApiKey } = useGeminiApiKey();
   
@@ -61,7 +64,7 @@ export function SettingsDrawer({
     try {
       await loadWhisper(settings.whisperModel, setWhisperLoad);
     } catch (e: any) {
-      setWhisperLoad({ status: "error", progress: 0, message: e?.message || "Failed" });
+      setWhisperLoad({ status: "error", progress: 0, message: e?.message || t("Failed") });
     }
   };
 
@@ -89,11 +92,11 @@ export function SettingsDrawer({
         className="w-full sm:max-w-md p-0 gap-0 overflow-y-auto bg-card border-border [&>button]:hidden"
       >
         <div className="p-6 border-b border-border flex items-center justify-between sticky top-0 bg-card z-10">
-          <SheetTitle className="text-warm text-lg font-medium">Settings</SheetTitle>
-          <SheetDescription className="sr-only">API keys, defaults, speech recognition and your data.</SheetDescription>
+          <SheetTitle className="text-warm text-lg font-medium">{t("Settings")}</SheetTitle>
+          <SheetDescription className="sr-only">{t("API keys, defaults, speech recognition and your data.")}</SheetDescription>
           <button
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("Close")}
             className="text-warm-muted hover:text-warm transition text-xl"
           >
             ×
@@ -102,7 +105,7 @@ export function SettingsDrawer({
 
         <div className="p-6 space-y-8">
           {/* API key */}
-          <Section title="Gemini API Key (Questions & AI)">
+          <Section title={t("Gemini API Key (Questions & AI)")}>
             <input
               type="password"
               value={draftGeminiKey}
@@ -112,15 +115,15 @@ export function SettingsDrawer({
             />
             <div className="flex gap-2 mt-2">
               <button onClick={save} className="flex-1 bg-primary text-primary-foreground rounded-lg py-2 text-sm font-medium hover:opacity-90 transition">
-                Save Keys
+                {t("Save Keys")}
               </button>
               <button onClick={testGemini} disabled={testingGemini === "loading"} className="px-3 bg-secondary text-warm rounded-lg py-2 text-sm hover:bg-accent transition">
-                {testingGemini === "loading" ? "Testing…" : testingGemini === "ok" ? "✓ Working" : testingGemini === "fail" ? "✗ Invalid" : "Test"}
+                {testingGemini === "loading" ? t("Testing…") : testingGemini === "ok" ? t("✓ Working") : testingGemini === "fail" ? t("✗ Invalid") : t("Test")}
               </button>
             </div>
           </Section>
 
-          <Section title="Groq API Key (Fast Speech-to-Text)">
+          <Section title={t("Groq API Key (Fast Speech-to-Text)")}>
             <input
               type="password"
               value={draftGroqKey}
@@ -130,20 +133,38 @@ export function SettingsDrawer({
             />
             <div className="flex gap-2 mt-2">
               <button onClick={save} className="w-full bg-secondary text-warm rounded-lg py-2 text-sm hover:bg-accent transition">
-                Save Keys
+                {t("Save Keys")}
               </button>
             </div>
           </Section>
 
-          <Section title="Default difficulty">
+          <Section title={t("Default difficulty")}>
             <Segmented
               value={settings.difficulty}
               options={["Beginner", "Intermediate", "Advanced"]}
+              labels={[t("Beginner"), t("Intermediate"), t("Advanced")]}
               onChange={(v) => setSettings({ difficulty: v as Difficulty })}
             />
           </Section>
 
-          <Section title="Practice language">
+          <Section title={t("Interface language")}>
+            <select
+              value={uiLanguage}
+              onChange={(e) => setUiLanguage(e.target.value)}
+              className="w-full bg-input/60 border border-border rounded-lg px-3 py-2.5 text-sm text-warm focus:outline-none focus:ring-2 focus:ring-ring"
+            >
+              {UI_LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.native}
+                </option>
+              ))}
+            </select>
+            <p className="mt-3 text-xs text-warm-muted">
+              {t("The language of buttons and labels. Practice language is set separately below.")}
+            </p>
+          </Section>
+
+          <Section title={t("Practice language")}>
             <select
               value={settings.practiceLanguage ?? "en"}
               onChange={(e) => setSettings({ practiceLanguage: e.target.value })}
@@ -157,51 +178,51 @@ export function SettingsDrawer({
             </select>
             <p className="mt-3 text-xs text-warm-muted">
               {(settings.practiceLanguage ?? "en") === "en"
-                ? "The interviewer speaks its questions aloud."
-                : "Questions and feedback are written in this language and your answers are transcribed in it. The interviewer's voice is English only, so its questions appear as text for you to read."}
+                ? t("The interviewer speaks its questions aloud.")
+                : t("Questions and feedback are written in this language and your answers are transcribed in it. The interviewer's voice is English only, so its questions appear as text for you to read.")}
             </p>
           </Section>
 
-          <Section title="Technical domain">
+          <Section title={t("Technical domain")}>
             <select
               value={settings.domain}
               onChange={(e) => setSettings({ domain: e.target.value as Domain })}
               className="w-full bg-input/60 border border-border rounded-lg px-3 py-2.5 text-sm text-warm focus:outline-none focus:ring-2 focus:ring-ring"
             >
               {DOMAINS.map((d) => (
-                <option key={d} value={d}>{d}</option>
+                <option key={d} value={d}>{t(d)}</option>
               ))}
             </select>
           </Section>
 
-          <Section title="Impromptu topic interests">
+          <Section title={t("Impromptu topic interests")}>
             <InterestTagPicker
               value={settings.extemporeInterests}
               onChange={(v) => setSettings({ extemporeInterests: v })}
             />
           </Section>
 
-          <Section title="Speech recognition engine">
+          <Section title={t("Speech recognition engine")}>
             <Segmented
               value={settings.sttEngine}
               options={["groq", "whisper", "browser"]}
-              labels={["Groq Whisper (cloud)", "Local Whisper (offline)", "Browser (native)"]}
+              labels={[t("Groq Whisper (cloud)"), t("Local Whisper (offline)"), t("Browser (native)")]}
               onChange={(v) => setSettings({ sttEngine: v as "groq" | "whisper" | "browser" })}
             />
             {settings.sttEngine === "groq" && (
               <div className="mt-3 text-xs text-warm-muted">
-                Uses Groq's cloud Whisper API (whisper-large-v3-turbo) for lightning-fast, highly accurate transcription.
+                {t("Uses Groq's cloud Whisper API (whisper-large-v3-turbo) for lightning-fast, highly accurate transcription.")}
               </div>
             )}
             {settings.sttEngine === "whisper" && (
               <div className="mt-3 space-y-2">
                 <div className="text-xs text-warm-muted">
-                  Runs locally in your browser via WebAssembly. First use downloads the model and caches it offline.
+                  {t("Runs locally in your browser via WebAssembly. First use downloads the model and caches it offline.")}
                 </div>
                 <Segmented
                   value={settings.whisperModel}
                   options={["tiny", "base"]}
-                  labels={["Tiny · ~40MB", "Base · ~80MB"]}
+                  labels={[t("Tiny · ~40MB"), t("Base · ~80MB")]}
                   onChange={(v) => {
                     setSettings({ whisperModel: v as WhisperModelId });
                     setWhisperLoad({ status: "idle", progress: 0, message: "" });
@@ -213,12 +234,12 @@ export function SettingsDrawer({
                   className="w-full bg-secondary text-warm rounded-lg py-2 text-sm hover:bg-accent transition disabled:opacity-50"
                 >
                   {whisperLoad.status === "ready"
-                    ? "✓ Model downloaded & cached"
+                    ? t("✓ Model downloaded & cached")
                     : whisperLoad.status === "downloading"
-                    ? `Downloading… ${Math.round((whisperLoad.progress || 0) * 100)}%`
+                    ? t("Downloading… {percent}%", { percent: Math.round((whisperLoad.progress || 0) * 100) })
                     : whisperLoad.status === "error"
-                    ? `Retry (${whisperLoad.message})`
-                    : "Download model now"}
+                    ? t("Retry ({message})", { message: whisperLoad.message })
+                    : t("Download model now")}
                 </button>
                 {whisperLoad.status === "downloading" && (
                   <div className="h-1 bg-input rounded-full overflow-hidden">
@@ -232,47 +253,48 @@ export function SettingsDrawer({
             )}
             {settings.sttEngine === "browser" && (
               <div className="mt-3 text-xs text-warm-muted">
-                Uses your browser's built-in speech recognition API. Fast but depends on browser support (best in Chrome/Edge).
+                {t("Uses your browser's built-in speech recognition API. Fast but depends on browser support (best in Chrome/Edge).")}
               </div>
             )}
           </Section>
 
-          <Section title="Session length">
+          <Section title={t("Session length")}>
             <Segmented
               value={String(settings.duration)}
               options={DURATIONS.map((d) => String(d))}
-              labels={DURATIONS.map((d) => (d >= 60 ? `${d / 60} min` : `${d}s`))}
+              labels={DURATIONS.map((d) => (d >= 60 ? t("{count} min", { count: d / 60 }) : t("{count}s", { count: d })))}
               onChange={(v) => setSettings({ duration: Number(v) })}
             />
           </Section>
 
-          <Section title="Preferences">
-            <Toggle label="Highlight filler words" value={settings.showFillers} onChange={(v) => setSettings({ showFillers: v })} />
+          <Section title={t("Preferences")}>
+            <Toggle label={t("Highlight filler words")} value={settings.showFillers} onChange={(v) => setSettings({ showFillers: v })} />
           </Section>
 
-          <Section title="Data">
+          <Section title={t("Data")}>
             <button onClick={exportData} className="w-full text-left bg-secondary text-warm rounded-lg px-3 py-2.5 text-sm hover:bg-accent transition mb-2">
-              Export sessions ({sessions.length}) as JSON
+              {t("Export sessions ({count}) as JSON", { count: sessions.length })}
             </button>
             <button
               onClick={() => {
                 const message = signedIn
-                  ? "Delete all session history, on this device and in your account? This cannot be undone."
-                  : "Delete all session history on this device? This cannot be undone.";
+                  ? t("Delete all session history, on this device and in your account? This cannot be undone.")
+                  : t("Delete all session history on this device? This cannot be undone.");
                 if (confirm(message)) onClearSessions();
               }}
               className="w-full text-left bg-destructive/20 text-destructive rounded-lg px-3 py-2.5 text-sm hover:bg-destructive/30 transition"
             >
-              Delete session history
+              {t("Delete session history")}
             </button>
           </Section>
 
           <div className="border-t border-border pt-6">
-            <div className="text-xs uppercase tracking-widest text-warm-muted mb-2">About</div>
+            <div className="text-xs uppercase tracking-widest text-warm-muted mb-2">{t("About")}</div>
             <p className="text-sm text-warm-muted leading-relaxed">
-              {APP_NAME} is a voice-first mock interviewer for tech job-seekers that also works
-              for everyday conversation practice. You speak your answers, the AI asks follow-up
-              questions, and the feedback quotes what you said.
+              {t(
+                "{app} is a voice-first mock interviewer for tech job-seekers that also works for everyday conversation practice. You speak your answers, the AI asks follow-up questions, and the feedback quotes what you said.",
+                { app: APP_NAME },
+              )}
             </p>
           </div>
         </div>
@@ -344,6 +366,7 @@ function InterestTagPicker({
   value: string;
   onChange: (v: string) => void;
 }) {
+  const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState("");
 
@@ -403,7 +426,7 @@ function InterestTagPicker({
               }`}
             >
               {active && <span className="mr-1 opacity-80">✓</span>}
-              {tag}
+              {t(tag)}
             </button>
           );
         })}
@@ -434,7 +457,7 @@ function InterestTagPicker({
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Add custom interest…"
+          placeholder={t("Add custom interest…")}
           className="flex-1 bg-input/60 border border-border rounded-lg px-3 py-2 text-sm text-warm placeholder:text-warm-muted/50 focus:outline-none focus:ring-2 focus:ring-ring"
         />
         <button
@@ -442,7 +465,7 @@ function InterestTagPicker({
           disabled={!draft.trim()}
           className="px-3 py-2 bg-secondary text-warm rounded-lg text-sm hover:bg-accent transition disabled:opacity-40"
         >
-          Add
+          {t("Add")}
         </button>
       </div>
 
@@ -450,15 +473,17 @@ function InterestTagPicker({
       <div className="flex items-center justify-between">
         <p className="text-xs text-warm-muted">
           {selected.size === 0
-            ? "No filter — fully random topics each session."
-            : `${selected.size} interest${selected.size > 1 ? "s" : ""} active — questions will rotate through them.`}
+            ? t("No filter — fully random topics each session.")
+            : selected.size > 1
+            ? t("{count} interests active — questions will rotate through them.", { count: selected.size })
+            : t("{count} interest active — questions will rotate through them.", { count: selected.size })}
         </p>
         {selected.size > 0 && (
           <button
             onClick={() => onChange("")}
             className="text-xs text-warm-muted hover:text-destructive transition ml-3 shrink-0"
           >
-            Clear all
+            {t("Clear all")}
           </button>
         )}
       </div>

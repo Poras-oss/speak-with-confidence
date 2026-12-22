@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { generateJson } from "@/hooks/useGroqAI";
 import { devSimScenarioPrompt, devSimSystemPrompt } from "@/config/prompts";
 import { DEV_SIM_SUBMODES, type DevSimSubMode, type Difficulty } from "@/config/modes";
+import { useT } from "@/i18n";
 import { VoiceSessionScreen, type VoiceSessionResult } from "./VoiceSessionScreen";
 
 interface Props {
@@ -25,6 +26,7 @@ interface Scenario {
 }
 
 export function DevSimScreen({ apiKey, userId, difficulty, onExit, onFinish }: Props) {
+  const t = useT();
   const loadScenario = useCallback(
     async (optionId: string | null) => {
       const scenario = await generateJson<Scenario>(
@@ -43,20 +45,22 @@ export function DevSimScreen({ apiKey, userId, difficulty, onExit, onFinish }: P
       kind="devsim"
       mode="devsim"
       userId={userId}
-      eyebrow="Technical collaboration"
-      title="Engineering scenarios"
+      eyebrow={t("Technical collaboration")}
+      title={t("Engineering scenarios")}
       intro={{
-        heading: "Talk through real engineering work",
-        body: "Pick a scenario and speak out loud to review code, explain a design, or guide a teammate through a bug.",
+        heading: t("Talk through real engineering work"),
+        body: t(
+          "Pick a scenario and speak out loud to review code, explain a design, or guide a teammate through a bug.",
+        ),
       }}
       options={DEV_SIM_SUBMODES}
-      optionRoleLabel="You're talking to"
+      optionRoleLabel={t("You're talking to")}
       loadScenario={loadScenario}
       briefing={(s) => ({
         title: s.scenarioTitle,
         context: s.context,
         code: s.codeSnippet,
-        highlightLabel: "Your goal",
+        highlightLabel: t("Your goal"),
         highlight: s.goal,
       })}
       systemPrompt={(s, option) =>
@@ -66,7 +70,7 @@ export function DevSimScreen({ apiKey, userId, difficulty, onExit, onFinish }: P
       sessionLabel={(s, option) =>
         `[Dev simulation - ${option?.name}]\nScenario: ${s.scenarioTitle}\nGoal: ${s.goal}`
       }
-      startLabel="Start session"
+      startLabel={t("Start session")}
       onExit={onExit}
       onFinish={onFinish}
     />

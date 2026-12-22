@@ -3,6 +3,7 @@
 // when access is blocked.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { VoiceOrb } from "./VoiceOrb";
+import { useT } from "@/i18n";
 
 type Status = "idle" | "asking" | "ok" | "blocked" | "missing" | "busy" | "error";
 
@@ -14,6 +15,7 @@ export function isMicBlockedMessage(message: string | null | undefined) {
 
 /** A microphone error with the steps to fix it, for use wherever a session fails to start. */
 export function MicHelp({ message, className = "" }: { message: string; className?: string }) {
+  const t = useT();
   return (
     <div
       role="alert"
@@ -22,9 +24,9 @@ export function MicHelp({ message, className = "" }: { message: string; classNam
       <p className="text-sm text-destructive">{message}</p>
       {isMicBlockedMessage(message) && (
         <ol className="mt-2 space-y-1 text-xs text-warm-muted list-decimal list-inside">
-          <li>Click the lock or microphone icon in your browser's address bar.</li>
-          <li>Set Microphone to Allow for this site.</li>
-          <li>Come back here and try again. You may need to reload the page.</li>
+          <li>{t("Click the lock or microphone icon in your browser's address bar.")}</li>
+          <li>{t("Set Microphone to Allow for this site.")}</li>
+          <li>{t("Come back here and try again. You may need to reload the page.")}</li>
         </ol>
       )}
     </div>
@@ -32,6 +34,7 @@ export function MicHelp({ message, className = "" }: { message: string; classNam
 }
 
 export function MicCheck() {
+  const t = useT();
   const [status, setStatus] = useState<Status>("idle");
   const levelRef = useRef(0);
   const getLevel = useCallback(() => levelRef.current, []);
@@ -110,10 +113,10 @@ export function MicCheck() {
   }, [check, release]);
 
   const problem: Partial<Record<Status, string>> = {
-    blocked: "Microphone access is blocked for this site.",
-    missing: "No microphone found. Connect one and check again.",
-    busy: "Another app is using your microphone. Close it and check again.",
-    error: "We couldn't reach your microphone in this browser.",
+    blocked: t("Microphone access is blocked for this site."),
+    missing: t("No microphone found. Connect one and check again."),
+    busy: t("Another app is using your microphone. Close it and check again."),
+    error: t("We couldn't reach your microphone in this browser."),
   };
 
   return (
@@ -136,12 +139,12 @@ export function MicCheck() {
       >
         {problem[status] ??
           (status === "idle"
-            ? "Let's check your microphone first."
+            ? t("Let's check your microphone first.")
             : status === "asking"
-              ? "Waiting for permission…"
+              ? t("Waiting for permission…")
               : heard
-                ? "We can hear you. You're ready."
-                : "Say hello. This should move when you talk.")}
+                ? t("We can hear you. You're ready.")
+                : t("Say hello. This should move when you talk."))}
       </p>
       {status !== "asking" && status !== "ok" && (
         <button
@@ -149,14 +152,14 @@ export function MicCheck() {
           onClick={check}
           className="mt-3 text-sm px-4 py-2 rounded-full bg-secondary text-warm hover:bg-accent transition"
         >
-          {status === "idle" ? "Check microphone" : "Check again"}
+          {status === "idle" ? t("Check microphone") : t("Check again")}
         </button>
       )}
       {status === "blocked" && (
         <ol className="mt-3 space-y-1 text-xs text-warm-muted list-decimal list-inside text-left">
-          <li>Click the lock or microphone icon in your browser's address bar.</li>
-          <li>Set Microphone to Allow for this site.</li>
-          <li>Press "Check again". You may need to reload the page.</li>
+          <li>{t("Click the lock or microphone icon in your browser's address bar.")}</li>
+          <li>{t("Set Microphone to Allow for this site.")}</li>
+          <li>{t('Press "Check again". You may need to reload the page.')}</li>
         </ol>
       )}
     </div>

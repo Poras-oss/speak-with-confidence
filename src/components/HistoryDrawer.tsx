@@ -1,6 +1,7 @@
 import type { SessionRecord } from "@/hooks/useSessionStore";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { DRILL_MODE, MODES } from "@/config/modes";
+import { useT } from "@/i18n";
 
 const modeName = (id: string) =>
   id === "drill" ? DRILL_MODE.name : (MODES.find((m) => m.id === id)?.name ?? id);
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export function HistoryDrawer({ open, sessions, onClose, onOpenReport }: Props) {
+  const t = useT();
   if (!open) return null;
 
   const avg = (k: keyof SessionRecord["feedback"]["scores"]) => {
@@ -28,11 +30,13 @@ export function HistoryDrawer({ open, sessions, onClose, onOpenReport }: Props) 
         className="w-full sm:max-w-2xl p-0 gap-0 overflow-y-auto bg-card border-border [&>button]:hidden"
       >
         <div className="p-6 border-b border-border flex items-center justify-between sticky top-0 bg-card z-10">
-          <SheetTitle className="text-warm text-lg font-medium">Your sessions</SheetTitle>
-          <SheetDescription className="sr-only">Past sessions. Open one to read its report.</SheetDescription>
+          <SheetTitle className="text-warm text-lg font-medium">{t("Your sessions")}</SheetTitle>
+          <SheetDescription className="sr-only">
+            {t("Past sessions. Open one to read its report.")}
+          </SheetDescription>
           <button
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("Close")}
             className="text-warm-muted hover:text-warm transition text-xl"
           >
             ×
@@ -41,14 +45,16 @@ export function HistoryDrawer({ open, sessions, onClose, onOpenReport }: Props) 
 
         <div className="p-6">
           {sessions.length === 0 ? (
-            <p className="text-warm-muted text-sm italic">No sessions yet. Start your first rep.</p>
+            <p className="text-warm-muted text-sm italic">
+              {t("No sessions yet. Start your first rep.")}
+            </p>
           ) : (
             <>
               <div className="grid grid-cols-4 gap-3 mb-6">
-                <Stat label="Sessions" value={sessions.length} />
-                <Stat label="Structure" value={avg("structure")} />
-                <Stat label="Clarity" value={avg("clarity")} />
-                <Stat label="Confidence" value={avg("confidence_estimate")} />
+                <Stat label={t("Sessions")} value={sessions.length} />
+                <Stat label={t("Structure")} value={avg("structure")} />
+                <Stat label={t("Clarity")} value={avg("clarity")} />
+                <Stat label={t("Confidence")} value={avg("confidence_estimate")} />
               </div>
 
               <div className="space-y-3">
@@ -68,7 +74,7 @@ export function HistoryDrawer({ open, sessions, onClose, onOpenReport }: Props) 
                     >
                       <div className="flex items-start justify-between gap-3 mb-2">
                         <div className="text-[10px] uppercase tracking-widest text-warm-muted">
-                          {new Date(s.date).toLocaleString()} · {modeName(s.mode)}
+                          {new Date(s.date).toLocaleString()} · {t(modeName(s.mode))}
                         </div>
                         <div
                           className="text-sm tabular-nums font-medium px-2 py-0.5 rounded"
@@ -84,7 +90,7 @@ export function HistoryDrawer({ open, sessions, onClose, onOpenReport }: Props) 
                         {s.question}
                       </p>
                       <span className="mt-2 inline-block text-xs text-warm-muted group-hover:text-primary transition">
-                        Open report →
+                        {t("Open report →")}
                       </span>
                     </button>
                   );

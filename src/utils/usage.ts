@@ -23,7 +23,7 @@ export interface UsageSnapshot {
 // (see src/server/limits.ts).
 const PER_SESSION: Record<UsageKind, number> = { chat: 60, stt: 40 };
 
-const STORAGE_KEY = "voxmind:usage";
+const STORAGE_KEY = "mockaloud:usage";
 const today = () => new Date().toISOString().slice(0, 10);
 
 let snapshot: UsageSnapshot | null = null;

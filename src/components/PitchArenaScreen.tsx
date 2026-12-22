@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { generateJson } from "@/hooks/useGroqAI";
 import { pitchScenarioPrompt, pitchSystemPrompt } from "@/config/prompts";
 import { PITCH_TYPES, type PitchType } from "@/config/modes";
+import { useT } from "@/i18n";
 import { VoiceSessionScreen, type VoiceSessionResult } from "./VoiceSessionScreen";
 
 interface Props {
@@ -23,6 +24,7 @@ interface Scenario {
 }
 
 export function PitchArenaScreen({ apiKey, userId, onExit, onFinish }: Props) {
+  const t = useT();
   const loadScenario = useCallback(
     async (optionId: string | null) => {
       const scenario = await generateJson<Scenario>(
@@ -41,19 +43,21 @@ export function PitchArenaScreen({ apiKey, userId, onExit, onFinish }: Props) {
       kind="pitch"
       mode="pitch"
       userId={userId}
-      eyebrow="Persuasion"
-      title="Pitch practice"
+      eyebrow={t("Persuasion")}
+      title={t("Pitch practice")}
       intro={{
-        heading: "Pitch to a skeptical audience",
-        body: "Choose who you're pitching to. They will raise objections and you answer them out loud.",
+        heading: t("Pitch to a skeptical audience"),
+        body: t(
+          "Choose who you're pitching to. They will raise objections and you answer them out loud.",
+        ),
       }}
       options={PITCH_TYPES}
-      optionRoleLabel="Audience"
+      optionRoleLabel={t("Audience")}
       loadScenario={loadScenario}
       briefing={(s) => ({
         title: s.scenarioTitle,
         context: s.context,
-        highlightLabel: "Your goal",
+        highlightLabel: t("Your goal"),
         highlight: s.goal,
       })}
       systemPrompt={(s, option) =>
@@ -63,7 +67,7 @@ export function PitchArenaScreen({ apiKey, userId, onExit, onFinish }: Props) {
       sessionLabel={(s, option) =>
         `[Pitch practice - ${option?.name}]\nScenario: ${s.scenarioTitle}\nGoal: ${s.goal}`
       }
-      startLabel="Start pitch"
+      startLabel={t("Start pitch")}
       onExit={onExit}
       onFinish={onFinish}
     />

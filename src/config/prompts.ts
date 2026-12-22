@@ -1,3 +1,4 @@
+import { tx } from "@/i18n";
 import type { Difficulty, ModeId, DevSimSubMode, PitchType, InterviewType } from "./modes";
 
 export function technicalQuestionPrompt(level: Difficulty, domain: string, resume?: string) {
@@ -415,7 +416,7 @@ const REPORT_FRAMING: Record<ReportKind, { evaluator: string; user: string; othe
   interview: {
     evaluator: "a senior interview coach and hiring panel evaluator",
     user: "Candidate",
-    other: "Interviewer",
+    other: tx("Interviewer"),
     rubric: `- structure: interview-ready structure such as STAR, or problem -> constraints -> trade-offs -> decision.
 - clarity: concise, specific, easy to follow.
 - completeness: answered the actual question with depth, examples, metrics, trade-offs and personal ownership.
@@ -424,7 +425,7 @@ const REPORT_FRAMING: Record<ReportKind, { evaluator: string; user: string; othe
   conversation: {
     evaluator: "an English conversation coach",
     user: "Speaker",
-    other: "Partner",
+    other: tx("Partner"),
     rubric: `- structure: sentences and ideas connected logically.
 - clarity: easy to understand; grammar and word choice did not get in the way.
 - completeness: gave full answers and elaborated instead of replying in fragments.
@@ -433,7 +434,7 @@ const REPORT_FRAMING: Record<ReportKind, { evaluator: string; user: string; othe
   devsim: {
     evaluator: "a senior engineering coach evaluating verbal technical collaboration",
     user: "Developer",
-    other: "Colleague",
+    other: tx("Colleague"),
     rubric: `- structure: explained ideas systematically (problem -> trade-offs -> solution).
 - clarity: precise language, easy to follow.
 - completeness: addressed the technical requirements of the scenario.
@@ -442,7 +443,7 @@ const REPORT_FRAMING: Record<ReportKind, { evaluator: string; user: string; othe
   pitch: {
     evaluator: "a pitch and persuasion coach",
     user: "Pitcher",
-    other: "Audience",
+    other: tx("Audience"),
     rubric: `- structure: logical flow (hook -> problem -> solution -> proof -> ask).
 - clarity: value proposition stated simply.
 - completeness: objections were answered rather than avoided.
