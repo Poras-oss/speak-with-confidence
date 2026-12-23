@@ -161,6 +161,7 @@
   "Export sessions ({count}) as JSON": "セッション（{count}件）をJSONで書き出す",
   "Failed": "失敗しました",
   "Failed to initialize payment. Please try again.": "支払いを開始できませんでした。もう一度お試しください。",
+  "Premium isn't on sale yet. Please check back soon.": "プレミアムはまだ販売していません。しばらくしてからもう一度ご確認ください。",
   "Failed to load model": "モデルを読み込めませんでした",
   "Failed to read resume.": "履歴書を読み込めませんでした。",
   "Fast. Over 170 is hard to follow.": "速めです。170を超えると聞き取りにくくなります。",

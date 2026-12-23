@@ -18,7 +18,11 @@ export async function premiumUntil(userId: string): Promise<number> {
 async function razorpay(path: string, body?: unknown) {
   const id = import.meta.env.VITE_RAZORPAY_KEY_ID as string | undefined;
   const secret = process.env.RAZORPAY_KEY_SECRET;
-  if (!id || !secret) throw new Error("Razorpay is not configured on the server.");
+  if (!id || !secret) {
+    console.error("[premium] RAZORPAY_KEY_SECRET is not set.");
+    // Shown to the buyer as is, and translated in the app.
+    throw new Error("Premium isn't on sale yet. Please check back soon.");
+  }
   const res = await fetch(`https://api.razorpay.com/v1/${path}`, {
     method: body ? "POST" : "GET",
     headers: { Authorization: `Basic ${btoa(`${id}:${secret}`)}`, "Content-Type": "application/json" },

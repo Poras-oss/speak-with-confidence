@@ -161,6 +161,7 @@
   "Export sessions ({count}) as JSON": "सेशन ({count}) JSON में एक्सपोर्ट करें",
   "Failed": "नहीं हो पाया",
   "Failed to initialize payment. Please try again.": "पेमेंट शुरू नहीं हो पाया। फिर कोशिश करें।",
+  "Premium isn't on sale yet. Please check back soon.": "प्रीमियम अभी उपलब्ध नहीं है। कुछ समय बाद फिर देखें।",
   "Failed to load model": "मॉडल लोड नहीं हो पाया",
   "Failed to read resume.": "रिज़्यूमे पढ़ा नहीं जा सका।",
   "Fast. Over 170 is hard to follow.": "तेज़। 170 से ऊपर की रफ़्तार समझना मुश्किल होता है।",

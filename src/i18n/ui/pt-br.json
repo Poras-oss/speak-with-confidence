@@ -161,6 +161,7 @@
   "Export sessions ({count}) as JSON": "Exportar sessões ({count}) em JSON",
   "Failed": "Falhou",
   "Failed to initialize payment. Please try again.": "Não foi possível iniciar o pagamento. Tente de novo.",
+  "Premium isn't on sale yet. Please check back soon.": "O Premium ainda não está à venda. Volte em breve.",
   "Failed to load model": "Não foi possível carregar o modelo",
   "Failed to read resume.": "Não foi possível ler o currículo.",
   "Fast. Over 170 is hard to follow.": "Rápido. Acima de 170 fica difícil de acompanhar.",

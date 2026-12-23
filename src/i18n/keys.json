@@ -161,6 +161,7 @@
   "Export sessions ({count}) as JSON",
   "Failed",
   "Failed to initialize payment. Please try again.",
+  "Premium isn't on sale yet. Please check back soon.",
   "Failed to load model",
   "Failed to read resume.",
   "Fast. Over 170 is hard to follow.",
