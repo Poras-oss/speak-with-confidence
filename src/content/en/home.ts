@@ -55,12 +55,12 @@ const page: PageContent = {
       rows: [
         [
           "Free",
-          "₹0",
+          "{free}",
           "Every practice mode and the full report, with a daily allowance that resets every day.",
         ],
         [
           "Premium",
-          "₹99 for 30 days",
+          "{price} for 30 days",
           "No daily limit. You pay once, and it does not renew by itself.",
         ],
       ],

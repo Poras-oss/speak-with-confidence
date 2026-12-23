@@ -124,7 +124,7 @@ const page: PageContent = {
         },
         {
           q: "Combien coûte une simulation d'entretien ?",
-          a: "S'entraîner avec un ami est gratuit, et les services carrières des établissements ne font en général pas payer leurs propres étudiants. Les coachs professionnels facturent à la séance. Nos simulations d'entretien avec IA comportent un quota quotidien gratuit, et ₹99 pour 30 jours suppriment la limite.",
+          a: "S'entraîner avec un ami est gratuit, et les services carrières des établissements ne font en général pas payer leurs propres étudiants. Les coachs professionnels facturent à la séance. Nos simulations d'entretien avec IA comportent un quota quotidien gratuit, et {price} pour 30 jours suppriment la limite.",
         },
         {
           q: "Que faire pendant une simulation d'entretien ?",

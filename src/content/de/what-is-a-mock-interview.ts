@@ -124,7 +124,7 @@ const page: PageContent = {
         },
         {
           q: "Was kostet ein Mock-Interview?",
-          a: "Mit einem Freund zu üben ist kostenlos, und die Career Services von Hochschulen verlangen von den eigenen Studierenden meist nichts. Professionelle Coaches rechnen pro Sitzung ab. Unsere KI-Mock-Interviews haben ein kostenloses Tageskontingent, und ₹99 für 30 Tage heben das Limit auf.",
+          a: "Mit einem Freund zu üben ist kostenlos, und die Career Services von Hochschulen verlangen von den eigenen Studierenden meist nichts. Professionelle Coaches rechnen pro Sitzung ab. Unsere KI-Mock-Interviews haben ein kostenloses Tageskontingent, und {price} für 30 Tage heben das Limit auf.",
         },
         {
           q: "Was sollte ich in einem Mock-Interview tun?",

@@ -124,7 +124,7 @@ const page: PageContent = {
         },
         {
           q: "Quanto custa uma simulação de entrevista?",
-          a: "Treinar com um amigo é de graça, e os centros de carreiras das faculdades não costumam cobrar dos próprios alunos. Coaches profissionais cobram por sessão. Nossas simulações de entrevista com IA têm uma cota diária gratuita, e ₹99 por 30 dias removem o limite.",
+          a: "Treinar com um amigo é de graça, e os centros de carreiras das faculdades não costumam cobrar dos próprios alunos. Coaches profissionais cobram por sessão. Nossas simulações de entrevista com IA têm uma cota diária gratuita, e {price} por 30 dias removem o limite.",
         },
         {
           q: "O que devo fazer em uma simulação de entrevista?",

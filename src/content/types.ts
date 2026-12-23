@@ -8,7 +8,8 @@
 //   [^2]                         a citation of entry 2 in `sources`.
 // Anything else is shown as written.
 //
-// In any string, {brand} is replaced with the product name.
+// In any string, {brand} is replaced with the product name, {price} with the Premium
+// price for the visitor's country and {free} with zero in that currency.
 
 export type Inline = string;
 

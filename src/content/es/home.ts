@@ -73,12 +73,12 @@ const page: PageContent = {
       rows: [
         [
           "Gratis",
-          "₹0",
+          "{free}",
           "Todos los modos de práctica y el informe completo, con un cupo diario que se renueva cada día.",
         ],
         [
           "Premium",
-          "₹99 por 30 días",
+          "{price} por 30 días",
           "Sin límite diario. Pagas una vez y no se renueva solo.",
         ],
       ],

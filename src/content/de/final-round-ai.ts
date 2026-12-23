@@ -40,7 +40,7 @@ const page: PageContent = {
         [
           "Preis",
           "Die eigene Seite nennt $90 im Monat, $60 im Monat bei vierteljährlicher Abrechnung oder $25 im Monat bei jährlicher Abrechnung ($300 im Jahr)",
-          "Kostenloses Tageskontingent. ₹99 für 30 Tage heben das Limit auf",
+          "Kostenloses Tageskontingent. {price} für 30 Tage heben das Limit auf",
         ],
         ["Verlängerung", "Abonnement", "Eine Zahlung. Sie verlängert sich nicht von selbst"],
         ["Sprachen zum Üben", "Hier nicht verglichen", "Acht, auf Englisch mit sprechendem Interviewer"],
@@ -82,7 +82,7 @@ const page: PageContent = {
         "Du willst Fragen, die aus deinem eigenen Lebenslauf entstehen. Sieh dir das [Mock-Interview aus deinem Lebenslauf](/ai-mock-interview-from-resume) an.",
         "Du willst gefordert werden. Der Interviewer hakt bei vagen Antworten nach, wie ein echter es tut.",
         "Du willst Zahlen dazu, wie du sprichst. Sieh dir an, [was eine Runde mit Stimme misst](/voice-mock-interview).",
-        "Du willst kein Abonnement. Premium ist eine einmalige Zahlung von ₹99 für 30 Tage.",
+        "Du willst kein Abonnement. Premium ist eine einmalige Zahlung von {price} für 30 Tage.",
       ],
     },
 
@@ -124,7 +124,7 @@ const page: PageContent = {
         },
         {
           q: "Was ist günstiger?",
-          a: "{brand}. Innerhalb eines Tageskontingents ist es kostenlos, und ohne Kontingent kostet es ₹99 für 30 Tage. Der niedrigste Preis, den Final Round AI nennt, ist $25 im Monat, gezahlt als $300 für das Jahr.",
+          a: "{brand}. Innerhalb eines Tageskontingents ist es kostenlos, und ohne Kontingent kostet es {price} für 30 Tage. Der niedrigste Preis, den Final Round AI nennt, ist $25 im Monat, gezahlt als $300 für das Jahr.",
         },
       ],
     },

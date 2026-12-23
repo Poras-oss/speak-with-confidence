@@ -124,7 +124,7 @@ const page: PageContent = {
         },
         {
           q: "¿Cuánto cuesta un simulacro de entrevista?",
-          a: "Practicar con un amigo es gratis, y las oficinas de orientación profesional de las universidades no suelen cobrar a sus propios estudiantes. Los coaches profesionales cobran por sesión. Nuestros simulacros de entrevista con IA tienen un cupo diario gratuito, y con ₹99 por 30 días se elimina el límite.",
+          a: "Practicar con un amigo es gratis, y las oficinas de orientación profesional de las universidades no suelen cobrar a sus propios estudiantes. Los coaches profesionales cobran por sesión. Nuestros simulacros de entrevista con IA tienen un cupo diario gratuito, y con {price} por 30 días se elimina el límite.",
         },
         {
           q: "¿Qué debo hacer en un simulacro de entrevista?",

@@ -39,7 +39,7 @@ const page: PageContent = {
         [
           "Precio",
           "Su propia página indica $90 al mes, $60 al mes con facturación trimestral o $25 al mes con facturación anual ($300 al año)",
-          "Cupo diario gratuito. Con ₹99 por 30 días se elimina el límite",
+          "Cupo diario gratuito. Con {price} por 30 días se elimina el límite",
         ],
         ["Renovación", "Suscripción", "Un solo pago. No se renueva solo"],
         [
@@ -85,7 +85,7 @@ const page: PageContent = {
         "Quieres preguntas hechas a partir de tu propio currículum. Mira el [simulacro de entrevista basado en el currículum](/ai-mock-interview-from-resume).",
         "Quieres que te exijan. El entrevistador repregunta cuando una respuesta es vaga, como hace uno real.",
         "Quieres cifras sobre cómo hablas. Mira [qué mide una ronda por voz](/voice-mock-interview).",
-        "No quieres una suscripción. Premium es un único pago de ₹99 por 30 días.",
+        "No quieres una suscripción. Premium es un único pago de {price} por 30 días.",
       ],
     },
 
@@ -127,7 +127,7 @@ const page: PageContent = {
         },
         {
           q: "¿Cuál es más barato?",
-          a: "{brand}. Es gratis dentro de un cupo diario, y cuesta ₹99 por 30 días sin cupo. El precio más bajo que indica Final Round AI es $25 al mes, que se pagan como $300 por el año.",
+          a: "{brand}. Es gratis dentro de un cupo diario, y cuesta {price} por 30 días sin cupo. El precio más bajo que indica Final Round AI es $25 al mes, que se pagan como $300 por el año.",
         },
       ],
     },

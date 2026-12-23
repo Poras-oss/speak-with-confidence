@@ -438,7 +438,7 @@
   "Two-way conversation",
   "Unsupported file type. Please upload a PDF or TXT resume.",
   "Upgrade",
-  "Upgrade now for ₹99",
+  "Upgrade now for {price}",
   "Upload resume",
   "Upload your resume (PDF or TXT) so interview questions dig into your real projects.",
   "Uses Groq's cloud Whisper API (whisper-large-v3-turbo) for lightning-fast, highly accurate transcription.",

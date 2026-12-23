@@ -1,25 +1,22 @@
 // Server-side usage metering for requests that spend the server's own API keys.
 //
 // Who is counted:
-//   - a signed-in user, when Clerk can verify the session on the server
-//     (needs CLERK_SECRET_KEY and the Clerk request middleware), otherwise
+//   - a signed-in user, when their Clerk session is valid (see session.ts), otherwise
 //   - the caller's IP address.
 // Requests made with the user's own API key never reach this module.
 //
-// Where counts live:
-//   - Supabase, through the atomic `increment_usage` function (see the
-//     usage_daily migration). Set SUPABASE_SERVICE_ROLE_KEY on the server so
-//     clients cannot edit their own counters.
-//   - If that is unavailable, an in-memory map. On serverless hosts this resets
-//     often, so treat it as a soft brake rather than real enforcement.
+// Counts live in the D1 table `usage_daily`. If the database cannot be reached they
+// fall back to memory, which each server instance keeps for itself: a soft brake only.
 //
 // Configuration (server env):
 //   USAGE_LIMITS=off        disable metering entirely
 //   FREE_DAILY_CHAT=250     model requests per day on the free plan
 //   FREE_DAILY_STT=200      transcribed speech segments per day on the free plan
-import { auth } from "@clerk/tanstack-react-start/server";
-import { getRequestIP } from "@tanstack/react-start/server";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { getRequest } from "@tanstack/react-start/server";
+import { db } from "./db";
+import { premiumUntil } from "./premium";
+import { getSignedInUserId } from "./session";
+import { visitorIp } from "./visitor";
 
 export type UsageKind = "chat" | "stt";
 
@@ -49,48 +46,43 @@ function dailyLimit(kind: UsageKind): number {
   return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : DEFAULTS[kind];
 }
 
-let client: SupabaseClient | null | undefined;
-function supabase(): SupabaseClient | null {
-  if (client !== undefined) return client;
-  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY;
-  client = url && key ? createClient(url, key, { auth: { persistSession: false } }) : null;
-  return client;
-}
-
 // Fallback counters, keyed by "day|subject|kind".
 const memory = new Map<string, number>();
-let remoteBroken = false;
 
 async function resolveSubject(): Promise<{ subject: string; userId: string | null }> {
   try {
-    const session = await auth();
-    if (session?.userId) return { subject: `user:${session.userId}`, userId: session.userId };
-  } catch {
-    // Clerk is not configured on the server; fall back to the IP address.
+    const userId = await getSignedInUserId(getRequest());
+    if (userId) return { subject: `user:${userId}`, userId };
+  } catch (e) {
+    console.warn("[limits] Could not read the session, counting by IP address:", e);
   }
-  let ip: string | undefined;
-  try {
-    ip = getRequestIP({ xForwardedFor: true });
-  } catch {
-    ip = undefined;
-  }
-  return { subject: `ip:${ip || "unknown"}`, userId: null };
+  return { subject: `ip:${visitorIp()}`, userId: null };
 }
 
 async function isPremium(userId: string): Promise<boolean> {
-  const db = supabase();
-  if (!db) return false;
   try {
-    const { data } = await db
-      .from("user_profiles")
-      .select("plan")
-      .eq("user_id", userId)
-      .maybeSingle();
-    return data?.plan === "premium";
-  } catch {
+    return (await premiumUntil(userId)) > Date.now();
+  } catch (e) {
+    console.error("[limits] Could not read the user's plan:", e);
     return false;
   }
+}
+
+/** Adds one to today's counter and returns the new value. */
+async function countUse(day: string, subject: string, kind: UsageKind): Promise<number> {
+  const row = await db()
+    .prepare(
+      `INSERT INTO usage_daily (day, subject, kind, count) VALUES (?, ?, ?, 1)
+       ON CONFLICT (day, subject, kind) DO UPDATE SET count = count + 1 RETURNING count`,
+    )
+    .bind(day, subject, kind)
+    .first<{ count: number }>();
+  if (!row) throw new Error("No count returned.");
+  // Counters are only needed on the day itself. Clear old ones now and then.
+  if (row.count === 1 && Math.random() < 0.05) {
+    await db().prepare("DELETE FROM usage_daily WHERE day < ?").bind(day).run();
+  }
+  return row.count;
 }
 
 /**
@@ -109,24 +101,14 @@ export async function enforceUsageLimit(kind: UsageKind): Promise<LimitResult> {
     const limit = dailyLimit(kind);
     const day = new Date().toISOString().slice(0, 10);
 
-    const db = supabase();
-    if (db && !remoteBroken) {
-      const { data, error } = await db.rpc("increment_usage", {
-        p_subject: subject,
-        p_day: day,
-        p_kind: kind,
-      });
-      if (!error && typeof data === "number") {
-        const usage = { used: Math.min(data, limit), limit };
-        return data > limit
-          ? { ok: false, error: LIMIT_REACHED_MESSAGE, usage }
-          : { ok: true, usage };
-      }
-      console.warn(
-        "[limits] Usage table unavailable, counting in memory instead:",
-        error?.message || "unexpected response",
-      );
-      remoteBroken = true;
+    try {
+      const used = await countUse(day, subject, kind);
+      const usage = { used: Math.min(used, limit), limit };
+      return used > limit
+        ? { ok: false, error: LIMIT_REACHED_MESSAGE, usage }
+        : { ok: true, usage };
+    } catch (e) {
+      console.error("[limits] Database unavailable, counting in memory instead:", e);
     }
 
     const key = `${day}|${subject}|${kind}`;

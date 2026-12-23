@@ -438,7 +438,7 @@
   "Two-way conversation": "Conversation à deux",
   "Unsupported file type. Please upload a PDF or TXT resume.": "Type de fichier non pris en charge. Veuillez importer un CV au format PDF ou TXT.",
   "Upgrade": "Passer à Premium",
-  "Upgrade now for ₹99": "Passer à Premium pour ₹99",
+  "Upgrade now for {price}": "Passer à Premium pour {price}",
   "Upload resume": "Importer un CV",
   "Upload your resume (PDF or TXT) so interview questions dig into your real projects.": "Importez votre CV (PDF ou TXT) pour que les questions d'entretien portent sur vos vrais projets.",
   "Uses Groq's cloud Whisper API (whisper-large-v3-turbo) for lightning-fast, highly accurate transcription.": "Utilise l'API Whisper de Groq dans le cloud (whisper-large-v3-turbo) pour une transcription très rapide et très précise.",

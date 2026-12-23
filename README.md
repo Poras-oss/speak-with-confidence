@@ -37,6 +37,8 @@ The interview runs as a hands-free conversation:
 - `TanStack Start`
 - `Tailwind CSS`
 - `Clerk` for authentication
+- `Cloudflare Workers` for hosting and `Cloudflare D1` for the database
+- `Razorpay` for payments
 - `Claude Haiku` (Anthropic) for questions, scenarios and reports
 - `Gemini` for the live interviewer, and as the fallback when no Anthropic key is set
 - `Groq Whisper` for speech-to-text
@@ -47,8 +49,11 @@ Install dependencies and start the app:
 
 ```bash
 npm install
+npm run db:local   # creates the local database
 npm run dev
 ```
+
+The dev server prices Premium as if you were in India. Set `DEV_COUNTRY=US` in `.env` to see another country.
 
 ## Environment
 
@@ -61,6 +66,24 @@ VITE_CLERK_PUBLISHABLE_KEY=pk_test_REPLACE_ME
 Authentication is optional in the current landing flow. If Clerk is not configured, the primary CTA still routes users into the app.
 
 For AI features, set `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` and `GROQ_API_KEY` on the server. Without `ANTHROPIC_API_KEY`, questions and reports fall back to Gemini. Users can also paste their own Gemini key in Settings; it stays on their device.
+
+## Hosting
+
+Public settings for the live site are in `.env.production`. Prices and the country list are in `src/config/pricing.ts`. Secrets are set once in Cloudflare:
+
+```bash
+npx wrangler secret put GROQ_API_KEY
+npx wrangler secret put GEMINI_API_KEY
+npx wrangler secret put RAZORPAY_KEY_SECRET
+```
+
+Update the database tables, then build and publish:
+
+```bash
+npx wrangler d1 migrations apply mockaloud --remote
+npm run build
+npx wrangler deploy
+```
 
 ## Status
 

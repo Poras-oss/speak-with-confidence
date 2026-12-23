@@ -438,7 +438,7 @@
   "Two-way conversation": "Dialog",
   "Unsupported file type. Please upload a PDF or TXT resume.": "Dateityp nicht unterstützt. Bitte lade deinen Lebenslauf als PDF oder TXT hoch.",
   "Upgrade": "Upgrade",
-  "Upgrade now for ₹99": "Jetzt upgraden für ₹99",
+  "Upgrade now for {price}": "Jetzt upgraden für {price}",
   "Upload resume": "Lebenslauf hochladen",
   "Upload your resume (PDF or TXT) so interview questions dig into your real projects.": "Lade deinen Lebenslauf hoch (PDF oder TXT), damit die Fragen auf deine echten Projekte eingehen.",
   "Uses Groq's cloud Whisper API (whisper-large-v3-turbo) for lightning-fast, highly accurate transcription.": "Nutzt die Whisper-API von Groq in der Cloud (whisper-large-v3-turbo) für sehr schnelle und genaue Transkription.",

@@ -27,7 +27,7 @@ const page: PageContent = {
         [
           "Preço",
           "Gratuito, sem limites",
-          "Cota diária gratuita. ₹99 por 30 dias removem o limite",
+          "Cota diária gratuita. {price} por 30 dias removem o limite",
         ],
         ["Conta", "Não era necessária", "Não é necessária para começar"],
         ["Como você responde", "Falando ou digitando", "Falando"],

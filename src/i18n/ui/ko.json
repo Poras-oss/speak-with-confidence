@@ -438,7 +438,7 @@
   "Two-way conversation": "양방향 대화",
   "Unsupported file type. Please upload a PDF or TXT resume.": "지원하지 않는 파일 형식입니다. PDF 또는 TXT 이력서를 업로드해 주세요.",
   "Upgrade": "업그레이드",
-  "Upgrade now for ₹99": "₹99로 지금 업그레이드",
+  "Upgrade now for {price}": "{price}로 지금 업그레이드",
   "Upload resume": "이력서 업로드",
   "Upload your resume (PDF or TXT) so interview questions dig into your real projects.": "이력서(PDF 또는 TXT)를 업로드하면 면접 질문이 실제 프로젝트를 깊이 묻습니다.",
   "Uses Groq's cloud Whisper API (whisper-large-v3-turbo) for lightning-fast, highly accurate transcription.": "Groq의 클라우드 Whisper API(whisper-large-v3-turbo)로 빠르고 정확하게 받아씁니다.",

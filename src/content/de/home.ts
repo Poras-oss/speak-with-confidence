@@ -70,12 +70,12 @@ const page: PageContent = {
       rows: [
         [
           "Kostenlos",
-          "₹0",
+          "{free}",
           "Alle Übungsmodi und die vollständige Auswertung, mit einem Tageskontingent, das sich jeden Tag erneuert.",
         ],
         [
           "Premium",
-          "₹99 für 30 Tage",
+          "{price} für 30 Tage",
           "Kein Tageslimit. Du zahlst einmal, und es verlängert sich nicht von selbst.",
         ],
       ],

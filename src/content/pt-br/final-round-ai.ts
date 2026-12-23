@@ -48,7 +48,7 @@ const page: PageContent = {
         [
           "Preço",
           "A página da própria empresa lista $90 por mês, $60 por mês com cobrança trimestral ou $25 por mês com cobrança anual ($300 por ano)",
-          "Cota diária gratuita. ₹99 por 30 dias removem o limite",
+          "Cota diária gratuita. {price} por 30 dias removem o limite",
         ],
         ["Renovação", "Assinatura", "Um pagamento único. Não se renova sozinho"],
         [
@@ -94,7 +94,7 @@ const page: PageContent = {
         "Você quer perguntas montadas a partir do seu próprio currículo. Veja a [simulação de entrevista baseada no currículo](/ai-mock-interview-from-resume).",
         "Você quer ser pressionado. O entrevistador aprofunda as respostas vagas, como um entrevistador de verdade faz.",
         "Você quer números sobre a sua fala. Veja [o que uma rodada por voz mede](/voice-mock-interview).",
-        "Você não quer uma assinatura. O Premium é um pagamento único de ₹99 por 30 dias.",
+        "Você não quer uma assinatura. O Premium é um pagamento único de {price} por 30 dias.",
       ],
     },
 
@@ -136,7 +136,7 @@ const page: PageContent = {
         },
         {
           q: "Qual é mais barato?",
-          a: "O {brand}. Ele é gratuito dentro de uma cota diária e custa ₹99 por 30 dias sem ela. O menor preço listado do Final Round AI é de $25 por mês, pagos como $300 pelo ano.",
+          a: "O {brand}. Ele é gratuito dentro de uma cota diária e custa {price} por 30 dias sem ela. O menor preço listado do Final Round AI é de $25 por mês, pagos como $300 pelo ano.",
         },
       ],
     },

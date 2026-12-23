@@ -27,7 +27,7 @@ const page: PageContent = {
         [
           "Price",
           "Free, with no limits",
-          "Free daily allowance. ₹99 for 30 days removes the limit",
+          "Free daily allowance. {price} for 30 days removes the limit",
         ],
         ["Account", "None needed", "None needed to start"],
         ["How you answer", "Speaking or typing", "Speaking"],

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { createRazorpayOrderEdge } from "@/utils/supabase";
+import type { Price } from "@/config/pricing";
+import { startCheckout } from "@/server/account.functions";
+import { visitorPrice } from "@/utils/account";
 import { APP_NAME } from "@/config/brand";
 import { track } from "@/utils/analytics";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -47,6 +49,7 @@ export function PremiumModal({ open, onClose, userId, isPremium, onVerify }: Pro
   const t = useT();
   const [stage, setStage] = useState<Stage>("idle");
   const [error, setError] = useState<string | null>(null);
+  const [price, setPrice] = useState<Price | null>(null);
   const aliveRef = useRef(true);
   useEffect(() => {
     aliveRef.current = true;
@@ -54,6 +57,10 @@ export function PremiumModal({ open, onClose, userId, isPremium, onVerify }: Pro
       aliveRef.current = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (open && !price) visitorPrice().then(setPrice, () => {});
+  }, [open, price]);
 
   // Counted once each time the offer opens, not for people already on Premium.
   useEffect(() => {
@@ -72,7 +79,7 @@ export function PremiumModal({ open, onClose, userId, isPremium, onVerify }: Pro
 
   const verify = async () => {
     setStage("verifying");
-    // The plan is switched by a payment webhook, which can take a few seconds.
+    // Each check makes the server ask Razorpay whether the order is paid.
     for (let i = 0; i < VERIFY_ATTEMPTS; i++) {
       await new Promise((r) => setTimeout(r, VERIFY_INTERVAL_MS));
       if (!aliveRef.current) return;
@@ -92,8 +99,8 @@ export function PremiumModal({ open, onClose, userId, isPremium, onVerify }: Pro
     setStage("starting");
     setError(null);
     try {
-      // 1. Create order via Supabase Edge Function
-      const order = await createRazorpayOrderEdge(userId);
+      // 1. Create the order. The server sets the price.
+      const order = await startCheckout();
       const Checkout = await loadRazorpayCheckout();
       const options = {
         key: import.meta.env.VITE_RAZORPAY_KEY_ID || "rzp_test_mock_key",
@@ -190,7 +197,7 @@ export function PremiumModal({ open, onClose, userId, isPremium, onVerify }: Pro
           <div className="p-8 space-y-6">
             <div className="text-center space-y-2">
               <div className="text-3xl font-bold text-warm">
-                ₹99 <span className="text-sm font-normal text-warm-muted">{t("/ 30 Days")}</span>
+                {price?.label ?? "…"} <span className="text-sm font-normal text-warm-muted">{t("/ 30 Days")}</span>
               </div>
               <DialogDescription className="text-sm text-warm-muted">
                 {t("One-time payment. No automatic renewal.")}
@@ -236,10 +243,10 @@ export function PremiumModal({ open, onClose, userId, isPremium, onVerify }: Pro
               ) : (
                 <button
                   onClick={handlePayment}
-                  disabled={stage === "starting"}
+                  disabled={stage === "starting" || !price}
                   className={`w-full ${primaryBtn} py-4 text-lg disabled:opacity-50`}
                 >
-                  {stage === "starting" ? t("Opening secure payment…") : t("Upgrade now for ₹99")}
+                  {stage === "starting" ? t("Opening secure payment…") : t("Upgrade now for {price}", { price: price?.label ?? "…" })}
                 </button>
               )}
               <p className="text-center mt-3 text-xs text-warm-muted">

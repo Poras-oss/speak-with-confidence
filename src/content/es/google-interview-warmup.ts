@@ -27,7 +27,7 @@ const page: PageContent = {
         [
           "Precio",
           "Gratis, sin límites",
-          "Cupo diario gratuito. Con ₹99 por 30 días se elimina el límite",
+          "Cupo diario gratuito. Con {price} por 30 días se elimina el límite",
         ],
         ["Cuenta", "No hacía falta", "No hace falta para empezar"],
         ["Cómo respondes", "Hablando o escribiendo", "Hablando"],

@@ -107,7 +107,7 @@ const page: PageContent = {
         },
         {
           q: "Est-ce gratuit ?",
-          a: "Il y a un quota quotidien gratuit, remis à zéro chaque jour, qui couvre des simulations d'entretien complètes. La formule Premium coûte ₹99 pour 30 jours, payés en une fois, et supprime la limite quotidienne.",
+          a: "Il y a un quota quotidien gratuit, remis à zéro chaque jour, qui couvre des simulations d'entretien complètes. La formule Premium coûte {price} pour 30 jours, payés en une fois, et supprime la limite quotidienne.",
         },
         {
           q: "Est-ce que ça fonctionne pour les postes non techniques ?",

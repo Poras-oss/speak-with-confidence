@@ -107,7 +107,7 @@ const page: PageContent = {
         },
         {
           q: "¿Es gratis?",
-          a: "Hay un cupo diario gratuito que se renueva cada día y cubre simulacros de entrevista completos. Premium cuesta ₹99 por 30 días, se paga una sola vez y elimina el límite diario.",
+          a: "Hay un cupo diario gratuito que se renueva cada día y cubre simulacros de entrevista completos. Premium cuesta {price} por 30 días, se paga una sola vez y elimina el límite diario.",
         },
         {
           q: "¿Sirve para puestos no técnicos?",

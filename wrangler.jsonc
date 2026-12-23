@@ -1,7 +1,19 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "tanstack-start-app",
+  "name": "mockaloud",
   "compatibility_date": "2025-09-24",
   "compatibility_flags": ["nodejs_compat"],
   "main": "@tanstack/react-start/server-entry",
+  "observability": { "enabled": true },
+  // Secrets are not listed here. Set each with `npx wrangler secret put NAME`:
+  // GROQ_API_KEY, GEMINI_API_KEY, RAZORPAY_KEY_SECRET.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mockaloud",
+      // Replaced with the real id once the database exists in Cloudflare.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations",
+    },
+  ],
 }

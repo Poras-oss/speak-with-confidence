@@ -438,7 +438,7 @@
   "Two-way conversation": "Conversa a dois",
   "Unsupported file type. Please upload a PDF or TXT resume.": "Tipo de arquivo não aceito. Envie um currículo em PDF ou TXT.",
   "Upgrade": "Fazer upgrade",
-  "Upgrade now for ₹99": "Fazer upgrade agora por ₹99",
+  "Upgrade now for {price}": "Fazer upgrade agora por {price}",
   "Upload resume": "Enviar currículo",
   "Upload your resume (PDF or TXT) so interview questions dig into your real projects.": "Envie seu currículo (PDF ou TXT) para que as perguntas explorem seus projetos reais.",
   "Uses Groq's cloud Whisper API (whisper-large-v3-turbo) for lightning-fast, highly accurate transcription.": "Usa a API Whisper da Groq na nuvem (whisper-large-v3-turbo) para uma transcrição rápida e precisa.",

@@ -124,7 +124,7 @@ const page: PageContent = {
         },
         {
           q: "How much does a mock interview cost?",
-          a: "Practicing with a friend is free, and college career offices do not usually charge their own students. Professional coaches charge per session. Our AI mock interviews have a free daily allowance, and ₹99 for 30 days removes the limit.",
+          a: "Practicing with a friend is free, and college career offices do not usually charge their own students. Professional coaches charge per session. Our AI mock interviews have a free daily allowance, and {price} for 30 days removes the limit.",
         },
         {
           q: "What should I do in a mock interview?",

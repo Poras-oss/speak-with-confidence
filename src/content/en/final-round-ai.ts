@@ -39,7 +39,7 @@ const page: PageContent = {
         [
           "Price",
           "Its own page lists $90 a month, $60 a month billed quarterly, or $25 a month billed annually ($300 a year)",
-          "Free daily allowance. ₹99 for 30 days removes the limit",
+          "Free daily allowance. {price} for 30 days removes the limit",
         ],
         ["Renewal", "Subscription", "One payment. It does not renew by itself"],
         ["Languages for practice", "Not compared here", "Eight, with a spoken interviewer in English"],
@@ -81,7 +81,7 @@ const page: PageContent = {
         "You want questions built from your own resume. See the [resume-based mock interview](/ai-mock-interview-from-resume).",
         "You want to be pushed. The interviewer follows up on vague answers, as a real one does.",
         "You want numbers on how you speak. See [what a voice round measures](/voice-mock-interview).",
-        "You do not want a subscription. Premium is a single payment of ₹99 for 30 days.",
+        "You do not want a subscription. Premium is a single payment of {price} for 30 days.",
       ],
     },
 
@@ -123,7 +123,7 @@ const page: PageContent = {
         },
         {
           q: "Which is cheaper?",
-          a: "{brand}. It is free within a daily allowance, and ₹99 for 30 days without one. Final Round AI's lowest listed price is $25 a month, paid as $300 for the year.",
+          a: "{brand}. It is free within a daily allowance, and {price} for 30 days without one. Final Round AI's lowest listed price is $25 a month, paid as $300 for the year.",
         },
       ],
     },

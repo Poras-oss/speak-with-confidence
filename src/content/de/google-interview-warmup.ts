@@ -27,7 +27,7 @@ const page: PageContent = {
         [
           "Preis",
           "Kostenlos, ohne Limits",
-          "Kostenloses Tageskontingent. ₹99 für 30 Tage heben das Limit auf",
+          "Kostenloses Tageskontingent. {price} für 30 Tage heben das Limit auf",
         ],
         ["Konto", "Keins nötig", "Für den Start keins nötig"],
         ["Wie du antwortest", "Sprechen oder Tippen", "Sprechen"],

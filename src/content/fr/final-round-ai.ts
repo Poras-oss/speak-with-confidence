@@ -44,7 +44,7 @@ const page: PageContent = {
         [
           "Prix",
           "Sa propre page indique $90 par mois, $60 par mois facturés au trimestre, ou $25 par mois facturés à l'année ($300 par an)",
-          "Quota quotidien gratuit. ₹99 pour 30 jours supprime la limite",
+          "Quota quotidien gratuit. {price} pour 30 jours supprime la limite",
         ],
         ["Renouvellement", "Abonnement", "Un paiement unique. Il ne se renouvelle pas tout seul"],
         ["Langues d'entraînement", "Non comparé ici", "Huit, avec un recruteur vocal en anglais"],
@@ -86,7 +86,7 @@ const page: PageContent = {
         "Vous voulez des questions construites à partir de votre propre CV. Voyez la [simulation d'entretien à partir du CV](/ai-mock-interview-from-resume).",
         "Vous voulez être poussé dans vos réponses. Le recruteur relance quand une réponse est vague, comme le fait un vrai recruteur.",
         "Vous voulez des chiffres sur votre façon de parler. Voyez [ce que mesure une session à l'oral](/voice-mock-interview).",
-        "Vous ne voulez pas d'abonnement. La formule Premium est un paiement unique de ₹99 pour 30 jours.",
+        "Vous ne voulez pas d'abonnement. La formule Premium est un paiement unique de {price} pour 30 jours.",
       ],
     },
 
@@ -128,7 +128,7 @@ const page: PageContent = {
         },
         {
           q: "Lequel est le moins cher ?",
-          a: "{brand}. Il est gratuit dans la limite d'un quota quotidien, et coûte ₹99 pour 30 jours sans quota. Le prix le plus bas affiché par Final Round AI est de $25 par mois, payés sous la forme de $300 pour l'année.",
+          a: "{brand}. Il est gratuit dans la limite d'un quota quotidien, et coûte {price} pour 30 jours sans quota. Le prix le plus bas affiché par Final Round AI est de $25 par mois, payés sous la forme de $300 pour l'année.",
         },
       ],
     },

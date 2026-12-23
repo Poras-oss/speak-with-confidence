@@ -107,7 +107,7 @@ const page: PageContent = {
         },
         {
           q: "Ist es kostenlos?",
-          a: "Es gibt ein kostenloses Tageskontingent, das sich jeden Tag erneuert und für vollständige Mock-Interviews reicht. Premium kostet ₹99 für 30 Tage, wird einmal bezahlt und hebt das Tageslimit auf.",
+          a: "Es gibt ein kostenloses Tageskontingent, das sich jeden Tag erneuert und für vollständige Mock-Interviews reicht. Premium kostet {price} für 30 Tage, wird einmal bezahlt und hebt das Tageslimit auf.",
         },
         {
           q: "Funktioniert es auch für nicht technische Stellen?",

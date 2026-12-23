@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useLoaderData } from "@tanstack/react-router";
 import { SignedIn, UserButton } from "@clerk/clerk-react";
 import { APP_NAME } from "@/config/brand";
 import { PILE_SIZE, WordPile, type WordPileHandle } from "./WordPile";
@@ -355,6 +355,7 @@ function Situations() {
 /* ---- Pricing ------------------------------------------------------------- */
 
 function Pricing() {
+  const { price } = useLoaderData({ from: "/" });
   return (
     <section id="pricing" className="lp-sheet lp-sheet--sun">
       <div className="lp-wrap">
@@ -362,7 +363,7 @@ function Pricing() {
         <div className="mt-12 grid md:grid-cols-2 gap-4">
           <article className="lp-card lp-card--paper">
             <h3 className="lp-h3">Free</h3>
-            <p className="lp-display mt-5 text-7xl tracking-tight">₹0</p>
+            <p className="lp-display mt-5 text-7xl tracking-tight">{price.free}</p>
             <p className="mt-5">
               Every practice mode and the full report, with a daily allowance that resets every day.
               Add your own API key and the limit goes away.
@@ -374,7 +375,7 @@ function Pricing() {
           <article className="lp-card lp-card--ink">
             <h3 className="lp-h3">Premium</h3>
             <p className="lp-display mt-5 text-7xl tracking-tight">
-              ₹99 <span className="text-2xl tracking-normal">for 30 days</span>
+              {price.label} <span className="text-2xl tracking-normal">for 30 days</span>
             </p>
             <p className="mt-5">
               Everything in Free with no daily limit and no API key. You pay once, and it does not

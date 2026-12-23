@@ -438,7 +438,7 @@
   "Two-way conversation": "दोतरफ़ा बातचीत",
   "Unsupported file type. Please upload a PDF or TXT resume.": "यह फ़ाइल टाइप नहीं चलता। रिज़्यूमे PDF या TXT में अपलोड करें।",
   "Upgrade": "अपग्रेड करें",
-  "Upgrade now for ₹99": "₹99 में अभी अपग्रेड करें",
+  "Upgrade now for {price}": "{price} में अभी अपग्रेड करें",
   "Upload resume": "रिज़्यूमे अपलोड करें",
   "Upload your resume (PDF or TXT) so interview questions dig into your real projects.": "अपना रिज़्यूमे (PDF या TXT) अपलोड करें, ताकि इंटरव्यू के सवाल आपके असली प्रोजेक्ट पर हों।",
   "Uses Groq's cloud Whisper API (whisper-large-v3-turbo) for lightning-fast, highly accurate transcription.": "Groq के क्लाउड Whisper API (whisper-large-v3-turbo) से ट्रांसक्रिप्शन करता है, जो बहुत तेज़ और काफ़ी सटीक है।",

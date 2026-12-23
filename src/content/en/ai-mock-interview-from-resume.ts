@@ -107,7 +107,7 @@ const page: PageContent = {
         },
         {
           q: "Is it free?",
-          a: "There is a free daily allowance that resets every day and covers full mock interviews. Premium is ₹99 for 30 days, paid once, and removes the daily limit.",
+          a: "There is a free daily allowance that resets every day and covers full mock interviews. Premium is {price} for 30 days, paid once, and removes the daily limit.",
         },
         {
           q: "Does it work for non-technical roles?",

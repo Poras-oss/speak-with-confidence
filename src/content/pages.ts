@@ -7,6 +7,8 @@
 // /sitemap.xml and is left out of site navigation, in every language. On its date
 // it appears in all three without a deploy.
 import { notFound } from "@tanstack/react-router";
+import { priceFor, type Price } from "@/config/pricing";
+import { visitorPrice } from "@/utils/account";
 import { APP_NAME, SITE_URL } from "@/config/brand";
 import type { PageContent, UiStrings } from "./types";
 
@@ -196,6 +198,8 @@ export interface PageData {
   locale: Locale;
   page: SitePage;
   content: PageContent;
+  /** Premium, priced for the visitor's country. */
+  price: Price;
 }
 
 /**
@@ -208,11 +212,17 @@ export async function loadPage(locale: string | undefined, path: string): Promis
   if (!page || !isLocale(locale) || !hasContent(locale, page.id)) throw notFound();
   if (!import.meta.env.DEV && !isLive(page)) throw notFound();
   const mod = await contentFiles[`./${locale}/${page.id}.ts`]();
-  // Content files write the product name as {brand}, so a rename is one edit in brand.ts.
+  // A page is still worth showing when the price lookup fails.
+  const price = await visitorPrice().catch(() => priceFor(null));
+  // Content files write {brand}, {price} and {free}, so a new name or price is one edit
+  // in brand.ts or pricing.ts.
   const content = JSON.parse(
-    JSON.stringify(mod.default).replaceAll("{brand}", APP_NAME),
+    JSON.stringify(mod.default)
+      .replaceAll("{brand}", APP_NAME)
+      .replaceAll("{price}", () => price.label)
+      .replaceAll("{free}", () => price.free),
   ) as PageContent;
-  return { locale, page, content };
+  return { locale, page, content, price };
 }
 
 const FONT_LINKS = [

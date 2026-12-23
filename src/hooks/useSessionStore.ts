@@ -2,7 +2,14 @@ import "@/utils/legacyStorage";
 import { useCallback, useEffect, useState } from "react";
 import { useUser } from "@clerk/clerk-react";
 import { forgetUser, identifyUser } from "@/utils/analytics";
-import { getUserProfile, incrementExtemporeCount, type UserProfile, fetchSessionHistory, insertSessionRecord, deleteSessionHistory } from "@/utils/supabase";
+import {
+  FREE_PROFILE,
+  deleteSessionHistory,
+  fetchSessionHistory,
+  getUserProfile,
+  insertSessionRecord,
+  type UserProfile,
+} from "@/utils/account";
 import type { FeedbackPayload } from "./useGroqAI";
 import type { Difficulty, Domain, ModeId } from "@/config/modes";
 
@@ -55,8 +62,9 @@ export interface SessionRecord {
   transcript: string;
   durationSec: number;
   feedback: FeedbackPayload;
-  /** True once the session is stored in the signed-in user's account. */
-  synced?: boolean;
+  /** True once the session is stored in the signed-in user's account. (An older
+   *  `synced` flag meant a database that no longer exists, so it is ignored.) */
+  inAccount?: boolean;
 }
 
 export interface StreakState {
@@ -137,60 +145,54 @@ export function useSettings() {
 export function useSessions(userId?: string) {
   const [sessions, setSessions] = useState<SessionRecord[]>([]);
 
+  const saveToAccount = useCallback(async (s: SessionRecord) => {
+    if (!(await insertSessionRecord(s))) return;
+    setSessions((prev) => {
+      const next = prev.map((x) => (x.id === s.id ? { ...x, inAccount: true } : x));
+      write(KEYS.sessions, next);
+      return next;
+    });
+  }, []);
+
   useEffect(() => {
     const local = read<SessionRecord[]>(KEYS.sessions, []);
     setSessions(local);
     if (!userId) return;
 
     let cancelled = false;
-    fetchSessionHistory(userId).then((history) => {
-      if (cancelled) return;
-      const remote: SessionRecord[] = (history || []).map((h) => ({
-        id: h.id,
-        date: Number(h.date),
-        mode: h.mode,
-        question: h.question,
-        transcript: h.transcript,
-        durationSec: h.duration_sec,
-        feedback: h.feedback,
-        synced: true,
-      }));
+    fetchSessionHistory().then((remote) => {
+      // Could not be loaded: keep showing what this browser has.
+      if (cancelled || !remote) return;
       const known = new Set(remote.map((s) => s.id));
-      // Sessions recorded while signed out are saved to the account now.
-      const unsaved = local.filter((s) => !s.synced && !known.has(s.id));
-      unsaved.slice(0, 50).forEach((s) => void insertSessionRecord(userId, s));
-      const adopted = unsaved.map((s) => ({ ...s, synced: true }));
-      // An empty answer can also mean the request failed, so local copies are kept then.
-      const base = remote.length > 0 ? remote : local.filter((s) => s.synced);
-      const merged = [...base, ...adopted].sort((x, y) => y.date - x.date).slice(0, 200);
+      // Sessions this account does not have yet are saved to it now.
+      const unsaved = local.filter((s) => !s.inAccount && !known.has(s.id)).slice(0, 50);
+      const merged = [...remote, ...unsaved].sort((x, y) => y.date - x.date).slice(0, 200);
       setSessions(merged);
       write(KEYS.sessions, merged);
+      unsaved.forEach((s) => void saveToAccount(s));
     });
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [userId, saveToAccount]);
 
   const addSession = useCallback(
     (s: SessionRecord) => {
-      const record = { ...s, synced: !!userId };
       setSessions((prev) => {
-        const next = [record, ...prev].slice(0, 200);
+        const next = [s, ...prev].slice(0, 200);
         write(KEYS.sessions, next);
         return next;
       });
-      if (userId) {
-        insertSessionRecord(userId, record);
-      }
+      if (userId) void saveToAccount(s);
     },
-    [userId],
+    [userId, saveToAccount],
   );
 
   const clearSessions = useCallback(() => {
     setSessions([]);
     write(KEYS.sessions, []);
     // Signed-in history is reloaded from the server, so it has to go there too.
-    if (userId) void deleteSessionHistory(userId);
+    if (userId) void deleteSessionHistory();
   }, [userId]);
   
   return { sessions, addSession, clearSessions };
@@ -240,40 +242,28 @@ export function useUserProfile() {
     if (!isLoaded) return;
     if (!user) {
       forgetUser();
-      const localId = read<string>("mockaloud:anonId", "");
-      let activeId = localId;
-      if (!activeId && typeof window !== "undefined") {
-        activeId = crypto.randomUUID();
-        localStorage.setItem("mockaloud:anonId", JSON.stringify(activeId));
-      }
-      getUserProfile(activeId).then((p) => {
-        setProfile(p);
-        setLoading(false);
-      });
+      setProfile(FREE_PROFILE);
+      setLoading(false);
       return;
     }
 
+    let cancelled = false;
     identifyUser(user.id, user.createdAt);
-    getUserProfile(user.id).then((p) => {
+    getUserProfile().then((p) => {
+      if (cancelled) return;
       setProfile(p);
       setLoading(false);
     });
+    return () => {
+      cancelled = true;
+    };
   }, [user, isLoaded]);
 
-  const incrementUsage = useCallback(async () => {
-    const id = user?.id || read<string>("mockaloud:anonId", "");
-    if (!id) return;
-    const p = await incrementExtemporeCount(id);
-    setProfile(p);
-  }, [user]);
-
   const refreshProfile = useCallback(async () => {
-    const id = user?.id || read<string>("mockaloud:anonId", "");
-    if (!id) return null;
-    const p = await getUserProfile(id);
+    const p = user ? await getUserProfile() : FREE_PROFILE;
     setProfile(p);
     return p;
   }, [user]);
 
-  return { profile, loading, incrementUsage, refreshProfile, userId: user?.id };
+  return { profile, loading, refreshProfile, userId: user?.id };
 }

@@ -438,7 +438,7 @@
   "Two-way conversation": "対話形式",
   "Unsupported file type. Please upload a PDF or TXT resume.": "対応していないファイル形式です。履歴書はPDFかTXTでアップロードしてください。",
   "Upgrade": "アップグレード",
-  "Upgrade now for ₹99": "₹99でアップグレード",
+  "Upgrade now for {price}": "{price}でアップグレード",
   "Upload resume": "履歴書をアップロード",
   "Upload your resume (PDF or TXT) so interview questions dig into your real projects.": "履歴書（PDFまたはTXT）をアップロードすると、面接の質問があなたの実際のプロジェクトを深掘りします。",
   "Uses Groq's cloud Whisper API (whisper-large-v3-turbo) for lightning-fast, highly accurate transcription.": "Groq のクラウド版 Whisper API（whisper-large-v3-turbo）で文字起こしします。高速で、精度も高い方式です。",

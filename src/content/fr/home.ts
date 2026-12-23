@@ -73,12 +73,12 @@ const page: PageContent = {
       rows: [
         [
           "Gratuit",
-          "₹0",
+          "{free}",
           "Tous les modes d'entraînement et le rapport complet, avec un quota quotidien remis à zéro chaque jour.",
         ],
         [
           "Premium",
-          "₹99 pour 30 jours",
+          "{price} pour 30 jours",
           "Pas de limite quotidienne. Vous payez une fois, sans renouvellement automatique.",
         ],
       ],

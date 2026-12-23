@@ -1,7 +1,7 @@
 // Saves a spoken session turn by turn, so a crash, closed tab or failed report
 // never loses the conversation. The latest draft lives in localStorage; signed-in
-// users also get a copy in Supabase (table `session_drafts`, see the migration).
-import { supabase } from "./supabase";
+// users also get a copy in the database (table `drafts`).
+import { saveRemoteDraft } from "@/server/account.functions";
 import type { TurnRecord } from "./speechMetrics";
 import type { ReportKind } from "@/config/prompts";
 
@@ -19,10 +19,8 @@ export interface SessionDraft {
 }
 
 const STORAGE_KEY = "mockaloud:liveSession";
-const hasSupabase = !!import.meta.env.VITE_SUPABASE_URL;
 
 let remoteTimer: ReturnType<typeof setTimeout> | null = null;
-let remoteDisabled = false;
 
 export function saveDraft(draft: SessionDraft, userId?: string) {
   if (typeof window === "undefined") return;
@@ -31,28 +29,15 @@ export function saveDraft(draft: SessionDraft, userId?: string) {
   } catch {
     // Storage full or blocked. The remote copy below may still succeed.
   }
-  if (!userId || !hasSupabase || remoteDisabled) return;
+  if (!userId) return;
   // Batch quick successive turns into one write.
   if (remoteTimer) clearTimeout(remoteTimer);
   remoteTimer = setTimeout(async () => {
     try {
-      const { error } = await supabase.from("session_drafts").upsert({
-        id: draft.id,
-        user_id: userId,
-        kind: draft.kind,
-        mode: draft.mode,
-        label: draft.label,
-        started_at: draft.startedAt,
-        turns: draft.turns,
-        updated_at: new Date(draft.updatedAt).toISOString(),
-      });
-      if (error) {
-        // Most likely the migration has not been applied. Stop retrying this session.
-        console.warn("[draft] Remote save unavailable, keeping local copy only:", error.message);
-        remoteDisabled = true;
-      }
+      // `notes` stay in this browser.
+      await saveRemoteDraft({ data: { draft: JSON.stringify({ ...draft, notes: undefined }) } });
     } catch (e) {
-      console.warn("[draft] Remote save failed:", e);
+      console.warn("[draft] Remote save failed, keeping the local copy:", e);
     }
   }, 1500);
 }
@@ -72,24 +57,19 @@ export function loadDraft(): SessionDraft | null {
 
 export function clearDraft(userId?: string) {
   if (typeof window === "undefined") return;
-  let id: string | undefined;
+  let had = false;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    id = raw ? (JSON.parse(raw) as SessionDraft).id : undefined;
+    had = localStorage.getItem(STORAGE_KEY) !== null;
     localStorage.removeItem(STORAGE_KEY);
   } catch {
     // Nothing to clear.
   }
   if (remoteTimer) clearTimeout(remoteTimer);
   remoteTimer = null;
-  if (id && userId && hasSupabase && !remoteDisabled) {
-    void supabase
-      .from("session_drafts")
-      .delete()
-      .eq("id", id)
-      .then(({ error }) => {
-        if (error) console.warn("[draft] Could not remove remote draft:", error.message);
-      });
+  if (had && userId) {
+    saveRemoteDraft({ data: { draft: null } }).catch((e) =>
+      console.warn("[draft] Could not remove the remote copy:", e),
+    );
   }
 }
 

@@ -107,7 +107,7 @@ const page: PageContent = {
         },
         {
           q: "É gratuito?",
-          a: "Há uma cota diária gratuita que se renova todos os dias e cobre simulações de entrevista completas. O Premium custa ₹99 por 30 dias, pagos uma única vez, e remove o limite diário.",
+          a: "Há uma cota diária gratuita que se renova todos os dias e cobre simulações de entrevista completas. O Premium custa {price} por 30 dias, pagos uma única vez, e remove o limite diário.",
         },
         {
           q: "Funciona para cargos que não são técnicos?",
