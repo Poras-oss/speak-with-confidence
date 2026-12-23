@@ -1,6 +1,18 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mockaloud",
+  // The Cloudflare account that has mockaloud.com.
+  "account_id": "3fc5355d142e4401e1c8c391d92f1757",
+  "routes": [
+    // These two work through their proxied DNS records in Cloudflare. Turning the
+    // proxy off sends visitors to the address in the record instead.
+    { "pattern": "mockaloud.com/*", "zone_name": "mockaloud.com" },
+    { "pattern": "www.mockaloud.com/*", "zone_name": "mockaloud.com" },
+    // Test address, not indexed.
+    { "pattern": "next.mockaloud.com", "custom_domain": true },
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
   "compatibility_date": "2025-09-24",
   "compatibility_flags": ["nodejs_compat"],
   "main": "@tanstack/react-start/server-entry",
@@ -11,8 +23,7 @@
     {
       "binding": "DB",
       "database_name": "mockaloud",
-      // Replaced with the real id once the database exists in Cloudflare.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "c759653b-86c7-4ad9-bc77-efa5f7c77aa5",
       "migrations_dir": "migrations",
     },
   ],
