@@ -1,6 +1,7 @@
 import "@/utils/legacyStorage";
 import { useCallback, useEffect, useState } from "react";
 import { useUser } from "@clerk/clerk-react";
+import { forgetUser, identifyUser } from "@/utils/analytics";
 import { getUserProfile, incrementExtemporeCount, type UserProfile, fetchSessionHistory, insertSessionRecord, deleteSessionHistory } from "@/utils/supabase";
 import type { FeedbackPayload } from "./useGroqAI";
 import type { Difficulty, Domain, ModeId } from "@/config/modes";
@@ -238,6 +239,7 @@ export function useUserProfile() {
   useEffect(() => {
     if (!isLoaded) return;
     if (!user) {
+      forgetUser();
       const localId = read<string>("mockaloud:anonId", "");
       let activeId = localId;
       if (!activeId && typeof window !== "undefined") {
@@ -251,6 +253,7 @@ export function useUserProfile() {
       return;
     }
 
+    identifyUser(user.id, user.createdAt);
     getUserProfile(user.id).then((p) => {
       setProfile(p);
       setLoading(false);

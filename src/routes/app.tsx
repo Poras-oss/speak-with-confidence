@@ -44,6 +44,7 @@ import { computeMetrics, describeMetrics } from "@/utils/speechMetrics";
 import { groundAnswers, reportTranscript } from "@/utils/reportEvidence";
 import { clearDraft, draftToTranscript, loadDraft, type SessionDraft } from "@/utils/sessionDraft";
 import { allowanceFrom, onLimitHit, useUsage } from "@/utils/usage";
+import { track } from "@/utils/analytics";
 import { GuestOnly, SignInTrigger } from "@/components/AuthButton";
 import { PracticeLanguageNotice } from "@/components/site/PracticeLanguageNotice";
 import { tx, useT } from "@/i18n";
@@ -179,7 +180,14 @@ function PracticeApp() {
   }, [settings.sttEngine, settings.whisperModel]);
 
   // Any refused request, including one in the middle of a spoken session, offers the upgrade.
-  useEffect(() => onLimitHit(() => setPremiumOpen(true)), []);
+  useEffect(
+    () =>
+      onLimitHit(() => {
+        track("daily_limit_reached");
+        setPremiumOpen(true);
+      }),
+    [],
+  );
 
   const handleLimit = useCallback((e: unknown) => {
     if (!(e instanceof LimitError)) return false;
@@ -257,6 +265,7 @@ function PracticeApp() {
   /** Common start for every kind of session: clean slate, session screen, no report in the URL. */
   const enterSession = useCallback(
     (mode: ModeId) => {
+      track("practice_started", { mode });
       setActiveMode(mode);
       setTranscript("");
       setFeedbackError(null);
@@ -336,6 +345,7 @@ function PracticeApp() {
           durationSec,
           feedback: full,
         });
+        track("report_ready", { mode, duration_sec: durationSec });
         // The report exists now, so the turn-by-turn safety copy is no longer needed.
         clearDraft(userId);
         setDraft(null);
@@ -345,6 +355,7 @@ function PracticeApp() {
         openReport(id);
       } catch (e) {
         console.error("[report]", e);
+        track("report_failed", { mode, reason: e instanceof LimitError ? "limit" : "error" });
         setFeedbackError(
           handleLimit(e)
             ? LIMIT_MESSAGE
@@ -385,9 +396,14 @@ function PracticeApp() {
         durationSec: pending.durationSec,
         feedback: fb,
       });
+      track("report_ready", { mode: pending.mode, duration_sec: pending.durationSec });
       answerRef.current = null;
       openReport(id);
     } catch (e) {
+      track("report_failed", {
+        mode: pending.mode,
+        reason: e instanceof LimitError ? "limit" : "error",
+      });
       setFeedbackError(
         handleLimit(e) ? LIMIT_MESSAGE : tx("We couldn't generate feedback this time. Try again."),
       );
@@ -398,6 +414,7 @@ function PracticeApp() {
   const finishSession = useCallback(
     async (t: string, durSec: number, label?: string, result?: VoiceSessionResult) => {
       const mode = activeMode || "extempore";
+      track("practice_finished", { mode, duration_sec: durSec });
       setTranscript(t);
       setScreen("feedback");
       setFeedbackError(null);
@@ -457,6 +474,7 @@ function PracticeApp() {
 
   /** Leaving a session or the waiting screen. A drill goes back to the report it came from. */
   const exitSession = useCallback(() => {
+    if (screen === "session" && activeMode) track("practice_abandoned", { mode: activeMode });
     // A session left midway is still on disk; offer its report from the home screen.
     setDraft(loadDraft());
     setScreen("home");
@@ -466,7 +484,7 @@ function PracticeApp() {
       return;
     }
     goHome();
-  }, [activeMode, drillReturnId, goHome, openReport]);
+  }, [screen, activeMode, drillReturnId, goHome, openReport]);
 
   if (!hydrated) {
     return <div className="min-h-screen bg-canvas" />;

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createRazorpayOrderEdge } from "@/utils/supabase";
 import { APP_NAME } from "@/config/brand";
+import { track } from "@/utils/analytics";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { SignInTrigger, clerkEnabled } from "./AuthButton";
 import { tx, useT } from "@/i18n";
@@ -54,6 +55,12 @@ export function PremiumModal({ open, onClose, userId, isPremium, onVerify }: Pro
     };
   }, []);
 
+  // Counted once each time the offer opens, not for people already on Premium.
+  useEffect(() => {
+    if (open && !isPremium) track("upgrade_viewed", { signed_in: userId ? "yes" : "no" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
   const close = () => {
     onClose();
     // A finished or failed attempt should not greet the user next time.
@@ -70,15 +77,18 @@ export function PremiumModal({ open, onClose, userId, isPremium, onVerify }: Pro
       await new Promise((r) => setTimeout(r, VERIFY_INTERVAL_MS));
       if (!aliveRef.current) return;
       if (await onVerify().catch(() => false)) {
+        track("premium_activated");
         if (aliveRef.current) setStage("active");
         return;
       }
     }
+    track("premium_activation_delayed");
     if (aliveRef.current) setStage("delayed");
   };
 
   const handlePayment = async () => {
     if (!userId) return;
+    track("checkout_started");
     setStage("starting");
     setError(null);
     try {
@@ -92,10 +102,15 @@ export function PremiumModal({ open, onClose, userId, isPremium, onVerify }: Pro
         name: t("{app} Premium", { app: APP_NAME }),
         description: t("30 Days Unlimited Access"),
         order_id: order.orderId,
-        handler: () => void verify(),
+        handler: () => {
+          // Razorpay amounts are in the smallest unit (paise).
+          track("payment_completed", { amount: order.amount / 100, currency: order.currency });
+          void verify();
+        },
         modal: {
           // Closed without paying: bring the offer back.
           ondismiss: () => {
+            track("checkout_dismissed");
             if (aliveRef.current) setStage((s) => (s === "paying" ? "idle" : s));
           },
         },
@@ -106,6 +121,7 @@ export function PremiumModal({ open, onClose, userId, isPremium, onVerify }: Pro
       new Checkout(options).open();
     } catch (err: any) {
       console.error("[PremiumModal] Payment error:", err);
+      track("checkout_failed");
       setError(err?.message || tx("Failed to initialize payment. Please try again."));
       setStage("idle");
     }
