@@ -1,0 +1,19 @@
+{
+  "framework": null,
+  "buildCommand": "",
+  "installCommand": "",
+  "outputDirectory": "public",
+  "routes": [
+    {
+      "src": "/blog(/.*)?",
+      "status": 410,
+      "headers": { "X-Robots-Tag": "noindex" },
+      "dest": "/gone.html"
+    },
+    {
+      "src": "/(.*)",
+      "status": 301,
+      "headers": { "Location": "https://mockaloud.com/$1" }
+    }
+  ]
+}

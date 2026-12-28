@@ -29,6 +29,8 @@ const ui: UiStrings = {
     "mock-interview-questions": "Mock interview questions",
     "what-is-a-mock-interview": "What is a mock interview",
     "final-round-ai": "Final Round AI alternative",
+    "hackerrank-mock-interview": "HackerRank mock interview alternative",
+    pramp: "Pramp alternative",
     "agentic-ai-interview-questions": "Agentic AI interview questions",
     "gen-ai-interview-questions": "Gen AI interview questions",
     "behavioral-interview-questions": "Behavioral interview questions",

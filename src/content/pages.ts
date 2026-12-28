@@ -62,10 +62,22 @@ export const PAGES: SitePage[] = [
     publishDate: "2026-12-28",
   },
   {
+    id: "hackerrank-mock-interview",
+    path: "/alternatives/hackerrank-mock-interview",
+    type: "alternative",
+    publishDate: "2026-12-29",
+  },
+  {
     id: "hr-interview-questions",
     path: "/guides/hr-interview-questions",
     type: "guide",
     publishDate: "2026-12-30",
+  },
+  {
+    id: "pramp",
+    path: "/alternatives/pramp",
+    type: "alternative",
+    publishDate: "2026-12-31",
   },
   { id: "filler-words", path: "/guides/filler-words", type: "guide", publishDate: "2027-01-01" },
   {
@@ -260,6 +272,24 @@ export function pageHead(data: PageData | undefined) {
       })),
     },
   ];
+  if (isHome && locale === "en") {
+    graph.push(
+      {
+        "@type": "Organization",
+        "@id": `${SITE_URL}/#organization`,
+        name: APP_NAME,
+        url: absoluteUrl("/"),
+        logo: absoluteUrl("/favicon.svg"),
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        name: APP_NAME,
+        url: absoluteUrl("/"),
+        publisher: { "@id": `${SITE_URL}/#organization` },
+      },
+    );
+  }
   if (page.type === "guide" || page.type === "alternative") {
     graph.push({
       "@type": "Article",
@@ -292,6 +322,9 @@ export function pageHead(data: PageData | undefined) {
       { property: "og:description", content: content.description },
       { property: "og:url", content: url },
       { property: "og:type", content: page.type === "product" ? "website" : "article" },
+      { property: "og:site_name", content: APP_NAME },
+      { name: "twitter:title", content: content.title },
+      { name: "twitter:description", content: content.description },
     ],
     links: [
       { rel: "canonical", href: url },

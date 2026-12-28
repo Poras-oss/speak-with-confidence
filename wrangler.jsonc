@@ -15,7 +15,8 @@
   "preview_urls": false,
   "compatibility_date": "2025-09-24",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "@tanstack/react-start/server-entry",
+  // Wraps the framework's own entry to send www and the old domain to the canonical host.
+  "main": "./src/server.ts",
   "observability": { "enabled": true },
   // Secrets are not listed here. Set each with `npx wrangler secret put NAME`:
   // GROQ_API_KEY, GEMINI_API_KEY, RAZORPAY_KEY_SECRET.

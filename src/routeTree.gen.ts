@@ -18,6 +18,8 @@ import { Route as LocaleIndexRouteImport } from './routes/$locale/index'
 import { Route as LocaleSplatRouteImport } from './routes/$locale/$'
 import { Route as AlternativesFinalRoundAiRouteImport } from './routes/alternatives/final-round-ai'
 import { Route as AlternativesGoogleInterviewWarmupRouteImport } from './routes/alternatives/google-interview-warmup'
+import { Route as AlternativesHackerrankMockInterviewRouteImport } from './routes/alternatives/hackerrank-mock-interview'
+import { Route as AlternativesPrampRouteImport } from './routes/alternatives/pramp'
 import { Route as GuidesBehavioralInterviewQuestionsRouteImport } from './routes/guides/behavioral-interview-questions'
 import { Route as GuidesFillerWordsRouteImport } from './routes/guides/filler-words'
 import { Route as GuidesHowToStopSayingUmRouteImport } from './routes/guides/how-to-stop-saying-um'
@@ -79,6 +81,17 @@ const AlternativesGoogleInterviewWarmupRoute =
     path: '/alternatives/google-interview-warmup',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AlternativesHackerrankMockInterviewRoute =
+  AlternativesHackerrankMockInterviewRouteImport.update({
+    id: '/alternatives/hackerrank-mock-interview',
+    path: '/alternatives/hackerrank-mock-interview',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AlternativesPrampRoute = AlternativesPrampRouteImport.update({
+  id: '/alternatives/pramp',
+  path: '/alternatives/pramp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GuidesBehavioralInterviewQuestionsRoute =
   GuidesBehavioralInterviewQuestionsRouteImport.update({
     id: '/guides/behavioral-interview-questions',
@@ -156,6 +169,8 @@ export interface FileRoutesByFullPath {
   '/$locale/$': typeof LocaleSplatRoute
   '/alternatives/final-round-ai': typeof AlternativesFinalRoundAiRoute
   '/alternatives/google-interview-warmup': typeof AlternativesGoogleInterviewWarmupRoute
+  '/alternatives/hackerrank-mock-interview': typeof AlternativesHackerrankMockInterviewRoute
+  '/alternatives/pramp': typeof AlternativesPrampRoute
   '/guides/behavioral-interview-questions': typeof GuidesBehavioralInterviewQuestionsRoute
   '/guides/filler-words': typeof GuidesFillerWordsRoute
   '/guides/how-to-stop-saying-um': typeof GuidesHowToStopSayingUmRoute
@@ -179,6 +194,8 @@ export interface FileRoutesByTo {
   '/$locale/$': typeof LocaleSplatRoute
   '/alternatives/final-round-ai': typeof AlternativesFinalRoundAiRoute
   '/alternatives/google-interview-warmup': typeof AlternativesGoogleInterviewWarmupRoute
+  '/alternatives/hackerrank-mock-interview': typeof AlternativesHackerrankMockInterviewRoute
+  '/alternatives/pramp': typeof AlternativesPrampRoute
   '/guides/behavioral-interview-questions': typeof GuidesBehavioralInterviewQuestionsRoute
   '/guides/filler-words': typeof GuidesFillerWordsRoute
   '/guides/how-to-stop-saying-um': typeof GuidesHowToStopSayingUmRoute
@@ -203,6 +220,8 @@ export interface FileRoutesById {
   '/$locale/$': typeof LocaleSplatRoute
   '/alternatives/final-round-ai': typeof AlternativesFinalRoundAiRoute
   '/alternatives/google-interview-warmup': typeof AlternativesGoogleInterviewWarmupRoute
+  '/alternatives/hackerrank-mock-interview': typeof AlternativesHackerrankMockInterviewRoute
+  '/alternatives/pramp': typeof AlternativesPrampRoute
   '/guides/behavioral-interview-questions': typeof GuidesBehavioralInterviewQuestionsRoute
   '/guides/filler-words': typeof GuidesFillerWordsRoute
   '/guides/how-to-stop-saying-um': typeof GuidesHowToStopSayingUmRoute
@@ -228,6 +247,8 @@ export interface FileRouteTypes {
     | '/$locale/$'
     | '/alternatives/final-round-ai'
     | '/alternatives/google-interview-warmup'
+    | '/alternatives/hackerrank-mock-interview'
+    | '/alternatives/pramp'
     | '/guides/behavioral-interview-questions'
     | '/guides/filler-words'
     | '/guides/how-to-stop-saying-um'
@@ -251,6 +272,8 @@ export interface FileRouteTypes {
     | '/$locale/$'
     | '/alternatives/final-round-ai'
     | '/alternatives/google-interview-warmup'
+    | '/alternatives/hackerrank-mock-interview'
+    | '/alternatives/pramp'
     | '/guides/behavioral-interview-questions'
     | '/guides/filler-words'
     | '/guides/how-to-stop-saying-um'
@@ -274,6 +297,8 @@ export interface FileRouteTypes {
     | '/$locale/$'
     | '/alternatives/final-round-ai'
     | '/alternatives/google-interview-warmup'
+    | '/alternatives/hackerrank-mock-interview'
+    | '/alternatives/pramp'
     | '/guides/behavioral-interview-questions'
     | '/guides/filler-words'
     | '/guides/how-to-stop-saying-um'
@@ -298,6 +323,8 @@ export interface RootRouteChildren {
   LocaleSplatRoute: typeof LocaleSplatRoute
   AlternativesFinalRoundAiRoute: typeof AlternativesFinalRoundAiRoute
   AlternativesGoogleInterviewWarmupRoute: typeof AlternativesGoogleInterviewWarmupRoute
+  AlternativesHackerrankMockInterviewRoute: typeof AlternativesHackerrankMockInterviewRoute
+  AlternativesPrampRoute: typeof AlternativesPrampRoute
   GuidesBehavioralInterviewQuestionsRoute: typeof GuidesBehavioralInterviewQuestionsRoute
   GuidesFillerWordsRoute: typeof GuidesFillerWordsRoute
   GuidesHowToStopSayingUmRoute: typeof GuidesHowToStopSayingUmRoute
@@ -376,6 +403,20 @@ declare module '@tanstack/react-router' {
       path: '/alternatives/google-interview-warmup'
       fullPath: '/alternatives/google-interview-warmup'
       preLoaderRoute: typeof AlternativesGoogleInterviewWarmupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/alternatives/hackerrank-mock-interview': {
+      id: '/alternatives/hackerrank-mock-interview'
+      path: '/alternatives/hackerrank-mock-interview'
+      fullPath: '/alternatives/hackerrank-mock-interview'
+      preLoaderRoute: typeof AlternativesHackerrankMockInterviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/alternatives/pramp': {
+      id: '/alternatives/pramp'
+      path: '/alternatives/pramp'
+      fullPath: '/alternatives/pramp'
+      preLoaderRoute: typeof AlternativesPrampRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/guides/behavioral-interview-questions': {
@@ -475,6 +516,9 @@ const rootRouteChildren: RootRouteChildren = {
   AlternativesFinalRoundAiRoute: AlternativesFinalRoundAiRoute,
   AlternativesGoogleInterviewWarmupRoute:
     AlternativesGoogleInterviewWarmupRoute,
+  AlternativesHackerrankMockInterviewRoute:
+    AlternativesHackerrankMockInterviewRoute,
+  AlternativesPrampRoute: AlternativesPrampRoute,
   GuidesBehavioralInterviewQuestionsRoute:
     GuidesBehavioralInterviewQuestionsRoute,
   GuidesFillerWordsRoute: GuidesFillerWordsRoute,
